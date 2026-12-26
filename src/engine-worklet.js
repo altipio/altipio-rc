@@ -8,6 +8,10 @@ class Rc extends AudioWorkletProcessor {
       rps: 0,
       load: 0,
       tip: 0,
+      // The second motor of a twin, silent on the other aircraft.
+      rps2: 0,
+      load2: 0,
+      tip2: 0,
       air: 0,
       dist: 20,
       blades: 2,
@@ -18,8 +22,8 @@ class Rc extends AudioWorkletProcessor {
       gear: 0,
     }
     this.c = { ...this.t }
-    this.ph = 0
-    this.pm = 0
+    this.ph = this.ph2 = 0
+    this.pm = this.pm2 = 0
     this.buf = new Float32Array(131072)
     this.w = 0
     this.n1 = 0
@@ -40,6 +44,29 @@ class Rc extends AudioWorkletProcessor {
       Object.assign(this.t, data)
     }
   }
+  // One motor and its propeller, from the angles of the shaft and of its magnets.
+  motor(f, turn, magnets, load, tip) {
+    const a = 6.2831853 * turn * this.c.blades
+    // Blade passing tone: steeper wave front with load and tip speed; slight blade mismatch at shaft rate.
+    const h = 0.25 + 0.75 * load,
+      e = tip * tip
+    let s = 0
+    s += Math.sin(a) * 0.9
+    s += Math.sin(2 * a + 0.4) * (0.25 + 0.55 * tip) * h * 1.2
+    s += Math.sin(3 * a + 1.1) * (0.1 + 0.65 * e) * h
+    s += Math.sin(4 * a + 0.3) * (0.05 + 0.6 * e) * h
+    s += Math.sin(5 * a + 2) * 0.5 * e * h
+    s += Math.sin(7 * a) * 0.35 * e * e * h
+    s *= e * (0.35 + 0.65 * h)
+    s += 0.14 * Math.sin(6.2831853 * turn) * tip * (0.4 + 0.6 * h)
+    const wash = (this.n1 - this.n2) * (0.8 + 0.6 * Math.sin(a + 0.8)) * e * (0.5 + 1.2 * h)
+    const m = 6.2831853 * magnets,
+      whine =
+        (Math.sin(m) * 0.5 + Math.sin(2 * m + 0.5) * 0.3 + Math.sin(6 * m) * 0.1) *
+        (0.02 + 0.075 * load) *
+        Math.min(1, f / 25)
+    return s * 0.62 + wash * 0.8 + whine
+  }
   process(_, out) {
     const L = out[0][0],
       R = out[0][1] || L,
@@ -49,39 +76,22 @@ class Rc extends AudioWorkletProcessor {
       k = 0.012,
       sr = sampleRate
     for (let i = 0; i < N; i++) {
-      if ((i & 15) === 0) for (const q in c) c[q] += (t[q] - c[q]) * (q === 'rps' ? 0.06 : k) * 2
-      const f = c.rps,
-        B = c.blades
+      if ((i & 15) === 0) for (const q in c) c[q] += (t[q] - c[q]) * (q === 'rps' || q === 'rps2' ? 0.06 : k) * 2
+      const f = c.rps
       this.ph += f / sr
       if (this.ph > 1) this.ph -= 1
       this.pm += (f * c.poles * 0.5) / sr
       if (this.pm > 1) this.pm -= 1
-      const a = 6.2831853 * this.ph * B,
-        wn = Math.random() * 2 - 1
+      const f2 = c.rps2
+      this.ph2 = (this.ph2 + f2 / sr) % 1
+      this.pm2 = (this.pm2 + (f2 * c.poles * 0.5) / sr) % 1
+      const wn = Math.random() * 2 - 1
       this.n1 += (wn - this.n1) * 0.22
       this.n2 += (this.n1 - this.n2) * 0.05
       this.n3 += (wn - this.n3) * 0.6
-      // Blade passing tone: steeper wave front with load and tip speed; slight blade mismatch at shaft rate.
-      const h = 0.25 + 0.75 * c.load,
-        tip = c.tip,
-        e = tip * tip
-      let s = 0
-      s += Math.sin(a) * 0.9
-      s += Math.sin(2 * a + 0.4) * (0.25 + 0.55 * tip) * h * 1.2
-      s += Math.sin(3 * a + 1.1) * (0.1 + 0.65 * e) * h
-      s += Math.sin(4 * a + 0.3) * (0.05 + 0.6 * e) * h
-      s += Math.sin(5 * a + 2) * 0.5 * e * h
-      s += Math.sin(7 * a) * 0.35 * e * e * h
-      s *= e * (0.35 + 0.65 * h)
-      s += 0.14 * Math.sin(6.2831853 * this.ph) * tip * (0.4 + 0.6 * h)
-      const wash = (this.n1 - this.n2) * (0.8 + 0.6 * Math.sin(a + 0.8)) * e * (0.5 + 1.2 * h)
-      const m = 6.2831853 * this.pm,
-        whine =
-          (Math.sin(m) * 0.5 + Math.sin(2 * m + 0.5) * 0.3 + Math.sin(6 * m) * 0.1) *
-          (0.02 + 0.075 * c.load) *
-          Math.min(1, f / 25)
+      const motors = this.motor(f, this.ph, this.pm, c.load, c.tip) + (f2 > 0.01 ? this.motor(f2, this.ph2, this.pm2, c.load2, c.tip2) : 0)
       const rush = (this.n3 - this.n1) * c.air * c.air * 0.1 + (this.n1 - this.n2) * c.air * c.air * 0.5
-      this.buf[this.w] = s * 0.62 + wash * 0.8 + whine + rush
+      this.buf[this.w] = motors + rush
       const target = Math.min(120000, Math.max(8, (c.dist / 340) * sr))
       this.d += (target - this.d) * 0.0006
       let r = this.w - this.d

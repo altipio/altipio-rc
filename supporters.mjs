@@ -2,7 +2,7 @@
 // The build stops on a mistake. It never compares a date with today, to stay reproducible.
 import { readFileSync } from 'node:fs'
 
-export const kinds = ['project', 'tester']
+export const kinds = ['project', 'tester', 'designer']
 const fields = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? Object.keys(value).sort().join() : '')
 
 function checkNames(list, part, second, example, check) {

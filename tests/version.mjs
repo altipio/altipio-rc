@@ -156,6 +156,8 @@ try {
   {
     const { context, page } = await open('fr-FR', 1920)
     await key(page, 'ArrowUp')
+    assert.equal(await focus(page), 'support')
+    await key(page, 'ArrowUp')
     assert.equal(await focus(page), 'version')
     await key(page, 'Enter')
     assert(await page.isVisible('#news'))

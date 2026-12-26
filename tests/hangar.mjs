@@ -82,7 +82,7 @@ try {
     // Keyboard. One key opens the hangar, one key flies.
     const t = await open({ viewport: { width: 1280, height: 720 } })
     await t.press('Escape', 'ArrowDown')
-    assert((await t.text('.row.active')).includes('7 nouveaux'))
+    assert((await t.text('.row.active')).includes('9 nouveaux'))
     await t.press('Enter')
     assert.equal(await t.text('#title'), 'Le hangar')
     assert.equal(await t.name(), 'Alouette')
@@ -113,9 +113,9 @@ try {
     await t.press('ArrowDown', 'ArrowDown', 'Enter')
     assert.equal(await t.text('#title'), 'Le hangar')
     await t.press('ArrowUp', 'ArrowLeft', 'ArrowLeft', 'ArrowDown')
-    assert.deepEqual(await t.shown(), ['Épervier', 'Tourbillon', 'Étincelle'])
-    // Fly the last of them.
-    await t.press('ArrowLeft')
+    assert.deepEqual(await t.shown(), ['Épervier', 'Tourbillon', 'Rafale 4S', 'Étincelle', 'Rafale 6S'])
+    // Fly the last but one of them.
+    await t.press('ArrowLeft', 'ArrowLeft')
     const chosen = await t.name()
     await t.press('Enter')
     assert(await t.closed())
@@ -130,7 +130,7 @@ try {
     assert(await t.closed())
     await t.press('Escape', 'ArrowDown')
     assert((await t.text('.row.active')).includes(chosen))
-    assert((await t.text('.row.active')).includes('6 nouveaux'))
+    assert((await t.text('.row.active')).includes('8 nouveaux'))
     assert.equal(await t.text('#model'), chosen)
     // Changed in the workshop, marked in the hangar, with its own mass.
     await t.press('Enter', 'ArrowDown', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'Enter')
@@ -228,7 +228,7 @@ try {
     await tap('[data-code="hangar-step-1"]')
     assert.equal(await t.name(), 'Sillage')
     await tap('[data-code="hangar-type-3"]')
-    assert.deepEqual(await t.shown(), ['Raie', 'Flèche', 'Ritournelle', 'Tourbillon'])
+    assert.deepEqual(await t.shown(), ['Raie', 'Flèche', 'Ritournelle', 'Tourbillon', 'Rafale 4S', 'Rafale 6S'])
     await tap('.plane:visible >> nth=2')
     assert.equal(await t.name(), 'Ritournelle')
     await picture(t.page, 'captures/hangar-telephone.jpg')

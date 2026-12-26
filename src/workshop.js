@@ -31,9 +31,14 @@ export function design(base, edits = {}) {
   p.propeller.diameter += inch * change.diameter
   p.propeller.pitch += inch * change.pitch
   // Same blade family, constant thickness ratio and material density.
-  const blade = parts.find((x) => x.name === 'propeller')
   p.propeller.mass *= scale ** 3
-  if (blade) blade.mass = p.propeller.mass
+  for (const part of parts) if (part.name === 'propeller') part.mass = p.propeller.mass
+  // Side by side, larger discs need motors further apart.
+  if (p.axis.y && change.diameter > 0) {
+    const y = Math.max(p.axis.y, p.propeller.diameter / 2 + 0.003)
+    for (const part of parts) if (['motor', 'propeller'].includes(part.name)) part.y = Math.sign(part.y) * y
+    p.axis.y = y
+  }
   const battery = parts.find((x) => x.name === 'battery')
   const size = 1 + change.cells / p.battery.elements
   if (battery) {
@@ -43,7 +48,10 @@ export function design(base, edits = {}) {
   p.battery.resistance *= size
   p.battery.elements += change.cells
   p.ratedAmps = (p.ratedAmps ?? 40) + change.rated
-  if (Object.hasOwn(edits || {}, 'limit')) p.limitAmps = change.limit
+  if (Object.hasOwn(edits || {}, 'limit')) {
+    p.limitAmps = change.limit
+    delete p.limitAlert
+  }
   if (change.ballast) {
     const { xcg, zcg } = buildAircraft(j)
     parts.push({ name: 'ballast', mass: change.ballast / 1000, x: xcg, z: zcg })
@@ -107,6 +115,8 @@ export class Workshop {
     const j = this.model,
       p = j.propulsion,
       h = p.propeller
+    // Currents are those of one motor.
+    const each = p.axis.y ? '2 × ' : ''
     const values = {
       span: lengthValue(j.wing.span, 2),
       cg: fmt(j.masses.cgPercent, 1) + ' %',
@@ -114,8 +124,8 @@ export class Workshop {
       diameter: fmt(h.diameter / inch) + text.inch,
       pitch: fmt(h.pitch / inch) + text.inch,
       cells: p.battery.elements + ' S',
-      rated: p.ratedAmps + ' A',
-      limit: p.limitAmps ? p.limitAmps + ' A' : text.unlimited,
+      rated: each + p.ratedAmps + ' A',
+      limit: p.limitAmps ? each + p.limitAmps + ' A' : text.unlimited,
     }
     return [
       ...Object.keys(fields).map((k) => ({
@@ -176,7 +186,7 @@ export class Workshop {
               metric(text.glide, fmt(r.glide)),
               metric(text.margin, fmt(r.staticMargin) + ' %', r.staticMargin < 0),
               metric(text.thrust, fmt(r.tw, 2)),
-              metric(text.current, fmt(r.amps) + ' A', r.amps > a.prop.ratedAmps),
+              metric(text.current, (a.props.length > 1 ? '2 × ' + fmt(r.motorAmps) : fmt(r.amps)) + ' A', r.motorAmps > a.prop.ratedAmps),
               metric(text.shift, fmt(r.batteryShift * 1000, 0) + ' mm', a.batteryLimited),
             ]
           : [metric('', this.failed ? text.failed : text.calculating)]),

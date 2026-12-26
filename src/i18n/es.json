@@ -260,6 +260,7 @@
     "preparingFinal": "Calculando trim de final…",
     "credits": "Créditos",
     "support": "Apoyar Altipio",
+    "supportShort": "Apoyar",
     "supportText": "El juego es gratis y lo seguirá siendo. Si te apetece ayudarlo a crecer, las donaciones son bienvenidas.",
     "supportOpen": "Para abrir en un navegador: ",
     "thanks": "Gracias a…",
@@ -277,7 +278,8 @@
     ],
     "alsoThanks": {
       "project": "Software libre con el que se crea y funciona el juego, sin relación con Altipio: ",
-      "tester": "Probado por: "
+      "tester": "Probado por: ",
+      "designer": "Rafale 4S y 6S, diseñados y construidos por: "
     },
     "quit": "Salir de {name}",
     "creditsKeys": "↑ ↓ Desplazar · Intro para abrir · Esc para volver",
@@ -581,7 +583,9 @@
     "raie": "Ala delta",
     "etincelle": "Carreras de pilones",
     "ritournelle": "Biplano",
-    "percheron": "Remolcador"
+    "percheron": "Remolcador",
+    "rafale4s": "Delta bimotor",
+    "rafale6s": "Delta bimotor 6S"
   },
   "workshopText": {
     "title": "Taller",
@@ -809,6 +813,7 @@
     "modified": "Modificado",
     "modifiedText": "Ajustado en tu taller",
     "difficulty": "Dificultad",
+    "designer": "Diseño",
     "span": "Envergadura",
     "mass": "Masa",
     "loading": "Carga alar",
@@ -908,6 +913,14 @@
     "etincelle": [
       "Racer de lanzamiento a mano",
       "Supera los {speed} y apenas frena. Prepara la aproximación desde lejos."
+    ],
+    "rafale4s": [
+      "Delta bimotor de planchas",
+      "Ágil en alabeo y sin efecto de par. Deriva fija: el mando de dirección no hace nada. Planea poco, mantén algo de gas hasta posarlo sobre la panza."
+    ],
+    "rafale6s": [
+      "Delta bimotor de planchas, 6S",
+      "Más de tres veces su peso en empuje. Deriva fija: el mando de dirección no hace nada. Vira con alerones y reduce velocidad con tiempo."
     ]
   },
   "challenges": {
@@ -1060,6 +1073,12 @@
     "start": "Primeros pasos"
   },
   "news": {
+    "0.2.0": [
+      "Dos aviones nuevos de lanzamiento a mano, Rafale 4S y Rafale 6S: deltas de planchas con dos motores.",
+      "Sus hélices giran en sentidos opuestos y el par ya no los hace alabear. Si una se rompe, el avión tira hacia un lado.",
+      "La deriva es fija: se vira con alerones y profundidad.",
+      "El botón «Apoyar» de la pantalla de inicio da dos direcciones para ayudar al juego: GitHub Sponsors y Tipeee."
+    ],
     "0.1.2": [
       "Los créditos tienen una línea para apoyar Altipio, si te apetece. Una tripulación imaginaria guarda el sitio.",
       "Allí se dará las gracias a los primeros que apoyen el proyecto, si están de acuerdo. También se cita el software libre que usa el juego.",

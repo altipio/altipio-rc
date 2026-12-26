@@ -91,7 +91,7 @@ function surfaceLoads(state, frozen) {
       c = chords[i],
       s = st[i],
       back = 0.5 * c
-    sampleSlipstream(state, s.station, jet)
+    sampleSlipstream(state, s.stations, jet)
     // Section velocity relative to the air at 1/4 chord, without the vortex wash.
     const bx = U[0] + w[1] * z - w[2] * y - jet[0] - gx[0] * x - gy[0] * y
     const by = U[1] + w[2] * x - w[0] * z - jet[1] - gx[1] * x - gy[1] * y
@@ -209,7 +209,7 @@ function bodyLoads(state, speed) {
   const Ux = U[0]
   for (const q of ac.stations) {
     const r = q.r
-    sampleSlipstream(state, q.station, jet)
+    sampleSlipstream(state, q.stations, jet)
     const ax = Ux - 0.5 * jet[0],
       ay = U[1] + w[2] * r[0] - w[0] * r[2],
       az = U[2] + w[0] * r[1] - w[1] * r[0]
@@ -227,7 +227,7 @@ function bodyLoads(state, speed) {
     Mz += r[0] * fy
   }
   {
-    sampleSlipstream(state, ac.stations[1].station, jet)
+    sampleSlipstream(state, ac.stations[1].stations, jet)
     const ax = Ux - 0.6 * jet[0],
       Vt = Math.sqrt(ax * ax + U[1] * U[1] + U[2] * U[2])
     const cf = (0.455 / Math.pow(Math.log10(Math.max(1e4, (Vt * 1.0) / NU)), 2.58)) * 1.3
@@ -253,22 +253,27 @@ function hubLoads(state) {
   const ac = state.a
   let [Fx, Fy, Fz] = state.aeroF,
     [Mx, My, Mz] = state.aeroM
-  // Propeller loads at the hub.
-  const p = ac.prop,
-    pr = state.prop,
-    a = p.a,
-    e1 = p.e1,
-    e2 = p.e2,
-    r = p.r
-  const hx = pr.T * a[0] + pr.F1 * e1[0] + pr.F2 * e2[0],
-    hy = pr.T * a[1] + pr.F1 * e1[1] + pr.F2 * e2[1],
-    hz = pr.T * a[2] + pr.F1 * e1[2] + pr.F2 * e2[2]
-  Fx += hx
-  Fy += hy
-  Fz += hz
-  Mx += r[1] * hz - r[2] * hy - pr.Q * a[0] + pr.M1 * e1[0] + pr.M2 * e2[0]
-  My += r[2] * hx - r[0] * hz - pr.Q * a[1] + pr.M1 * e1[1] + pr.M2 * e2[1]
-  Mz += r[0] * hy - r[1] * hx - pr.Q * a[2] + pr.M1 * e1[2] + pr.M2 * e2[2]
+  // Propeller loads at each hub. Moments change sign with the direction of rotation.
+  for (let i = 0; i < ac.props.length; i++) {
+    const p = ac.props[i],
+      pr = state.engines[i].prop,
+      a = p.a,
+      e1 = p.e1,
+      e2 = p.e2,
+      r = p.r,
+      Q = p.spin * pr.Q,
+      M1 = p.spin * pr.M1,
+      M2 = p.spin * pr.M2
+    const hx = pr.T * a[0] + pr.F1 * e1[0] + pr.F2 * e2[0],
+      hy = pr.T * a[1] + pr.F1 * e1[1] + pr.F2 * e2[1],
+      hz = pr.T * a[2] + pr.F1 * e1[2] + pr.F2 * e2[2]
+    Fx += hx
+    Fy += hy
+    Fz += hz
+    Mx += r[1] * hz - r[2] * hy - Q * a[0] + M1 * e1[0] + M2 * e2[0]
+    My += r[2] * hx - r[0] * hz - Q * a[1] + M1 * e1[1] + M2 * e2[1]
+    Mz += r[0] * hy - r[1] * hx - Q * a[2] + M1 * e1[2] + M2 * e2[2]
+  }
   const ft = state.F,
     mt = state.moments
   ft[0] = Fx

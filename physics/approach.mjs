@@ -204,7 +204,7 @@ export function assess(d, damage = d.damage) {
   let ceiling = 10
   for (const [part, level] of Object.entries(damage || {})) {
     if (!level) continue
-    const lost = level === 2 || part === 'prop' || part === 'spar'
+    const lost = level === 2 || part.startsWith('prop') || part === 'spar'
     ceiling = min(ceiling, lost ? 2 : 5)
   }
   return { cause, score: max(0, min(ceiling, Math.round(10 - penalty))) }

@@ -235,7 +235,8 @@ export function buildAircraft(json) {
   const ail = w.ailerons || { start: 0, end: 0, chord: 0.25, upDeg: 0, downDeg: 0 }
   // Without a tailplane the two ailerons are also the elevator.
   const elv = h ? h.control : { chord: ail.chord, upDeg: ail.pitchUpDeg, downDeg: ail.pitchDownDeg },
-    rud = f.control
+    // A plain fin has no moving part.
+    rud = f.control || { chord: 0, travelDeg: 0 }
   const half = num(w.strips, 10)
   const ailerons = (a) => ({ name: 'ail', pair: true, chord: a.chord, from: a.start, to: a.end })
   wingLike(0, 'wing', w, wp, profile(json, w.profile), half, [
@@ -309,7 +310,7 @@ export function buildAircraft(json) {
     e2 = cross(a, e1) // e1 ~ down... completes e1 x e2 = a
   const Rp = p.propeller.diameter / 2
   const prop = {
-    r: B(p.axis.x, 0, p.axis.z),
+    r: B(p.axis.x, p.axis.y ? -p.axis.y : 0, p.axis.z),
     a,
     e1,
     e2,
@@ -328,6 +329,9 @@ export function buildAircraft(json) {
     cap: p.battery.capacityAh * 3600,
     Rb: p.battery.resistance,
     poles: num(p.motor.poles, 14),
+    substeps: p.axis.y ? Math.max(3, Math.ceil(0.15 / Rp)) : 1,
+    spin: 1, // clockwise seen from behind, as every single propeller here
+    blow: num(p.propeller.strikeMass, 0.012), // blade mass that meets the ground
   }
 
   // Build quarter-chord geometry once in body axes. The renderer and probes
@@ -374,10 +378,19 @@ export function buildAircraft(json) {
   prop.folding = !!p.propeller.folding
   prop.ratedAmps = p.ratedAmps
   prop.limitAmps = p.limitAmps
+  // The limit belongs to the motors: reaching it is normal and raises no alert.
+  prop.quietLimit = p.limitAlert === false
+  // `y` in the axis brings a pair of motors, the left one first. They turn in opposite
+  // directions unless the file says "same". Mass elements stay explicit.
+  const props = [prop]
+  if (p.axis.y) {
+    const spin = p.rotation === 'same' ? 1 : -1
+    props.push({ ...prop, r: B(p.axis.x, p.axis.y, p.axis.z), spin, e2: spin < 0 ? e2.map((x) => -x) : e2 })
+  }
   const controls = {
     aileron: { from: ail.start, fraction: ail.chord },
     elevator: h && { from: elv.start || 0, fraction: elv.chord },
-    rudder: { from: rud.start || 0, fraction: rud.chord },
+    rudder: f.control && { from: rud.start || 0, fraction: rud.chord },
   }
   if (w.flaps) controls.flaps = { from: w.flaps.start, fraction: w.flaps.chord }
   if (w2?.ailerons) controls.lower = { from: w2.ailerons.start, fraction: w2.ailerons.chord }
@@ -419,6 +432,7 @@ export function buildAircraft(json) {
     cda,
     cdCross: num(fus.crossCd, 1.1),
     prop,
+    props,
     B,
     zWing: -(w.position.z - (fus.axisHeight ?? 0)),
     dFus: Math.sqrt((frontal * 4) / Math.PI),

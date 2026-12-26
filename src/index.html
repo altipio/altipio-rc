@@ -6,14 +6,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="version" content="__VERSION__">
 <meta name="theme-color" content="#082829">
-<meta name="description" content="Dix avions, une piste et une pente. Pilotez au doigt, au clavier ou à la radio USB sur ordinateur.">
+<meta name="description" content="Douze avions, une piste et une pente. Pilotez au doigt, au clavier ou à la radio USB sur ordinateur.">
 <title>__NAME__</title>
 <link rel="canonical" href="__SITE__">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="Altipio">
 <meta property="og:title" content="__NAME__ · Simulateur de vol RC">
-<meta property="og:description" content="Dix avions, une piste et une pente. Essayez au doigt ou branchez votre radio sur ordinateur.">
+<meta property="og:description" content="Douze avions, une piste et une pente. Essayez au doigt ou branchez votre radio sur ordinateur.">
 <meta property="og:url" content="__SITE__">
 <meta property="og:image" content="__SITE__share.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -54,7 +54,13 @@
    </g>
   </svg>
  </div>
- <a id="guide" href="./?guide" data-text="guide"></a>
+ <nav id="corner">
+  <a id="guide" href="./?guide" data-text="guide"></a>
+  <div id="supportBox">
+   <button id="support" aria-expanded="false" aria-controls="supportLinks"><span aria-hidden="true">♥</span> <span data-text="supportShort"></span></button>
+   <div id="supportLinks" hidden></div>
+  </div>
+ </nav>
  <div class="depart">
   <div class="kicker" data-text="description"></div>
   <h1>__NAME__</h1>

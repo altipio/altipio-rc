@@ -1,9 +1,6 @@
-// People who support the project, thanked in the credits. Both values are written by the build,
-// from supporters.json and the "funding" address of package.json.
+// People who support the project, thanked in the credits. They are written by the build,
+// from supporters.json.
 const { supporters, thanks } = typeof SUPPORTERS === 'undefined' ? { supporters: [], thanks: [] } : SUPPORTERS
-export const supportPage = typeof SUPPORT_PAGE === 'undefined' ? '' : SUPPORT_PAGE
-// Short enough to copy from a television.
-export const supportAddress = supportPage.replace(/^https:\/\/(www\.)?/, '')
 
 // The names still shown on the day of the player, last day included, in alphabetical order.
 export function shown(list, now, locale) {
@@ -18,7 +15,7 @@ export function shown(list, now, locale) {
 // An imaginary crew, named after the aircraft, keeps the places warm. One leaves for each real name.
 export const crewLeft = (crew, count) => crew.slice(0, Math.max(0, crew.length - count))
 
-// Names are text, never HTML. The free place answers like the support line, whose row is given.
+// Names are text, never HTML. The free place answers like the first support line, whose row is given.
 // On a television, without a row, it is only text.
 export function thanked(ui, row) {
   const box = document.createElement('div')

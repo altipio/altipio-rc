@@ -260,6 +260,7 @@
     "preparingFinal": "Landetrimmung wird berechnet…",
     "credits": "Mitwirkende",
     "support": "Altipio unterstützen",
+    "supportShort": "Unterstützen",
     "supportText": "Das Spiel ist kostenlos und bleibt es. Wer Lust hat, ihm beim Wachsen zu helfen, kann gern etwas spenden.",
     "supportOpen": "Im Browser öffnen: ",
     "thanks": "Danke an…",
@@ -277,7 +278,8 @@
     ],
     "alsoThanks": {
       "project": "Freie Software, mit der das Spiel gebaut wird und läuft, ohne Verbindung zu Altipio: ",
-      "tester": "Getestet von: "
+      "tester": "Getestet von: ",
+      "designer": "Rafale 4S und 6S, entworfen und gebaut von: "
     },
     "quit": "{name} beenden",
     "creditsKeys": "↑ ↓ Scrollen · Eingabe öffnet · Esc zurück",
@@ -581,7 +583,9 @@
     "raie": "Deltaflügel",
     "etincelle": "Pylonrenner",
     "ritournelle": "Doppeldecker",
-    "percheron": "Schleppmodell"
+    "percheron": "Schleppmodell",
+    "rafale4s": "Zweimotoriges Delta",
+    "rafale6s": "Zweimotoriges Delta 6S"
   },
   "workshopText": {
     "title": "Werkstatt",
@@ -809,6 +813,7 @@
     "modified": "Geändert",
     "modifiedText": "In der Werkstatt angepasst",
     "difficulty": "Schwierigkeit",
+    "designer": "Entwurf",
     "span": "Spannweite",
     "mass": "Masse",
     "loading": "Flächenlast",
@@ -908,6 +913,14 @@
     "etincelle": [
       "Pylonracer für den Handstart",
       "Über {speed} und kaum Widerstand. Den Landeanflug weit draußen beginnen."
+    ],
+    "rafale4s": [
+      "Zweimotoriges Delta aus Platten",
+      "Schnell in der Rolle, ohne Drehmomenteffekt. Festes Seitenleitwerk: Der Seitenruderknüppel bewirkt nichts. Gleitet schlecht, bis zur Bauchlandung etwas Gas halten."
+    ],
+    "rafale6s": [
+      "Zweimotoriges Delta aus Platten, 6S",
+      "Mehr als dreimal so viel Schub wie Gewicht. Festes Seitenleitwerk: Der Seitenruderknüppel bewirkt nichts. Mit Querruder kurven und früh Fahrt abbauen."
     ]
   },
   "challenges": {
@@ -1060,6 +1073,12 @@
     "start": "Einstieg"
   },
   "news": {
+    "0.2.0": [
+      "Zwei neue Modelle für den Handstart, Rafale 4S und Rafale 6S: Deltas aus Platten mit zwei Motoren.",
+      "Ihre Propeller drehen gegenläufig, das Drehmoment rollt sie nicht mehr. Bricht einer, zieht das Modell zur Seite.",
+      "Das Seitenleitwerk ist fest: Gekurvt wird mit Quer- und Höhenruder.",
+      "Die Schaltfläche „Unterstützen“ auf dem Startbildschirm nennt zwei Adressen, um dem Spiel zu helfen: GitHub Sponsors und Tipeee."
+    ],
     "0.1.2": [
       "Bei den Mitwirkenden steht jetzt, wie man Altipio unterstützen kann, wenn man möchte. Eine erfundene Crew hält die Plätze warm.",
       "Die ersten Unterstützer werden dort genannt, sofern gewünscht. Auch die freie Software hinter dem Spiel steht dort.",

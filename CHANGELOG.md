@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 · 2026-12-26
+
+- Two hand-launched aircraft, Rafale 4S (666 g) and Rafale 6S (1 kg): flat-sheet deltas of 0.6 m with two pusher propellers, elevons and a fixed fin. The rudder stick has no effect on them.
+- The flight model accepts a pair of motors: thrust, torque, slipstream, gyroscopic effect, ground strikes and sound for each propeller, one common battery, opposite or same rotation. A broken propeller leaves an asymmetric thrust. The ten earlier aircraft fly exactly as before.
+- The designer of a real aircraft is named on its card in the hangar and in the credits.
+- The start screen has a small support button that unfolds two addresses, GitHub Sponsors and Tipeee. They are plain links opened in a new tab, only text on a television. The menu and the credits list both. It never unfolds by itself and nothing is shown in flight.
+- `npm run twin` compares one motor, two propellers turning the same way and two turning in opposite directions on the same airframe.
+
 ## 0.1.2 · 2026-12-26
 
 - The credits have a place for the people who support the project, where an openly imaginary crew keeps the seats warm until names arrive, and name the free software used by the game. A quiet line there and in the menu beside them gives the address of the donation page. A browser opens it in a new tab, a television only shows the address. The game is free and stays free.

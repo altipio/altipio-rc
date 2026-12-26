@@ -260,6 +260,7 @@
     "preparingFinal": "Calcolo del trim di atterraggio…",
     "credits": "Crediti",
     "support": "Sostieni Altipio",
+    "supportShort": "Sostieni",
     "supportText": "Il gioco è gratuito e lo resterà. Se ti va di aiutarlo a crescere, le donazioni sono benvenute.",
     "supportOpen": "Da aprire in un browser: ",
     "thanks": "Grazie a…",
@@ -277,7 +278,8 @@
     ],
     "alsoThanks": {
       "project": "Software libero con cui il gioco è creato e funziona, senza legami con Altipio: ",
-      "tester": "Provato da: "
+      "tester": "Provato da: ",
+      "designer": "Rafale 4S e 6S, progettati e costruiti da: "
     },
     "quit": "Esci da {name}",
     "creditsKeys": "↑ ↓ Scorri · Invio per aprire · Esc per tornare",
@@ -581,7 +583,9 @@
     "raie": "Ala a delta",
     "etincelle": "Pylon racer",
     "ritournelle": "Biplano",
-    "percheron": "Trainatore"
+    "percheron": "Trainatore",
+    "rafale4s": "Delta bimotore",
+    "rafale6s": "Delta bimotore 6S"
   },
   "workshopText": {
     "title": "Officina",
@@ -809,6 +813,7 @@
     "modified": "Modificato",
     "modifiedText": "Regolato in officina",
     "difficulty": "Difficoltà",
+    "designer": "Progetto",
     "span": "Apertura",
     "mass": "Massa",
     "loading": "Carico alare",
@@ -908,6 +913,14 @@
     "etincelle": [
       "Pylon racer con lancio a mano",
       "Supera i {speed} e rallenta poco. Inizia l’avvicinamento da lontano."
+    ],
+    "rafale4s": [
+      "Delta bimotore in lastre",
+      "Rapido in rollio e senza effetto di coppia. Deriva fissa: lo stick del direzionale non fa nulla. Plana poco, tieni un po’ di gas fino all’atterraggio sul ventre."
+    ],
+    "rafale6s": [
+      "Delta bimotore in lastre, 6S",
+      "Spinta oltre tre volte il peso. Deriva fissa: lo stick del direzionale non fa nulla. Vira con gli alettoni e rallenta per tempo."
     ]
   },
   "challenges": {
@@ -1060,6 +1073,12 @@
     "start": "Per iniziare"
   },
   "news": {
+    "0.2.0": [
+      "Due nuovi aerei da lanciare a mano, Rafale 4S e Rafale 6S: delta in lastre con due motori.",
+      "Le eliche girano in versi opposti e la coppia non li fa più rollare. Se una si rompe, l’aereo tira di lato.",
+      "La deriva è fissa: si vira con alettoni ed elevatore.",
+      "Il pulsante «Sostieni» della schermata iniziale dà due indirizzi per aiutare il gioco: GitHub Sponsors e Tipeee."
+    ],
     "0.1.2": [
       "Nei crediti c’è una riga per sostenere Altipio, se ti va. Un equipaggio immaginario tiene il posto in caldo.",
       "Lì saranno ringraziati i primi sostenitori, se d’accordo. È citato anche il software libero usato dal gioco.",

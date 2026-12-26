@@ -29,10 +29,18 @@ export class Engine {
     const reset = this.flight !== s || this.camera !== view.mode
     this.flight = s
     this.camera = view.mode
+    const sound = ({ omega, prop }) => ({
+      rps: omega / (2 * Math.PI),
+      load: Math.min(1, Math.max(0, prop.T) / 14),
+      tip: Math.min(1.1, (omega * p.R) / 165),
+    })
+    const [first, second] = s.engines.map(sound)
     this.node.port.postMessage({
-      rps: s.omega / (2 * Math.PI),
-      load: Math.min(1, Math.max(0, s.thrust) / 14),
-      tip: Math.min(1.1, (s.omega * p.R) / 165),
+      ...first,
+      // Two motors never turn at exactly the same speed. For the ear only: they beat slowly.
+      rps2: second ? 0.993 * second.rps : 0,
+      load2: second?.load || 0,
+      tip2: second?.tip || 0,
       air: Math.min(1.4, s.speed / 28),
       dist: onboard ? 2 : view.audioDistance,
       blades: p.blades,

@@ -1,5 +1,6 @@
 import { showGuide } from './guide.js'
 import { notes, releaseText, update, watchUpdate } from './news.js'
+import { supportPages } from './support.js'
 import { languages, codes, preferences, resolveLanguage } from './i18n/languages.js'
 const $ = id => document.getElementById(id)
 const display = preferences(localStorage, navigator.languages)
@@ -29,6 +30,10 @@ let started = false, polling, tip
 // The page may be asked for again from the hangar, by its address.
 const again = location.hash === '#welcome'
 const choices = ['fly', 'choose', 'watch', 'version']
+// The arrows go through the choices, then to the support button and its links when they are shown.
+const links = () => [...$('supportLinks').querySelectorAll('a')].map(({ id }) => id)
+const stops = () => [...choices, 'support', ...(unfolded() ? links() : [])]
+const beside = () => $('supportBox')?.contains(document.activeElement)
 const modes = { choose: 'hangar', watch: 'demo' }
 function start(mode, sticks = false) {
   if (started) return
@@ -65,11 +70,36 @@ function closeNews() {
   hideNews()
   if (history.state?.news) history.back()
 }
+// Two addresses to support the game, unfolded and folded by the player only.
+const unfolded = () => $('support')?.getAttribute('aria-expanded') === 'true'
+function unfold(on, back) {
+  $('support').setAttribute('aria-expanded', on)
+  $('supportLinks').hidden = !on
+  if (back) $('support').focus({preventScroll:true})
+}
+// On a television the addresses are only text. Elsewhere they are links to a new tab.
+function fillSupport(plain) {
+  for (const { url, name, address } of supportPages) {
+    const line = document.createElement(plain ? 'p' : 'a')
+    if (!plain) Object.assign(line, { id: 'support-' + name.split(' ')[0], href: url, target: '_blank', rel: 'noopener noreferrer' })
+    const title = document.createElement('b'),
+      small = document.createElement('small')
+    title.textContent = name + (plain ? '' : ' ↗')
+    small.textContent = address
+    line.append(title, small)
+    $('supportLinks').append(line)
+  }
+  $('support').onclick = () => unfold(!unfolded())
+  welcome.addEventListener('pointerdown', (e) => {
+    if (unfolded() && !$('supportBox').contains(e.target)) unfold(false)
+  })
+}
 let registration
 const reload = () => update(registration)
 function press(id) {
   if (id === 'version') openNews()
   else if (id === 'update') reload()
+  else if (id === 'support' || links().includes(id)) $(id).click()
   else start(modes[id] || 'fly')
 }
 function keys(e) {
@@ -82,6 +112,10 @@ function keys(e) {
       closeNews()
     return
   }
+  if (unfolded() && (['Escape', 'GoBack', 'BrowserBack'].includes(e.key) || [461, 10009].includes(e.keyCode))) {
+    e.preventDefault()
+    return unfold(false, true)
+  }
   if (e.target === $('guide')) return
   if (e.target === select || e.target === preset) {
     if (e.key === 'Escape') $('fly').focus()
@@ -90,11 +124,12 @@ function keys(e) {
   const k = e.key
   if (k?.startsWith('Arrow')) {
     e.preventDefault()
-    const at = choices.indexOf(document.activeElement.id)
+    const list = stops()
+    const at = list.indexOf(document.activeElement.id)
     if (k === 'ArrowDown' && at === 2) select.focus()
     else {
       const next = at < 0 ? 0 : at + (k === 'ArrowDown' || k === 'ArrowRight' ? 1 : -1)
-      $(choices[(next + choices.length) % choices.length]).focus()
+      $(list[(next + list.length) % list.length]).focus()
     }
   } else if (['Enter','Select','Accept'].includes(k) && !e.repeat) {
     e.preventDefault()
@@ -179,6 +214,8 @@ function ready(code) {
       choices.push('update')
     })
   })
+  const tv = /Android|TV/i.test(navigator.userAgent) && !touch
+  fillSupport(tv || window.VolRcNatif)
   welcome.hidden = false
   $('fly').onclick = e => start(e.pointerType === 'touch' || touch ? 'touch' : 'fly')
   $('choose').onclick = () => start('hangar')
@@ -214,9 +251,9 @@ function ready(code) {
       const chosen = () => {
         awake = false
         still = 0
-        const id = choices.find(id => $(id) === document.activeElement)
+        const id = stops().find(id => $(id) === document.activeElement)
         if (reading()) closeNews()
-        else if (id === 'version' || id === 'update') press(id)
+        else if (id === 'version' || id === 'update' || beside()) press(id)
         else start(modes[id] || 'radio', true)
       }
       const held = r.held
@@ -231,8 +268,8 @@ function ready(code) {
         r.out = true
         if (reading()) return chosen()
         if (awake) {
-          const at = choices.indexOf(document.activeElement.id)
-          $(choices[(at + 1) % choices.length]).focus()
+          const list = stops()
+          $(list[(list.indexOf(document.activeElement.id) + 1) % list.length]).focus()
         }
         awake = true
       } else if (r.out && (!away(0.3) || r.still > 1)) {
@@ -242,7 +279,11 @@ function ready(code) {
       }
       if (awake && still > WAIT) return chosen()
     }
-    if (awake) {
+    // Stillness never opens the support button nor a link.
+    if (awake && beside()) {
+      still = 0
+      tip()
+    } else if (awake) {
       still += 0.1
       $('firstTip').textContent = page.sticks.replace('{s}', Math.max(1, Math.ceil(WAIT - still)))
     }

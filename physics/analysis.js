@@ -29,15 +29,17 @@ export function polarPoint(
   sim.vel.set([V * Math.cos(a) * Math.cos(b), V * Math.sin(b), V * Math.sin(a) * Math.cos(b)])
   sim.rates.set([p, q, 0])
   sim.omega = 0
-  sim.prop.scale = 0
-  sim.prop.reset()
+  for (const { prop } of sim.engines) {
+    prop.scale = 0
+    prop.reset()
+    prop.viMean = 0
+  }
   sim.throttle = 0
   sim.controls = { throttle: 0, aileron: 0, elevator, rudder: 0, flaps }
   sim.servo = { aileron, elevator: elevator + sim.a.trim.elevator, rudder, flaps }
   sim.windAtCG.fill(0)
   sim.windGradientX.fill(0)
   sim.windGradientY.fill(0)
-  sim.prop.viMean = 0
   sim.wakeVi = 0
   sim.U.set(sim.vel)
   sim.updateWake()
@@ -166,7 +168,7 @@ export function analyse(json, quick = false) {
       g.rates.fill(0)
       g.forces()
     }
-    glide = W / (W / best.LD - g.prop.T)
+    glide = W / (W / best.LD - g.thrust)
   }
   // Static thrust with battery sag.
   const s2 = new Simulation(json)
@@ -194,9 +196,11 @@ export function analyse(json, quick = false) {
     best,
     glide,
     polar,
-    thrust: s2.prop.T,
-    tw: s2.prop.T / W,
+    thrust: s2.thrust,
+    tw: s2.thrust / W,
     amps: s2.amps,
+    // The most loaded motor, to compare with its rating.
+    motorAmps: Math.max(...s2.engines.map((e) => e.amps)),
     volts: s2.voltage,
     rpm: (s2.omega * 30) / Math.PI,
     inertia: ac.I,

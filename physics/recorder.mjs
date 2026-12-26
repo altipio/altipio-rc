@@ -123,7 +123,7 @@ export class Recorder {
         this.lastVz = 0
       }
       this.touch ??= t
-      if (t - this.touch > 0.45 && gs < 0.32 && (throttle < 0.08 || s.damage.prop)) {
+      if (t - this.touch > 0.45 && gs < 0.32 && (throttle < 0.08 || s.propsLost)) {
         d.landed = true
         this.done = true
         return true

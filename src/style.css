@@ -1854,6 +1854,16 @@ footer {
   margin-bottom: 7px;
   text-shadow: 0 1px 6px #061917;
 }
+.hangar .who > small {
+  display: block;
+  margin: -4px 0 7px;
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: white;
+  text-shadow: 0 1px 6px #061917;
+}
 .who em,
 .mark {
   display: inline-block;
@@ -2372,9 +2382,22 @@ footer {
 .depart .actions button { padding-inline: 1.05em }
 .mouse .aircraft #touchnav { display: block; position: absolute; left: 48px; top: 210px }
 
-#guide {
+#corner {
   position: absolute; top: max(4px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
-  color: white; font-size: clamp(14px, 1.35vw, 23px); z-index: 1;
+  display: flex; align-items: flex-start; gap: 8px; z-index: 2; font-size: clamp(14px, 1.35vw, 23px);
+}
+#supportBox { position: relative }
+#support { font: inherit; line-height: normal; color: #ffda77; background: #082829; border: none; border-radius: 6px; padding: 12px 14px; cursor: pointer }
+#supportLinks {
+  position: absolute; top: calc(100% + 6px); right: 0; width: max-content; max-width: calc(100vw - 24px); padding: 4px;
+  background: #082829; border: 1px solid #e8fffa66; border-radius: 6px;
+}
+#supportLinks[hidden] { display: none }
+#supportLinks > * { display: block; margin: 0; padding: 10px 14px; color: white; border-radius: 4px; text-decoration: none }
+#supportLinks a:hover { background: #105359 }
+#supportLinks small { display: block; text-transform: none; letter-spacing: normal; font-weight: normal; color: #b6d6d4; font-size: max(12px, .8em) }
+#guide {
+  color: white;
   background: #082829; border-radius: 6px; padding: 12px 14px; text-underline-offset: .22em;
 }
 .guidePage { touch-action: auto; background: #082829; overflow: auto; cursor: auto; user-select: text; color: #fffdf6 }

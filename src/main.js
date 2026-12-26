@@ -1,7 +1,8 @@
 import { firstFlight } from './guide.js'
 import './older.js'
 import { notes, releases, releaseText } from './news.js'
-import { supportAddress, supportPage, thanked } from './supporters.js'
+import { thanked } from './supporters.js'
+import { supportPages } from './support.js'
 import { Workshop, savedModel } from './workshop.js'
 import { clamp, ready } from '../physics/flight.mjs'
 import { begin, actions, Session } from './session.js'
@@ -961,7 +962,7 @@ function rows() {
       ...(canRewind() ? [row(afterText.rewind, afterText.rewindNote, giveBack)] : []),
       state.broken || state.ground ? row(challengeText.free, '↵', () => leaveChallenge(true)) : row(challengeText.goOn, '↵', () => leaveChallenge()),
     ]
-  if (menu === 'credits') return [row(ui.diagnostic, '›', () => open('diag')), ...(linked ? [supportRow()] : [])]
+  if (menu === 'credits') return [row(ui.diagnostic, '›', () => open('diag')), ...(linked ? supportRows() : [])]
   if (menu === 'tuning') {
     const { level, engine } = picture.trial.advice
     return [
@@ -1267,7 +1268,7 @@ function rows() {
       ...(portable ? [row(ui.tuning.row, '›', startTuning)] : []),
       ...(!shell ? [row(labels.install, '›', () => open('install'))] : []),
       row(labels.guide, '›', () => open('guide')),
-      supportRow(),
+      ...supportRows(),
       row(ui.credits, '›', () => open('credits')),
       row(ui.back, '←', () => openAt('main', extras())),
     ]
@@ -1359,17 +1360,19 @@ function reload() {
   guard.disable()
   reloadNewer()
 }
-// The page of donations opens beside the game. A television shows its address only, and never
+// The pages of donations open beside the game. A television shows their addresses only, and never
 // leaves the game.
 const linked = !shell && !television
-let unopened = false
-const supportRow = () =>
-  row(ui.support, supportAddress + (linked ? ' ↗' : ' ›'), () => {
-    if (!linked) return open('credits')
-    // The sticks of a transmitter do not allow a page to open a tab.
-    unopened = navigator.userActivation?.isActive === false
-    if (!unopened) window.open(supportPage, '_blank', 'noopener,noreferrer')
-  })
+let unopened = ''
+const supportRows = () =>
+  linked
+    ? supportPages.map(({ url, address }) =>
+        row(ui.support, address + ' ↗', () => {
+          // The sticks of a transmitter do not allow a page to open a tab.
+          unopened = navigator.userActivation?.isActive === false ? address : ''
+          if (!unopened) window.open(url, '_blank', 'noopener,noreferrer')
+        }))
+    : [row(ui.support, supportPages.map(({ name }) => name).join(' · ') + ' ›', () => open('credits'))]
 // A remote control and a finger have no letters.
 const letter = (key) => (television || sticks.on ? '›' : key)
 const titles = {
@@ -1456,7 +1459,7 @@ function renderMenu() {
     )
     html =
       shownRows.join('') +
-      (linked ? '' : '<div class="row">' + ui.support + '<b>' + supportAddress + '</b></div>') +
+      (linked ? '' : supportPages.map(({ address }) => '<div class="row">' + ui.support + '<b>' + address + '</b></div>').join('')) +
       '<p>' + ui.supportText + '</p>' +
       thanked(ui, linked ? 1 : null).outerHTML +
       ui.creditsText +
@@ -1686,7 +1689,7 @@ function renderMenu() {
     $('navSkip').hidden = !(menu === 'bind' && sequence)
     set('navBack', menu === 'main' ? ui.closeMenu : ui.backButton)
   }
-  if (unopened) foot = ui.supportOpen + supportAddress
+  if (unopened) foot = ui.supportOpen + unopened
   // Every page says which stick answers.
   if (configured() && !sticks.on && !trial && !['diag', 'calibration', 'modes'].includes(menu) && !foot.includes(ui.choose))
     foot += (foot && '\n') + stickKeys()
@@ -1791,7 +1794,7 @@ function previousChannel() {
 }
 function action(key) {
   dirty = true
-  unopened = false
+  unopened = ''
   // Anything that stops a flight stops the trial. Other keys wait for its end.
   if (tuning && !menu) {
     if (['Escape', 'Menu', 'KeyP'].includes(key)) {
@@ -1866,7 +1869,7 @@ function action(key) {
   if (state.broken && !menu && key === 'Enter') key = 'KeyR'
   if (['help','credits','install','guide','news'].includes(menu) && (key === 'ArrowDown' || key === 'ArrowUp')) {
     const area = television || sticks.on ? $('content') : document.querySelector('article')
-    // The credits have two lines to choose from, above the text.
+    // The credits have a few lines to choose from, above the text.
     const next = index + (key === 'ArrowDown' ? 1 : -1)
     if (menu === 'credits' && area.scrollTop < 1 && rows()[next]) {
       index = next
@@ -2376,7 +2379,7 @@ function hud({ distance, groundInFrame, marker, loupe, heading }, now) {
                       : radio.id && !radio.config.map && radio.motion.count
                         ? ui.radioUnset
                     : stats
-                      ? fps + ui.fps + Math.round(s.omega * 9.549) + ui.rpm
+                      ? fps + ui.fps + Math.round(Math.max(...s.engines.map((e) => e.omega)) * 9.549) + ui.rpm
                       : ''
   const currentAlert =
     s.alertUntil > s.time

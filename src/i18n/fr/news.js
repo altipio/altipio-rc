@@ -1,5 +1,11 @@
 // Short notes for players, one list per release of CHANGELOG.md, newest first.
 export const news = {
+  "0.2.0": [
+    "Deux nouveaux avions à lancer, Rafale 4S et Rafale 6S : des deltas en plaques à deux moteurs.",
+    "Leurs hélices tournent en sens opposés, le couple ne les fait plus tourner. Si l’une casse, l’avion tire de travers.",
+    "Leur dérive est fixe : on tourne aux ailerons et à la profondeur.",
+    "Le bouton « Soutenir » de l’accueil donne deux adresses pour aider le jeu : GitHub Sponsors et Tipeee."
+  ],
   "0.1.2": [
     "Les crédits ont une ligne pour soutenir Altipio, si l’envie vous prend. Un équipage imaginaire y garde les places au chaud.",
     "Les premiers soutiens y seront remerciés, avec leur accord. Les logiciels libres dont le jeu se sert y sont cités aussi.",

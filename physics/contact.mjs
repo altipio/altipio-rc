@@ -1,4 +1,5 @@
 import { runway, collision } from './field.mjs'
+import { propKey } from './power.js'
 const { abs, sin, cos, atan2, max, min, hypot, tanh } = Math
 const rad = Math.PI / 180
 
@@ -71,23 +72,39 @@ function scrape(s, add, point) {
   const { m, a, damage } = s
   let { x, y, z, prop, kind } = point
   if (prop) {
-    if (damage.prop || (a.prop.folding && s.omega < 45)) return
+    const engine = s.engines[point.engine],
+      p = a.props[point.engine],
+      key = propKey(point.engine)
+    if (damage[key] || (p.folding && engine.omega < 45)) return
     // Envelope of the swept disc, individual blade projection at low RPM.
-    const { r, R, e1, e2 } = a.prop
+    const { r, R, e1, e2 } = p
     const down = (v) => m[6] * v[0] + m[7] * v[1] + m[8] * v[2]
     const u = down(e1),
       v = down(e2)
-    const reach = s.omega > 80 ? hypot(u, v) : abs(-u * cos(s.phase) + v * sin(s.phase))
+    let reach = hypot(u, v)
+    if (engine.omega <= 80) {
+      // Older aircraft keep the two blade rule of their recorded flights.
+      if (p.blades === 2 || a.props.length === 1) reach = abs(-u * cos(engine.phase) + v * sin(engine.phase))
+      else {
+        // The lowest of the blades.
+        const lead = engine.phase + atan2(v, u),
+          step = (2 * Math.PI) / p.blades
+        reach *= cos(lead - step * Math.round(lead / step))
+      }
+    }
     if (s.z + down(r) + R * reach < 0) return
     const [dx, dy, dz] = velocity(s, x, y, z)
-    const energy = 0.5 * a.prop.inertia * s.omega ** 2 + 0.5 * 0.012 * (dx * dx + dy * dy + dz * dz)
+    const energy = 0.5 * p.inertia * engine.omega ** 2 + 0.5 * p.blow * (dx * dx + dy * dy + dz * dz)
     if (energy > 0.32) {
       if (s.protectedGear) {
         s.spared = true
         return
       }
-      damage.prop = true
-      s.omega = s.amps = s.throttle = 0
+      // The other motor, if any, keeps pulling: the thrust is no longer on the axis.
+      damage[key] = true
+      s.amps -= engine.amps
+      engine.omega = engine.amps = 0
+      if (s.propsLost) s.amps = s.throttle = 0
     }
     return
   }

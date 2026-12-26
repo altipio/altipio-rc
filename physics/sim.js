@@ -12,7 +12,7 @@ import { dt as DT, g as G, rad, clamp } from './constants.js'
 import { contacts, slopeContacts, legSpec } from './contact.mjs'
 import { collisionProbes, foldTip, wheels, hull, restHeight } from './geometry.js'
 import { buildAIC, updateWake } from './wake.js'
-import { jetStation } from './power.js'
+import { jetStation, propKey } from './power.js'
 import { forces } from './loads.js'
 const AIC_EVERY = 16 // steps between two rebuilds of the influence matrices
 export class Simulation {
@@ -27,10 +27,10 @@ export class Simulation {
       n = (this.n = s.length),
       F = (k) => Float64Array.from({ length: n * 3 }, (_, i) => s[(i / 3) | 0][k][i % 3])
     for (const strip of s) {
-      strip.station = jetStation(this.a.prop, strip.r)
+      strip.stations = this.a.props.map((p) => jetStation(p, strip.r))
       strip.flapDrag = 1.7 * Math.pow(strip.e, 1.38)
     }
-    for (const point of this.a.stations) point.station = jetStation(this.a.prop, point.r)
+    for (const point of this.a.stations) point.stations = this.a.props.map((p) => jetStation(p, point.r))
     this.centres = F('r')
     this.chordAxes = F('c')
     this.normals = F('n')
@@ -53,7 +53,19 @@ export class Simulation {
     const I = this.a.I,
       det = I.xx * I.zz - I.xz * I.xz
     this.inv = { xx: I.zz / det, zz: I.xx / det, xz: I.xz / det, yy: 1 / I.yy }
-    this.prop = new Propeller(this.a.prop)
+    // One entry for each motor: its propeller, speeds and current. `amps` below is their sum.
+    this.engines = this.a.props.map((p) => ({
+      prop: new Propeller(p),
+      omega: 0,
+      phase: 0,
+      amps: 0,
+      wakeVi: 0,
+      angularAcceleration: 0,
+      limited: false,
+      Va: 0,
+      V1: 0,
+      V2: 0,
+    }))
     this.polar = {}
     this.sectionResult = {}
     this.windSample = [0, 0, 0]
@@ -73,7 +85,6 @@ export class Simulation {
     this.netForce = new Float64Array(3)
     this.netMoment = new Float64Array(3)
     this.surfAngle = { ailR: 0, ailL: 0, elv: 0, rud: 0, flap: 0 }
-    this.slip = { Va: 0, V1: 0, V2: 0 }
     this.windAtCG = new Float64Array(3)
     this.windGradientX = new Float64Array(3)
     this.windGradientY = new Float64Array(3)
@@ -133,11 +144,41 @@ export class Simulation {
     this.rates[2] = v
   }
 
+  // The first propeller stands for all in displays and measurements. Writing a speed or an angle
+  // sets every motor.
+  get prop() {
+    return this.engines[0].prop
+  }
+  get omega() {
+    return this.engines[0].omega
+  }
+  set omega(v) {
+    for (const engine of this.engines) engine.omega = v
+  }
+  get phase() {
+    return this.engines[0].phase
+  }
+  set phase(v) {
+    for (const engine of this.engines) engine.phase = v
+  }
+  get wakeVi() {
+    return this.engines[0].wakeVi
+  }
+  set wakeVi(v) {
+    for (const engine of this.engines) engine.wakeVi = v
+  }
   get thrust() {
-    return this.prop.T
+    let sum = 0
+    for (const { prop } of this.engines) sum += prop.T
+    return sum
   }
   get load() {
-    return this.prop.Q
+    let sum = 0
+    for (const { prop } of this.engines) sum += prop.Q
+    return sum
+  }
+  get propsLost() {
+    return this.engines.every((_, i) => this.damage[propKey(i)])
   }
   get airVertical() {
     return this.vz - this.windAtCG[2]
@@ -219,7 +260,8 @@ export class Simulation {
     this.wheels = wheels(this.a)
     this.legs = legSpec(this.a.gear)
     this.hull = hull(this.a)
-    this.gap = this.impact = this.phase = 0
+    this.gap = this.impact = 0
+    this.phase = 0
     this.rim = [0, 0, 0]
     this.brake = !!(this.a.prop.folding || this.a.prop.brake)
     this.wake = [-1, 0, 0]
@@ -229,8 +271,12 @@ export class Simulation {
     this.gearUp = false
     this.gearTime = 0
     this.scale = new Float64Array(this.n).fill(1)
-    this.prop.scale = 1
-    this.prop.reset()
+    for (const engine of this.engines) {
+      engine.prop.scale = 1
+      engine.prop.reset()
+      engine.amps = 0
+      engine.limited = false
+    }
     this.circulation.fill(0)
     this.delayedCirculation.fill(0)
     this.attached.fill(1)
@@ -445,7 +491,7 @@ export class Simulation {
     go('rudder', clamp(yaw + trim.rudder + fade * (a.trim.rudder - trim.rudder), -1, 1), a.defl.rud)
     s.flaps =
       (s.flaps || 0) + clamp(clamp(c.flaps || 0, 0, 1) - (s.flaps || 0), -dt / a.flapTime, dt / a.flapTime) // slow servo, optional surface
-    if (dt) this.throttle = this.damage.prop ? 0 : clamp(c.throttle, 0, 1)
+    if (dt) this.throttle = this.propsLost ? 0 : clamp(c.throttle, 0, 1)
     const df = a.defl,
       ail = s.aileron,
       el = s.elevator
@@ -521,11 +567,13 @@ export class Simulation {
     if (this.broken) {
       this.vel.fill(0)
       this.rates.fill(0)
-      this.omega = this.amps = this.throttle = 0
+      this.omega = 0
+      for (const engine of this.engines) engine.amps = 0
+      this.amps = this.throttle = 0
       this.time = ++this.ticks * dt
       return
     }
-    this.phase = (this.phase + this.omega * dt) % (2 * Math.PI)
+    for (const engine of this.engines) engine.phase = (engine.phase + engine.omega * dt) % (2 * Math.PI)
     this.integrate(F, M, dt)
   }
   integrate(F, M, dt) {
@@ -533,12 +581,19 @@ export class Simulation {
       w = this.rates
     // Rotation: total angular momentum is airframe plus spinning rotor.
     const I = ac.I,
-      p = ac.prop,
-      H = p.J * this.omega
+      p = ac.prop
+    // The motors share one axis direction. Opposite rotations cancel.
+    let H = 0,
+      Hd = 0
+    for (let i = 0; i < this.engines.length; i++) {
+      const { J, spin } = ac.props[i],
+        engine = this.engines[i]
+      H += spin * J * engine.omega
+      Hd += spin * J * engine.angularAcceleration
+    }
     const hx = I.xx * w[0] - I.xz * w[2] + H * p.a[0],
       hy = I.yy * w[1] + H * p.a[1],
-      hz = -I.xz * w[0] + I.zz * w[2] + H * p.a[2],
-      Hd = p.J * (this.angularAcceleration || 0)
+      hz = -I.xz * w[0] + I.zz * w[2] + H * p.a[2]
     const tx = M[0] - (w[1] * hz - w[2] * hy) - Hd * p.a[0],
       ty = M[1] - (w[2] * hx - w[0] * hz) - Hd * p.a[1],
       tz = M[2] - (w[0] * hy - w[1] * hx) - Hd * p.a[2]

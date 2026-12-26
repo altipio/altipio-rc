@@ -48,7 +48,7 @@ export function handling(model) {
     damp: (-(spin.Cm - zero.Cm) / perStick) * V,
     // Ailerons that keep one radian per second at the test speed.
     rolling: (-(turn.Cl - zero.Cl) / ((roll.Cl - zero.Cl) / 0.3)) * V,
-    power: sim.prop.T / (sim.a.mass * g),
+    power: sim.thrust / (sim.a.mass * g),
     glide: zero.CL / zero.CD,
   }
 }
@@ -74,7 +74,8 @@ export class Hands {
     const rate = turn + 3 * error * cos(phi)
     if (!s.ground) this.push = clamp(this.push + 0.5 * error * dt, -0.3, 0.3)
     const elevator = h.trim + h.stiff * (alpha - h.alpha) + (h.damp * rate) / v + (7 * yy * (rate - s.q)) / (q * h.elevator) + this.push
-    const rudder = clamp((-zz * (9 * -s.beta + 1.5 * (s.r - (g * sin(phi)) / max(6, s.speed)))) / (q * h.rudder), -0.6, 0.6)
+    // A plain fin leaves the turn to the bank alone.
+    const rudder = !s.a.controls.rudder ? 0 : clamp((-zz * (9 * -s.beta + 1.5 * (s.r - (g * sin(phi)) / max(6, s.speed)))) / (q * h.rudder), -0.6, 0.6)
     return { aileron: clamp(aileron), elevator: clamp(elevator), rudder }
   }
   // A vertical speed. The remaining error is learnt slowly.

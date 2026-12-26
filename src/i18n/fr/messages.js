@@ -259,6 +259,7 @@ export const ui = {
   "preparingFinal": "Calcul du trim de finale…",
   "credits": "Crédits",
   "support": "Soutenir Altipio",
+  "supportShort": "Soutenir",
   "supportText": "Le jeu est gratuit et le reste. Si l’envie vous prend de l’aider à grandir, les dons sont les bienvenus.",
   "supportOpen": "À ouvrir dans un navigateur : ",
   "thanks": "Merci à…",
@@ -276,7 +277,8 @@ export const ui = {
   ],
   "alsoThanks": {
     "project": "Logiciels libres qui servent à fabriquer et à faire tourner le jeu, sans lien avec Altipio : ",
-    "tester": "Testeurs : "
+    "tester": "Testeurs : ",
+    "designer": "Rafale 4S et 6S, dessinés et construits par : "
   },
   "quit": "Quitter {name}",
   "creditsKeys": "↑ ↓ Faire défiler　·　Entrée pour ouvrir　·　Échap pour revenir",

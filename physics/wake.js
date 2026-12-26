@@ -142,7 +142,9 @@ export function buildAIC(state) {
 export function updateWake(state) {
   const U = state.U,
     d = state.wake
-  let x = -Math.max(U[0], 0) - 3 - 1.2 * Math.max(0, state.prop.viMean),
+  let blown = 0
+  for (const { prop } of state.engines) blown += prop.viMean
+  let x = -Math.max(U[0], 0) - 3 - 1.2 * Math.max(0, blown / state.engines.length),
     y = -U[1],
     z = -U[2]
   // The sheet sinks with its own downwash (2 CL / pi A), which keeps it closer to the tail.

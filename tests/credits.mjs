@@ -11,7 +11,9 @@ import { stepped, undrawn, picture } from './stepped.mjs'
 import { readCatalog } from '../catalog.mjs'
 import { codes } from '../src/i18n/languages.js'
 
-const address = 'tipeee.com/altipio'
+const addresses = ['github.com/sponsors/nicolas-albert', 'tipeee.com/altipio']
+const urls = ['https://github.com/sponsors/nicolas-albert', 'https://www.tipeee.com/altipio']
+const both = (text) => addresses.every((address) => text.includes(address))
 const names = ['Autogyro', 'Red <b>Wing</b>', 'zephyr']
 mkdirSync('.tmp', { recursive: true })
 const dir = mkdtempSync('.tmp/credits-')
@@ -70,7 +72,7 @@ async function open(browser, folder, code, size, app) {
   // The television application starts without the welcome page.
   if (!app) {
     await page.waitForSelector('#version:not(:empty)')
-    assert(!(await page.textContent('body')).includes(address), 'nothing on the welcome page')
+    assert(await page.isVisible('#support') && (await page.isHidden('#supportLinks')), 'folded on the welcome page')
     await page.evaluate(() => document.getElementById('fly').click())
   }
   await page.waitForSelector('body:not(.boot)', { state: 'attached' })
@@ -107,7 +109,8 @@ async function extras(t, code, size) {
     await t.tap('.row:has-text("' + words.page.extras + '")')
   } else {
     for (let i = 0; i < 3 && (await t.page.isVisible('#overlay')); i++) await t.press('Enter')
-    assert(!(await t.text('body')).includes(address), 'nothing in flight')
+    const flying = await t.page.innerText('body')
+    assert(!addresses.some((address) => flying.includes(address)), 'nothing in flight')
     await t.press('Escape')
     await t.to('◎ ' + words.page.extras)
     await t.press('Enter')
@@ -123,10 +126,10 @@ const fits = (t) =>
     return c.scrollWidth <= c.clientWidth + 1 && [...c.querySelectorAll('.row, .thanks li')].every((n) => n.scrollWidth <= n.clientWidth + 1)
   })
 // A new tab on the page of donations, which knows nothing about the game.
-async function opens(t, act) {
+async function opens(t, act, which = 0) {
   const [tab] = await Promise.all([t.context.waitForEvent('page'), act()])
   await tab.waitForLoadState()
-  assert.equal(tab.url(), 'https://www.' + address)
+  assert.equal(tab.url(), urls[which])
   assert.equal(await tab.evaluate(() => window.opener), null)
   assert.equal(await tab.evaluate(() => document.referrer), '')
   await tab.close()
@@ -145,7 +148,7 @@ try {
   made('eight', ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map((name) => ({ name, until: '2999-12-31' })), [{ name: '<i>Kite</i>', kind: 'tester' }])
   assert.throws(() => made('wrong', [{ name: 'zephyr', until: '2999-12-31' }, { name: 'ZEPHYR ', until: '2999-12-31' }]), /already in the list/)
 
-  // The cases do not depend on each other: three browsers share them.
+  // The cases do not depend on each other: five browsers share them.
   const jobs = []
   for (const folder of ['empty', 'three'])
     for (const size of [390, 1440, 1920]) jobs.push(async (browser) => {
@@ -166,7 +169,7 @@ try {
       }
       assert.equal(await t.text('#title'), ui.credits)
       const content = await t.text('#content')
-      assert(content.includes(address) && content.includes(ui.supportText))
+      assert(both(content) && content.includes(ui.supportText))
       assert(await fits(t), folder + ' ' + size)
       await shot(t, size + (folder === 'empty' ? '-credits-vide' : '-credits-trois-noms'))
       assert.equal(await t.text('.thanks h2'), ui.thanks)
@@ -176,10 +179,11 @@ try {
       assert.deepEqual(await t.page.locator('.thanks .crew li').allTextContents(), ui.crew.slice(0, 8 - given.length))
       assert.deepEqual(await free.allTextContents(), [ui.freePlace])
       assert.equal(await t.page.locator('.thanks li *').count(), 0, 'a name is never HTML')
-      assert.deepEqual(await t.page.locator('.thanks .also').allTextContents(), [ui.crewText, ui.alsoThanks.project + real.map(({ name }) => name).join(', ')])
+      assert.deepEqual(await t.page.locator('.thanks .also').allTextContents(), [ui.crewText, ...['project', 'designer'].map((kind) => ui.alsoThanks[kind] + real.filter((entry) => entry.kind === kind).map(({ name }) => name).join(', '))])
       assert.equal(await t.page.locator('#content a').count(), 0)
       if (size === 390) {
         await opens(t, () => t.tap('.row:has-text("' + ui.support + '")'))
+        await opens(t, () => t.tap('.row:has-text("' + addresses[1] + '")'), 1)
         await opens(t, () => t.tap('.thanks .free'))
         await t.tap('#navBack')
       } else if (size === 1440) {
@@ -187,10 +191,12 @@ try {
         await t.press('ArrowDown')
         assert((await t.text('.row.active')).startsWith(ui.support))
         await opens(t, () => t.press('Enter'))
+        await t.press('ArrowDown')
+        await opens(t, () => t.press('Enter'), 1)
         assert.equal(await t.text('#title'), ui.credits)
         await opens(t, async () => {
           await t.page.mouse.move(700, 400)
-          await t.page.locator('.row', { hasText: ui.support }).click()
+          await t.page.locator('.row', { hasText: ui.support }).first().click()
         })
         await opens(t, () => free.last().click())
         await t.press('ArrowDown', 'ArrowDown', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp')
@@ -222,7 +228,7 @@ try {
     }
     assert.equal(await t.text('#title'), ui.credits)
     if (size === 390) {
-      await t.page.locator('.row', { hasText: ui.support }).tap()
+      await t.page.locator('.row', { hasText: ui.support }).first().tap()
       await t.page.locator('.thanks .free').first().tap()
     }
     await t.page.waitForTimeout(300)
@@ -240,11 +246,11 @@ try {
     // The test tool acts as a person would, so the refusal of the browser is simulated.
     await t.page.evaluate(() => Object.defineProperty(navigator, 'userActivation', { value: { isActive: false } }))
     await t.press('Enter')
-    assert((await t.text('footer')).includes(ui.supportOpen + address), await t.text('footer'))
+    assert((await t.text('footer')).includes(ui.supportOpen + addresses[0]), await t.text('footer'))
     assert.equal(t.context.pages().length, 1)
     assert.deepEqual(t.asked, [])
     await t.press('ArrowDown')
-    assert(!(await t.text('footer')).includes(address))
+    assert(!(await t.text('footer')).includes(ui.supportOpen))
     await t.context.close()
   })
 
@@ -261,6 +267,99 @@ try {
     await t.context.close()
   })
 
+  // The welcome page: a button that only the player unfolds, two plain links, five languages.
+  const phones = { portrait: { width: 390, height: 844 }, landscape: { width: 844, height: 390 }, small: { width: 320, height: 568 } }
+  for (const code of codes)
+    for (const size of ['portrait', 'landscape', 'small', 1440, 1920]) jobs.push(async (browser) => {
+      const phone = phones[size]
+      const context = await browser.newContext({ locale: readCatalog(code).ui.locale, serviceWorkers: 'block', ...sizes[phone ? 390 : size], ...(phone && { viewport: phone }) })
+      const asked = []
+      await context.route((url) => url.hostname !== 'localhost', (route) => {
+        asked.push(route.request().url())
+        return route.fulfill({ contentType: 'text/html', body: '<title>away</title>' })
+      })
+      const page = await context.newPage()
+      page.on('pageerror', (e) => errors.push(e.message))
+      await page.goto('http://localhost:' + server.address().port + '/three/')
+      await page.waitForFunction(() => document.activeElement?.id === 'fly')
+      const open = () => page.isVisible('#supportLinks'),
+        focus = () => page.evaluate(() => document.activeElement.id),
+        t = { context, page, asked }
+      // Whole on the screen and clear of the rest of the page, folded or not.
+      const clear = () =>
+        page.evaluate(() => {
+          const box = (s) => document.querySelector(s).getBoundingClientRect(),
+            apart = (a, b) => a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top
+          const button = box('#support'),
+            list = box('#supportLinks')
+          return [button, list].every((b) => b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight) && button.height >= 40 &&
+            ['#guide', '#fly', '#choose', '#watch', 'h1', '.kicker'].every((s) => apart(button, box(s))) &&
+            (!list.height || ['#fly', '#choose', '#watch'].every((s) => apart(list, box(s))))
+        })
+      assert(!(await open()) && (await clear()), code + ' ' + size + ' folded')
+      const text = await page.textContent('#support')
+      assert(text.includes('♥') && text.includes(readCatalog(code).ui.supportShort))
+      if (phone) await page.locator('#support').tap()
+      else {
+        await page.keyboard.press('ArrowUp')
+        assert.equal(await focus(), 'support')
+        await page.keyboard.press('Enter')
+      }
+      assert(await open())
+      assert(await clear(), code + ' ' + size + ' unfolded')
+      assert(both(await page.innerText('#supportLinks')))
+      if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/soutenir-' + code + '-' + size + '.jpg', type: 'jpeg', quality: 88 })
+      if (size === 1920) assert.equal(await page.locator('#supportLinks a').count(), 0, 'only text on a television')
+      else {
+        assert.deepEqual(await page.locator('#supportLinks a').evaluateAll((all) => all.map((a) => [a.href, a.target, a.rel].join())), urls.map((url) => url + ',_blank,noopener noreferrer'))
+        for (const i of [0, 1]) {
+          if (!phone) await page.keyboard.press('ArrowDown')
+          await opens(t, () => (phone ? page.locator('#supportLinks a').nth(i).tap() : page.keyboard.press('Enter')), i)
+        }
+      }
+      if (phone) await page.touchscreen.tap(phone.width / 2, phone.height - 6)
+      else if (size === 1440) await page.keyboard.press('Escape')
+      else await page.evaluate(() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'GoBack', bubbles: true, cancelable: true })))
+      assert(!(await open()), code + ' ' + size + ' closed')
+      assert(await page.isVisible('#support'))
+      if (!phone) assert.equal(await focus(), 'support')
+      if (size === 1440) {
+        await page.click('#support')
+        assert(await open())
+        await page.mouse.click(500, 880)
+        assert(!(await open()), 'closed by a click beside')
+      }
+      assert.deepEqual(asked, [])
+      await context.close()
+    })
+  // The sticks of a transmitter reach the button. Stillness does not press it, a button does.
+  jobs.push(async (browser) => {
+    const context = await browser.newContext({ locale: 'fr-FR', serviceWorkers: 'block', ...sizes[1440] })
+    const page = await context.newPage()
+    page.on('pageerror', (e) => errors.push(e.message))
+    await page.addInitScript(() => {
+      window.pad = { index: 0, id: 'Radio', mapping: '', axes: [0, 0, 0, 0, 0, 0], buttons: [{ pressed: false }] }
+      navigator.getGamepads = () => [window.pad]
+    })
+    await page.goto('http://localhost:' + server.address().port + '/three/')
+    await page.waitForFunction(() => document.activeElement?.id === 'fly')
+    await page.waitForTimeout(250)
+    const move = async (value) => {
+      await page.evaluate((v) => (window.pad.axes[0] = v), value)
+      await page.waitForTimeout(250)
+    }
+    for (let i = 0; i < 7 && (await page.evaluate(() => document.activeElement.id)) !== 'support'; i++) {
+      await move(1)
+      await move(0)
+    }
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'support')
+    await page.waitForTimeout(6500)
+    assert(await page.isVisible('#welcome') && (await page.isHidden('#supportLinks')), 'nothing by itself')
+    await page.evaluate(() => (window.pad.buttons[0].pressed = true))
+    await page.waitForSelector('#supportLinks:visible')
+    await context.close()
+  })
+
   // Every language, on the narrowest and the farthest screen.
   for (const code of codes)
     for (const size of [390, 1920]) jobs.push(async (browser) => {
@@ -269,7 +368,7 @@ try {
       await extras(t, code, size)
       assert(await fits(t), code + ' menu ' + size)
       const lines = await t.page.locator('.row').allTextContents()
-      assert(lines.some((line) => line.startsWith(ui.support) && line.includes(address)), lines.join('|'))
+      assert(size === 390 ? addresses.every((address) => lines.some((line) => line.startsWith(ui.support) && line.includes(address))) : lines.some((line) => line.startsWith(ui.support) && line.includes('GitHub Sponsors · Tipeee')), lines.join('|'))
       if (size === 390) await t.page.locator('.row').nth(lines.findIndex((line) => line.startsWith(ui.credits))).tap()
       else {
         await t.to(ui.credits)
@@ -282,7 +381,7 @@ try {
       assert(await fits(t), code + ' credits ' + size)
       await t.context.close()
     })
-  await Promise.all([1, 2, 3].map(async () => {
+  await Promise.all([1, 2, 3, 4, 5].map(async () => {
     const browser = await launch()
     while (jobs.length) await jobs.shift()(browser)
   }))

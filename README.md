@@ -4,7 +4,7 @@
 
 Stand at the edge of a model runway. Keep the wings level, turn onto final and try to touch down between the white bars. Missed the approach? Rewind and try the last few seconds again.
 
-Altipio RC is a free, open-source model flying simulator for the browser. Fly ten fictional aircraft at the field or take a glider to the ridge. No account or installation needed. Start with a keyboard or a phone.
+Altipio RC is a free, open-source model flying simulator for the browser. Fly twelve aircraft at the field or take a glider to the ridge. No account or installation needed. Start with a keyboard or a phone.
 
 [![Altipio RC start screen with Fly now, Choose an aircraft and Watch demo](docs/welcome.png)](https://altipio.github.io/altipio-rc/)
 
@@ -57,6 +57,7 @@ Choose **Challenges** for a scored flight. Try a spot landing with Alouette, cir
 | Gentle hand launches and gliding | Mésange, a light foam motor glider, or Sillage, a motor glider |
 | Rolls, knife-edge flight and hovering | Flèche for aerobatics, Tourbillon for 3D flight |
 | Different wing layouts | Raie, a delta, and Ritournelle, a biplane |
+| Two motors and no rudder | Rafale 4S, then the much faster Rafale 6S |
 | Energy management | Épervier, a warbird, Étincelle, a pylon racer, or Percheron, a heavy tug |
 
 ## Try slope soaring

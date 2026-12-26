@@ -35,9 +35,9 @@ async function run(code,phone,speed){
     await p.setViewportSize({width,height})
     const results=await p.evaluate((phone)=>{
       const issues=new Set()
-      const rect=sel=>document.querySelector(sel).getBoundingClientRect()
+      const rect=sel=>document.querySelector(sel)?.getBoundingClientRect() ?? {}
       const overlap=(a,b)=>a.left<b.right-1 && b.left<a.right-1 && a.top<b.bottom-1 && b.top<a.bottom-1
-      const sections=['.card','.line','.filters','[data-chips=place]','.who strong','.who span','#title','#footer','.turn.left','.turn.right','#navBack']
+      const sections=['.card','.line','.filters','[data-chips=place]','.who strong','.who span','.who > small','#title','#footer','.turn.left','.turn.right','#navBack']
       const n=document.querySelectorAll('.plane').length
       const visited=new Set()
       for(let i=0;i<n;i++){

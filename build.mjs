@@ -18,17 +18,16 @@ mkdirSync(output, { recursive: true })
 const models = readdirSync('avions')
   .filter((file) => file.endsWith('.json'))
   .sort()
-const order = new Set(['alouette.json', 'fleche.json', 'sillage.json', ...models])
+const known = ['alouette', 'fleche', 'sillage', 'epervier', 'etincelle', 'mesange', 'percheron', 'raie', 'ritournelle', 'tourbillon']
+const order = new Set([...known.map((name) => name + '.json'), ...models])
 const fleet = Array.from(order, (file) => JSON.parse(readFileSync('avions/' + file, 'utf8')))
 const data = JSON.stringify(fleet).replaceAll('<', '\\u003c')
 const approaches = JSON.stringify(fleet.map((model) => prepareApproach(model)))
 const habits = JSON.stringify(fleet.map((model, i) => (i ? handling(model) : null)))
 const released = readReleases(readCatalog('fr').news)
-const define = { RELEASES: JSON.stringify(released) }
-const support = {
-  SUPPORTERS: JSON.stringify(readSupporters()),
-  SUPPORT_PAGE: JSON.stringify(JSON.parse(readFileSync('package.json', 'utf8')).funding),
-}
+const { funding } = JSON.parse(readFileSync('package.json', 'utf8'))
+const define = { RELEASES: JSON.stringify(released), SUPPORT_PAGES: JSON.stringify(funding) }
+const support = { SUPPORTERS: JSON.stringify(readSupporters()) }
 const boot = await build({ entryPoints:['src/start.js'], define, bundle:true, minify:true, write:false, target })
 const template = readFileSync('src/index.html', 'utf8')
   .replaceAll('__NAME__', name)

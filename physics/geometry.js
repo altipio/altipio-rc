@@ -71,9 +71,10 @@ export function collisionProbes(a, failedSide, angle) {
       q = sections[i]
     segment([p.x, 0, p.z], [q.x, 0, q.z], (p.width + q.width + p.height + q.height) / 8)
   }
-  const prop = a.prop
-  const rim = (sign) => prop.r.map((x, i) => x + sign * prop.R * prop.e1[i])
-  segment(rim(-1), rim(1), 0.03)
+  for (const prop of a.props) {
+    const rim = (sign) => prop.r.map((x, i) => x + sign * prop.R * prop.e1[i])
+    segment(rim(-1), rim(1), 0.03)
+  }
   for (const point of wheels(a)) probes.push([...point, a.gear.radius])
   return probes
 }
@@ -89,8 +90,6 @@ export function hull(a) {
   // Test the lowest part first. The remaining stations can touch
   // earlier when the aircraft pitches up or down.
   lower.sort((p, q) => q.z - p.z)
-  const { r, R, a: axis } = a.prop
-  const norm = Math.sqrt(1 - axis[2] ** 2)
   return [
     { ...section(a, 'wing', 1), kind: 'right' },
     { ...section(a, 'wing', -1), kind: 'left' },
@@ -98,11 +97,15 @@ export function hull(a) {
     { ...section(a, 'fin', 1), kind: 'fin' },
     ...lower,
     ...upper,
-    {
-      x: r[0] - (R * axis[0] * axis[2]) / norm,
-      y: r[1] - (R * axis[1] * axis[2]) / norm,
-      z: r[2] + R * norm,
-      prop: true,
-    },
+    ...a.props.map(({ r, R, a: axis }, engine) => {
+      const norm = Math.sqrt(1 - axis[2] ** 2)
+      return {
+        x: r[0] - (R * axis[0] * axis[2]) / norm,
+        y: r[1] - (R * axis[1] * axis[2]) / norm,
+        z: r[2] + R * norm,
+        prop: true,
+        engine,
+      }
+    }),
   ]
 }

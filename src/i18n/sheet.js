@@ -125,7 +125,7 @@ export function failures(parts = {}, tail = false) {
   for (const [key, value] of Object.entries(parts)) {
     if (key === 'shell') damaged.push(t.shell)
     else if (key === 'spar') damaged.push(value > 0 ? t.rightSpar : t.leftSpar)
-    else if (key === 'prop') damaged.push(t.prop)
+    else if (key.startsWith('prop')) damaged.includes(t.prop) || damaged.push(t.prop)
     else if (key === 'right' || key === 'left')
       damaged.push(key === 'right' ? t.damageR : t.damageL)
     else

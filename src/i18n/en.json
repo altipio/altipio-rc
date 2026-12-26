@@ -260,6 +260,7 @@
     "preparingFinal": "Computing approach trim…",
     "credits": "Credits",
     "support": "Support Altipio",
+    "supportShort": "Support",
     "supportText": "The game is free and stays free. If you feel like helping it grow, donations are welcome.",
     "supportOpen": "Open in a browser: ",
     "thanks": "Thanks to…",
@@ -277,7 +278,8 @@
     ],
     "alsoThanks": {
       "project": "Free software used to make and run the game, with no link to Altipio: ",
-      "tester": "Testers: "
+      "tester": "Testers: ",
+      "designer": "Rafale 4S and 6S, designed and built by: "
     },
     "quit": "Quit {name}",
     "creditsKeys": "↑ ↓ Scroll · Enter to open · Esc to return",
@@ -581,7 +583,9 @@
     "raie": "Delta wing",
     "etincelle": "Pylon racer",
     "ritournelle": "Biplane",
-    "percheron": "Glider tug"
+    "percheron": "Glider tug",
+    "rafale4s": "Twin-motor delta",
+    "rafale6s": "Twin-motor delta 6S"
   },
   "workshopText": {
     "title": "Workshop",
@@ -809,6 +813,7 @@
     "modified": "Modified",
     "modifiedText": "Tuned in your workshop",
     "difficulty": "Difficulty",
+    "designer": "Design",
     "span": "Span",
     "mass": "Mass",
     "loading": "Wing loading",
@@ -908,6 +913,14 @@
     "etincelle": [
       "Hand-launched pylon racer",
       "Over {speed} with very little drag. Start your approach well out."
+    ],
+    "rafale4s": [
+      "Twin-motor flat-foam delta",
+      "Quick in roll, with no torque effect. The fin is fixed, so the rudder stick does nothing. It glides poorly: carry some power down to the belly landing."
+    ],
+    "rafale6s": [
+      "Twin-motor flat-foam delta, 6S",
+      "Over three times its weight in thrust. The fin is fixed, so the rudder stick does nothing. Turn with ailerons and slow down early."
     ]
   },
   "challenges": {
@@ -1060,6 +1073,12 @@
     "start": "Get started"
   },
   "news": {
+    "0.2.0": [
+      "Two new hand-launched aircraft, Rafale 4S and Rafale 6S: flat-foam deltas with two motors.",
+      "Their propellers turn in opposite directions, so torque no longer rolls them. Break one and the aircraft pulls to the side.",
+      "The fin is fixed: turn with ailerons and elevator.",
+      "The “Support” button on the start screen gives two addresses to help the game: GitHub Sponsors and Tipeee."
+    ],
     "0.1.2": [
       "The credits have a line to support Altipio, for those who wish to. An imaginary crew keeps the seats warm.",
       "The first supporters will be thanked there, if they agree. The free software behind the game is named too.",

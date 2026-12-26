@@ -7,7 +7,8 @@ const added = ['mesange', 'tourbillon', 'epervier', 'raie', 'etincelle', 'ritour
 export default function check(fleet) {
   const f = fleet,
     all = Object.values(fleet)
-  const first = (key, side = 1) => [...all].sort((a, b) => side * (b[key] - a[key]))[0].name
+  // The fastest and the strongest of the fictional aircraft. The two twins are judged apart.
+  const first = (key, side = 1) => all.filter(({ name }) => !name.startsWith('rafale')).sort((a, b) => side * (b[key] - a[key]))[0].name
   const within = (name, key, low, high) => assert(f[name][key] >= low && f[name][key] <= high, `${name} ${key} ${f[name][key]} not in ${low}…${high}`)
 
   // The speeds written on the cards of the hangar.
@@ -75,5 +76,32 @@ export default function check(fleet) {
   within('percheron', 'mass', 5.5, 7)
   within('percheron', 'roll', 60, 120)
   assert(first('mass') === 'percheron' && first('sway', -1) === 'percheron')
+  // Rafale 4S and 6S: flat sheets, short wing, two motors. They mush, roll fast, glide badly and
+  // land on the belly faster than the others.
+  for (const [name, thrust, top, roll] of [
+    ['rafale4s', [1.5, 2], [40, 47], [190, 290]],
+    ['rafale6s', [3.3, 4.1], [60, 71], [420, 600]],
+  ]) {
+    const r = f[name]
+    within(name, 'thrust', ...thrust)
+    within(name, 'top', ...top)
+    within(name, 'roll', ...roll)
+    within(name, 'glide', 3.5, 5.5)
+    within(name, 'drop', 0, 15)
+    // Carried a little below the computed stall by the nose still rising.
+    within(name, 'slow', 0.82 * r.Vs, 1.04 * r.Vs)
+    within(name, 'agree', 0.9, 1.06)
+    // The measured balance leaves little margin, but some.
+    within(name, 'margin', 0.5, 5)
+    for (const wind of ['calm', 'breeze']) {
+      const c = r[wind]
+      assert(c.landed && !Object.keys(c.damage).length, `${name} ${wind} ${JSON.stringify(c)}`)
+      assert(c.sink < 1.6 && c.air < 1.65 && c.offset < 3 && c.at > -60 && c.at < 20)
+    }
+    assert(!r.final.broken && !Object.keys(r.final.damage).length)
+    // Opposite rotations: nothing to hold on the ailerons.
+    assert(Math.abs(r.calm.stick.aileron) < 0.05 && Math.abs(r.calm.stick.elevator) < 0.3)
+  }
+  assert(Math.abs(f.rafale4s.mass - 0.666) < 0.001 && Math.abs(f.rafale6s.mass - 1) < 0.001)
   console.log('Fleet characters OK')
 }

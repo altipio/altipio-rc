@@ -2,7 +2,10 @@
   "name": "altipio-rc",
   "homepage": "https://altipio.github.io/altipio-rc/",
   "repository": "github:altipio/altipio-rc",
-  "funding": "https://www.tipeee.com/altipio",
+  "funding": [
+    "https://github.com/sponsors/nicolas-albert",
+    "https://www.tipeee.com/altipio"
+  ],
   "bugs": "https://github.com/altipio/altipio-rc/issues",
   "private": true,
   "type": "module",
@@ -11,7 +14,7 @@
     "thumbnails": "node thumbnails.mjs",
     "static": "node tests/static.mjs",
     "start": "node server.mjs",
-    "test": "node tests/languages.mjs && node tests/releases.mjs && node tests/supporters.mjs && node tests/radio.mjs && node tests/sticks.mjs && node tests/audio.mjs && node tests/timing.mjs && node tests/quality.mjs && node tests/remote.mjs && node tests/bench.mjs && node tests/loads.mjs && node tests/workshop.mjs && node tests/reference.mjs && node tests/wing.mjs && node tests/flight.mjs && node tests/aerobatics.mjs && node tests/circuits.mjs && node tests/landing.mjs && node tests/glider.mjs && node tests/sheet.mjs && node tests/roundout.mjs && node tests/finals.mjs --check && node tests/fleet.mjs && node tests/challenges.mjs && node tests/slope.mjs && node tests/rewind.mjs",
+    "test": "node tests/languages.mjs && node tests/releases.mjs && node tests/supporters.mjs && node tests/radio.mjs && node tests/sticks.mjs && node tests/audio.mjs && node tests/timing.mjs && node tests/quality.mjs && node tests/remote.mjs && node tests/bench.mjs && node tests/loads.mjs && node tests/workshop.mjs && node tests/reference.mjs && node tests/wing.mjs && node tests/flight.mjs && node tests/aerobatics.mjs && node tests/circuits.mjs && node tests/landing.mjs && node tests/glider.mjs && node tests/sheet.mjs && node tests/roundout.mjs && node tests/finals.mjs --check && node tests/fleet.mjs && node tests/twin.mjs && node tests/challenges.mjs && node tests/slope.mjs && node tests/rewind.mjs",
     "finals": "node tests/finals.mjs",
     "captures": "node tests/browser.mjs",
     "views": "node tests/views.mjs",
@@ -49,13 +52,14 @@
     "archive": "node archive.mjs",
     "check:public": "node tests/public.mjs",
     "fleet": "node tests/fleet.mjs",
+    "twin": "node tests/twin.mjs",
     "slope": "node tests/slope.mjs",
     "after": "node tests/rewind.mjs && node tests/after-pages.mjs && node tests/after-languages.mjs && node tests/after-worker.mjs"
   },
   "dependencies": {
     "three": "0.180.0"
   },
-  "version": "0.1.2",
+  "version": "0.2.0",
   "license": "MIT",
   "engines": {
     "node": ">=22.19.0"

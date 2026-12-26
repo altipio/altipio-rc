@@ -4,6 +4,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { section, wheels } from '../physics/flight.mjs'
 import { box, tube, mesh, grid, texture } from './decor/shapes.js'
 import { airframe } from './airframe.js'
+import { plates } from './plates.js'
+import { propKey } from '../physics/power.js'
 
 const white = '#fffdf4',
   black = '#191d25',
@@ -157,12 +159,13 @@ function batch(root, moving) {
   }
 }
 
-// The shapes of the three first aircraft are written here, those of the others in airframe.js.
+// The shapes of the three first aircraft are written here, those of the others in airframe.js,
+// or in plates.js for the one cut out of flat sheets.
 // Both are moved in the same way.
 export function aircraft(a) {
-  const { plane, parts, wings, gear, hub, rotor, folded, blur } = a.style ? airframe(a) : first(a)
+  const { plane, parts, wings, gear, rotors } = a.style === 'plates' ? plates(a) : single(a.style ? airframe(a) : first(a))
   plane.updateMatrixWorld(true)
-  const moving = new Set([folded, rotor, ...wings, ...gear.map((g) => g.leg), ...parts.map((p) => p.piece)])
+  const moving = new Set([...rotors.flatMap((r) => [r.folded, r.rotor]), ...wings, ...gear.map((g) => g.leg), ...parts.map((p) => p.piece)])
   if (a.gear.retract) for (const g of gear) moving.add(g.swing)
   for (const node of moving) batch(node, moving)
   batch(plane, moving)
@@ -180,10 +183,14 @@ export function aircraft(a) {
       wings[i].rotation.x = angle
       wings[i].position.set(0, a.wing.z * (Math.cos(angle) - 1), a.wing.z * Math.sin(angle))
     }
-    rotor.rotation.x = -s.phase
-    folded.visible = !s.damage.prop && !!a.prop.folding && s.omega < 45
-    rotor.visible = !s.damage.prop && !folded.visible && s.omega < 140
-    blur.visible = s.omega >= 140
+    rotors.forEach(({ rotor, folded, blur }, i) => {
+      const { omega, phase } = s.engines[i],
+        lost = s.damage[propKey(i)]
+      rotor.rotation.x = -phase * a.props[i].spin
+      folded.visible = !lost && !!a.prop.folding && omega < 45
+      rotor.visible = !lost && !folded.visible && omega < 140
+      blur.visible = omega >= 140
+    })
     for (const { piece, hingeAxis, axis, side } of parts) {
       const deflection = s.surfAngle
       const angle =
@@ -199,6 +206,8 @@ export function aircraft(a) {
   }
   return plane
 }
+
+const single = ({ rotor, folded, blur, ...rest }) => ({ ...rest, rotors: [{ rotor, folded, blur }] })
 
 function first(a) {
   const plane = new T.Group(),

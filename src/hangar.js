@@ -157,7 +157,7 @@ export class Hangar {
         '<div class="line">' +
         this.order
           .map((i) => {
-            const { name, category } = this.originals[i]
+            const { name, category, designer } = this.originals[i]
             return (
               '<div class="plane" data-code="hangar-pick-' + i + '"><img alt="" width="200" height="120" src="' +
               asset('avion-' + category + '.webp') + '"><b>' + name + '</b><i class="mark"></i></div>'
@@ -196,13 +196,14 @@ export class Hangar {
       return
     }
     const i = this.index,
-      { name, category } = this.originals[i],
+      { name, category, designer } = this.originals[i],
       { difficulty } = this.card(i)
     const [kind, character] = characters[category] || ['', ''],
       [won, all] = total(category)
     const badge = (type, label) => '<em class="' + type + '">' + label + '</em>'
     who.innerHTML =
       '<strong>' + name + '</strong><span>' + kind + '</span>' +
+      (designer ? '<small>' + text.designer + ' · ' + designer + '</small>' : '') +
       (this.modified(i) ? badge('changed', text.modifiedText) : '') +
       (isNew(this.log, category) ? badge('fresh', text.fresh) : '') +
       (isStart(this.log, category) ? badge('fresh', after.start) : '') +

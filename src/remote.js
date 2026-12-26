@@ -4,13 +4,13 @@ import { begin, actions, Session } from './session.js'
 import { clamp } from '../physics/flight.mjs'
 
 const plain = [
-  'time ticks x y z omega phase charge throttle gap impact held ground broken crash damage foldAngle',
+  'time ticks x y z charge throttle gap impact held ground broken crash damage foldAngle',
   'spared alertUntil alertAmps limited overload amps approachTrim trimActive trimFade powerTime lowPoint',
   'launchTime surfAngle servo controls floor',
 ].flatMap((line) => line.split(' '))
 const vectors = ['vel', 'rates', 'quat', 'windAtCG']
 export function snapshot(s) {
-  const out = { thrust: s.prop.T }
+  const out = { engines: s.engines.map(({ omega, phase, prop }) => ({ omega, phase, thrust: prop.T })) }
   for (const k of plain) out[k] = s[k]
   for (const k of vectors) out[k] = s[k]
   return out
@@ -18,7 +18,12 @@ export function snapshot(s) {
 export function restore(s, from) {
   for (const k of plain) s[k] = from[k]
   for (const k of vectors) s[k].set(from[k])
-  s.prop.T = from.thrust
+  from.engines.forEach(({ omega, phase, thrust }, i) => {
+    const engine = s.engines[i]
+    engine.omega = omega
+    engine.phase = phase
+    engine.prop.T = thrust
+  })
   s.updateRot()
 }
 
@@ -187,7 +192,7 @@ export class Remote {
       state.z = b.z + b.vel[2] * h
       turn(state.quat, b.quat, b.rates, h)
     }
-    state.phase = b.phase + b.omega * h
+    b.engines.forEach(({ omega, phase }, i) => (state.engines[i].phase = phase + omega * h))
     state.updateRot()
   }
 }

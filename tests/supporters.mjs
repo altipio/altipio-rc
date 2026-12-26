@@ -3,8 +3,9 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { readCatalog } from '../catalog.mjs'
 import { codes } from '../src/i18n/languages.js'
-import { checkSupporters, readSupporters } from '../supporters.mjs'
-import { crewLeft, shown, supportAddress } from '../src/supporters.js'
+import { checkSupporters, kinds, readSupporters } from '../supporters.mjs'
+import { crewLeft, shown } from '../src/supporters.js'
+import { describe, supportPages } from '../src/support.js'
 
 const until = '2000-03-31'
 const supporters = (list) => checkSupporters({ supporters: list, thanks: [] }).supporters
@@ -32,7 +33,7 @@ for (const [why, list] of [
 ])
   assert.throws(() => supporters(list), why)
 // Thanks for something else than money have a kind and no end.
-assert.deepEqual(thanks([{ name: 'Glue', kind: 'project' }]), [{ name: 'Glue', kind: 'project' }])
+for (const kind of ['project', 'tester', 'designer']) assert.deepEqual(thanks([{ name: 'Glue', kind }]), [{ name: 'Glue', kind }])
 for (const [why, list] of [
   [/must be one of/, [{ name: 'Glue', kind: 'sponsor' }]],
   [/nothing else/, [{ name: 'Glue', kind: 'project', until }]],
@@ -62,5 +63,11 @@ for (const code of codes) {
   assert.equal(new Set(crew.map((name) => fleet.find((plane) => name.endsWith(plane) || name.includes(plane + ' ')))).size, 8, code)
   for (const name of crew) assert(fleet.some((plane) => name.includes(plane)) && !fleet.includes(name), code + ' ' + name)
 }
-assert.equal(supportAddress, '', 'only the build knows the address')
+assert.deepEqual(supportPages, [], 'only the build knows the addresses')
+const { funding } = JSON.parse(readFileSync('package.json', 'utf8'))
+assert.deepEqual(funding.map(describe).map(({ name, address }) => name + ' ' + address), ['GitHub Sponsors github.com/sponsors/nicolas-albert', 'Tipeee tipeee.com/altipio'])
+// The card in the hangar and the credits name the same designers.
+const designers = readdirSync('avions').map((file) => JSON.parse(readFileSync('avions/' + file, 'utf8')).designer).filter(Boolean)
+assert.deepEqual([...new Set(designers)], readSupporters().thanks.filter(({ kind }) => kind === 'designer').map(({ name }) => name))
+for (const code of codes) assert.deepEqual(Object.keys(readCatalog(code).ui.alsoThanks).sort(), [...kinds].sort(), code)
 console.log('Supporters', readSupporters().supporters.length, 'in the file, dates and names OK')

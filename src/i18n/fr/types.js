@@ -9,4 +9,6 @@ export const categories = {
   etincelle: 'Racer',
   ritournelle: 'Biplan',
   percheron: 'Remorqueur',
+  rafale4s: 'Delta bimoteur',
+  rafale6s: 'Delta bimoteur 6S',
 }

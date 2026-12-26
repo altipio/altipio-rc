@@ -48,9 +48,9 @@ Names in the credits come from `supporters.json`. Its `supporters` list holds `{
 
 `until` is the last day the name is shown, on the player's own calendar. For somebody who still supports the project, write a date two months or more ahead and move it at the next release. After a last donation, set it two months after that donation. Remove past entries when you edit the file. An imaginary crew, `crew` in each catalogue, fills the page meanwhile, and one of them leaves for each real name. Its characters come from the aircraft and never go into `supporters.json`, nor does any invented name.
 
-The `thanks` list is for help other than money, without an end date: `{ "name": "…", "kind": "project" }` for free software the game really uses, as named in NOTICE or SOURCES.md, and `"kind": "tester"` for a person who tried the game and agreed to be named.
+The `thanks` list is for help other than money, without an end date: `{ "name": "…", "kind": "project" }` for free software the game really uses, as named in NOTICE or SOURCES.md, `"kind": "tester"` for a person who tried the game and agreed to be named, and `"kind": "designer"` for a person who designed and built a real aircraft of the hangar and agreed to be named. The `designer` of the aircraft file holds the same name, shown on its card in the hangar.
 
-The build stops on a wrong date, an empty name or the same name twice, ignoring case and spaces. The address of the donation page is `funding` in `package.json`.
+The build stops on a wrong date, an empty name or the same name twice, ignoring case and spaces. The addresses of the donation pages are the `funding` list in `package.json`, the only place where they are written. A new site also needs its name in `src/support.js`.
 
 ## Before opening a pull request
 
