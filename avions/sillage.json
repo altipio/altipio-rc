@@ -1,0 +1,306 @@
+{
+  "name": "Sillage",
+  "wing": {
+    "profile": "glide",
+    "span": 2,
+    "rootChord": 0.205,
+    "tipChord": 0.11275,
+    "sweepDeg": 2.1762,
+    "dihedralDeg": 4.1,
+    "incidenceDeg": 2,
+    "twistDeg": -1.9,
+    "position": {
+      "x": 0.27675,
+      "z": 0.032
+    },
+    "ailerons": {
+      "start": 0.45,
+      "end": 1,
+      "chord": 0.22,
+      "upDeg": 19,
+      "downDeg": 10.83
+    },
+    "flaps": {
+      "start": 0.1,
+      "end": 0.45,
+      "chord": 0.22,
+      "angleDeg": 29,
+      "seconds": 1
+    }
+  },
+  "tail": {
+    "profile": "sd8020",
+    "span": 0.466,
+    "rootChord": 0.119,
+    "tipChord": 0.07497,
+    "sweepDeg": 5.6375,
+    "dihedralDeg": 0,
+    "incidenceDeg": -1.6,
+    "position": {
+      "x": 1.00225,
+      "z": 0.143
+    },
+    "control": {
+      "chord": 0.34,
+      "upDeg": 22,
+      "downDeg": 22
+    },
+    "twistDeg": 0
+  },
+  "rudder": {
+    "profile": "sd8020",
+    "height": 0.173,
+    "rootChord": 0.195,
+    "tipChord": 0.0975,
+    "sweepDeg": 22.5963,
+    "position": {
+      "x": 0.92525,
+      "z": 0.002
+    },
+    "control": {
+      "chord": 0.4,
+      "travelDeg": 31
+    }
+  },
+  "fuselage": {
+    "frontalCd": 0.16,
+    "axisHeight": 0,
+    "sections": [
+      {
+        "x": 0,
+        "width": 0.04,
+        "height": 0.04,
+        "z": 0
+      },
+      {
+        "x": 0.07,
+        "width": 0.057,
+        "height": 0.065,
+        "z": 0
+      },
+      {
+        "x": 0.25,
+        "width": 0.072,
+        "height": 0.087,
+        "z": 0
+      },
+      {
+        "x": 0.43,
+        "width": 0.059,
+        "height": 0.067,
+        "z": 0
+      },
+      {
+        "x": 0.66,
+        "width": 0.038,
+        "height": 0.04,
+        "z": 0
+      },
+      {
+        "x": 1.173,
+        "width": 0.014,
+        "height": 0.025,
+        "z": 0.01
+      }
+    ]
+  },
+  "parasiteArea": 0.0006,
+  "masses": {
+    "wingDensity": 0.85,
+    "tailDensity": 0.4,
+    "cgPercent": 34.7,
+    "elements": [
+      {
+        "name": "fuselage",
+        "mass": 0.245,
+        "x": 0.463,
+        "z": 0,
+        "size": [
+          1.17,
+          0.06,
+          0.065
+        ]
+      },
+      {
+        "name": "battery",
+        "mass": 0.14,
+        "x": 0.15,
+        "z": -0.013,
+        "size": [
+          0.085,
+          0.03,
+          0.027
+        ]
+      },
+      {
+        "name": "motor",
+        "mass": 0.105,
+        "x": 0.04,
+        "z": 0,
+        "size": [
+          0.05,
+          0.04,
+          0.04
+        ]
+      },
+      {
+        "name": "propeller",
+        "mass": 0.022,
+        "x": 0,
+        "z": 0,
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ]
+      },
+      {
+        "name": "electronics",
+        "mass": 0.083,
+        "x": 0.343,
+        "z": 0,
+        "size": [
+          0.2,
+          0.06,
+          0.05
+        ]
+      },
+      {
+        "name": "servos",
+        "mass": 0.04,
+        "x": 0.36,
+        "z": 0.04,
+        "size": [
+          0.05,
+          1.18,
+          0.02
+        ]
+      }
+    ]
+  },
+  "propulsion": {
+    "axis": {
+      "x": 0,
+      "z": 0,
+      "downDeg": 6.2,
+      "rightDeg": 0.8
+    },
+    "motor": {
+      "kv": 1080,
+      "resistance": 0.098,
+      "idleAmps": 0.94,
+      "poles": 14,
+      "inertia": 1.3e-05
+    },
+    "escResistance": 0.006,
+    "brake": true,
+    "propeller": {
+      "diameter": 0.2159,
+      "pitch": 0.127,
+      "blades": 2,
+      "mass": 0.022,
+      "folding": true
+    },
+    "battery": {
+      "elements": 3,
+      "capacityAh": 1.5,
+      "resistance": 0.042
+    },
+    "limitAmps": 26,
+    "ratedAmps": 26
+  },
+  "trims": {
+    "elevator": 0.07,
+    "powerMix": -0.33,
+    "aileron": 0
+  },
+  "servos": {
+    "degreesPerSecond": 420
+  },
+  "gear": {
+    "skid": true,
+    "shellImpactSpeed": 3.5,
+    "spring": 2480,
+    "damping": 40,
+    "wheels": [
+      {
+        "x": 0.195,
+        "y": 0,
+        "z": -0.043,
+        "radius": 0.01
+      },
+      {
+        "x": 0.458,
+        "y": 0.0245,
+        "z": -0.043,
+        "radius": 0.01
+      },
+      {
+        "x": 0.458,
+        "y": -0.0245,
+        "z": -0.043,
+        "radius": 0.01
+      }
+    ]
+  },
+  "appearance": {
+    "number": "20",
+    "paint": [
+      "#0060ac",
+      "#102142",
+      "#f6ed21"
+    ]
+  },
+  "category": "sillage",
+  "loadFactor": 14,
+  "launch": {
+    "height": 1.65,
+    "powerMix": -0.24,
+    "transitionSeconds": 3,
+    "speed": 9.6,
+    "elevation": 0,
+    "pitch": 2.5
+  },
+  "profiles": {
+    "glide": {
+      "thickness": 0.091,
+      "camber": 0.032,
+      "cm0": -0.079,
+      "polar": [
+        [
+          60000,
+          5.45,
+          -2.8,
+          1.05,
+          -0.62,
+          12,
+          0.019,
+          0.4,
+          0.014
+        ],
+        [
+          120000,
+          5.77,
+          -3.1,
+          1.18,
+          -0.69,
+          13,
+          0.0118,
+          0.4,
+          0.012
+        ],
+        [
+          250000,
+          5.82,
+          -3.3,
+          1.22,
+          -0.74,
+          14,
+          0.009,
+          0.42,
+          0.011
+        ]
+      ]
+    }
+  }
+}

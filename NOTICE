@@ -1,0 +1,13 @@
+Altipio RC · Copyright (c) 2026 Altipio RC contributors · MIT (LICENSE)
+
+The site bundles Three.js 0.180.0, including BufferGeometryUtils.
+Copyright © 2010-2025 three.js authors. MIT license, reproduced in
+THREE-LICENSE.txt in the site and in notices/three.txt in the repository.
+
+Build tools (not bundled)
+esbuild 0.25.11 (MIT) and Playwright Core 1.56.1 (Apache-2.0).
+See the LICENSE and NOTICE files supplied with the respective packages.
+
+The models, scenery, graphics and engine sound synthesis are part of this
+project. SOURCES.md describes the numerical reference data and assumptions.
+Product names in device examples belong to their respective owners.

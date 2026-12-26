@@ -1,0 +1,11 @@
+{
+  "depart": { "altitude_m": 0, "vitesse_ms": 0, "tangage_deg": 0 },
+  "vent": { "vitesse_ms": 0, "direction_deg": 0, "turbulence": 0, "graine": 42 },
+  "duree_s": 10,
+  "pas_sortie_s": 0.1,
+  "commandes": [
+    { "t": 0, "gaz": 0.85 },
+    { "t": 1.6, "profondeur": 0.095 },
+    { "t": 2.02, "profondeur": 0, "gaz": 0.55 }
+  ]
+}

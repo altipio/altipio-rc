@@ -1,0 +1,336 @@
+{
+  "name": "Ritournelle",
+  "category": "ritournelle",
+  "loadFactor": 22,
+  "wing": {
+    "profile": "biplane",
+    "span": 1.06,
+    "rootChord": 0.21,
+    "tipChord": 0.19,
+    "sweepDeg": 5,
+    "dihedralDeg": 0,
+    "incidenceDeg": 0.8,
+    "twistDeg": 0,
+    "strips": 7,
+    "position": {
+      "x": 0.2,
+      "z": 0.15
+    },
+    "ailerons": {
+      "start": 0.4,
+      "end": 0.97,
+      "chord": 0.27,
+      "upDeg": 19,
+      "downDeg": 17
+    }
+  },
+  "lowerWing": {
+    "profile": "biplane",
+    "span": 0.98,
+    "rootChord": 0.21,
+    "tipChord": 0.19,
+    "sweepDeg": 2,
+    "dihedralDeg": 2,
+    "incidenceDeg": 0.8,
+    "twistDeg": 0,
+    "position": {
+      "x": 0.27,
+      "z": -0.055
+    },
+    "ailerons": {
+      "start": 0.4,
+      "end": 0.97,
+      "chord": 0.27
+    }
+  },
+  "tail": {
+    "profile": "sd8020",
+    "span": 0.46,
+    "rootChord": 0.17,
+    "tipChord": 0.11,
+    "sweepDeg": 8,
+    "dihedralDeg": 0,
+    "incidenceDeg": 0,
+    "position": {
+      "x": 0.86,
+      "z": 0.02
+    },
+    "control": {
+      "chord": 0.42,
+      "upDeg": 27,
+      "downDeg": 27
+    }
+  },
+  "rudder": {
+    "profile": "sd8020",
+    "height": 0.21,
+    "rootChord": 0.21,
+    "tipChord": 0.13,
+    "sweepDeg": 12,
+    "position": {
+      "x": 0.86,
+      "z": 0.02
+    },
+    "control": {
+      "chord": 0.52,
+      "travelDeg": 33
+    }
+  },
+  "fuselage": {
+    "frontalCd": 0.2,
+    "crossCd": 1.4,
+    "axisHeight": 0,
+    "sections": [
+      {
+        "x": 0,
+        "width": 0.12,
+        "height": 0.12,
+        "z": 0
+      },
+      {
+        "x": 0.05,
+        "width": 0.135,
+        "height": 0.14,
+        "z": 0
+      },
+      {
+        "x": 0.2,
+        "width": 0.13,
+        "height": 0.165,
+        "z": 0
+      },
+      {
+        "x": 0.42,
+        "width": 0.115,
+        "height": 0.175,
+        "z": 0.01
+      },
+      {
+        "x": 0.65,
+        "width": 0.08,
+        "height": 0.13,
+        "z": 0.015
+      },
+      {
+        "x": 0.88,
+        "width": 0.045,
+        "height": 0.08,
+        "z": 0.018
+      },
+      {
+        "x": 1.07,
+        "width": 0.016,
+        "height": 0.05,
+        "z": 0.02
+      }
+    ]
+  },
+  "parasiteArea": 0.0044,
+  "masses": {
+    "wingDensity": 0.7,
+    "tailDensity": 0.42,
+    "cgPercent": 41,
+    "elements": [
+      {
+        "name": "fuselage",
+        "mass": 0.42,
+        "x": 0.44,
+        "z": 0,
+        "size": [
+          1,
+          0.11,
+          0.14
+        ]
+      },
+      {
+        "name": "motor",
+        "mass": 0.19,
+        "x": 0.04,
+        "z": 0
+      },
+      {
+        "name": "propeller",
+        "mass": 0.034,
+        "x": -0.02,
+        "z": 0
+      },
+      {
+        "name": "esc",
+        "mass": 0.055,
+        "x": 0.13,
+        "z": 0
+      },
+      {
+        "name": "battery",
+        "mass": 0.3,
+        "x": 0.2,
+        "z": -0.02,
+        "size": [
+          0.13,
+          0.043,
+          0.03
+        ]
+      },
+      {
+        "name": "electronics",
+        "mass": 0.12,
+        "x": 0.45,
+        "z": 0
+      },
+      {
+        "name": "struts",
+        "mass": 0.05,
+        "x": 0.27,
+        "z": 0.05,
+        "size": [
+          0.05,
+          0.8,
+          0.18
+        ]
+      },
+      {
+        "name": "main gear",
+        "mass": 0.09,
+        "x": 0.24,
+        "z": -0.13,
+        "size": [
+          0.05,
+          0.3,
+          0.08
+        ]
+      },
+      {
+        "name": "tail gear",
+        "mass": 0.01,
+        "x": 1.03,
+        "z": -0.03
+      }
+    ]
+  },
+  "propulsion": {
+    "axis": {
+      "x": -0.03,
+      "z": 0,
+      "downDeg": 0,
+      "rightDeg": 2.5
+    },
+    "motor": {
+      "kv": 800,
+      "resistance": 0.026,
+      "idleAmps": 1.6,
+      "poles": 14,
+      "inertia": 2.9e-05
+    },
+    "escResistance": 0.004,
+    "brake": false,
+    "propeller": {
+      "diameter": 0.305,
+      "pitch": 0.152,
+      "blades": 2,
+      "mass": 0.034
+    },
+    "battery": {
+      "elements": 4,
+      "capacityAh": 2.6,
+      "resistance": 0.018
+    },
+    "limitAmps": 45,
+    "ratedAmps": 45
+  },
+  "trims": {
+    "elevator": 0.022,
+    "aileron": 0.005
+  },
+  "servos": {
+    "degreesPerSecond": 520
+  },
+  "gear": {
+    "tailwheel": true,
+    "wire": 0.0048,
+    "arm": 0.14,
+    "tire": 8000,
+    "damping": 15,
+    "wheels": [
+      {
+        "x": 1.02,
+        "z": -0.045,
+        "radius": 0.014,
+        "steerDeg": 25
+      },
+      {
+        "x": 0.2,
+        "y": 0.15,
+        "z": -0.2,
+        "radius": 0.037
+      },
+      {
+        "x": 0.2,
+        "y": -0.15,
+        "z": -0.2,
+        "radius": 0.037
+      }
+    ]
+  },
+  "appearance": {
+    "number": "19",
+    "paint": [
+      "#c21f3a",
+      "#fff3d6",
+      "#17335c"
+    ],
+    "style": "checker"
+  },
+  "profiles": {
+    "biplane": {
+      "thickness": 0.125,
+      "camber": 0,
+      "cm0": 0,
+      "polar": [
+        [
+          60000,
+          5.6,
+          0,
+          0.8,
+          -0.8,
+          10.5,
+          0.0195,
+          0,
+          0.017
+        ],
+        [
+          100000,
+          5.9,
+          0,
+          0.86,
+          -0.86,
+          10.8,
+          0.0151,
+          0,
+          0.0157
+        ],
+        [
+          200000,
+          6.0,
+          0,
+          0.9,
+          -0.9,
+          11.7,
+          0.0094,
+          0,
+          0.0161
+        ],
+        [
+          300000,
+          6.0,
+          0,
+          0.94,
+          -0.94,
+          11.7,
+          0.0077,
+          0,
+          0.0175
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,266 @@
+{
+  "name": "Raie",
+  "category": "raie",
+  "loadFactor": 18,
+  "wing": {
+    "profile": "reflex",
+    "strips": 7,
+    "span": 0.96,
+    "rootChord": 0.6,
+    "tipChord": 0.17,
+    "sweepDeg": 36,
+    "dihedralDeg": 0,
+    "incidenceDeg": 0,
+    "twistDeg": -1,
+    "position": {
+      "x": 0.1,
+      "z": 0
+    },
+    "ailerons": {
+      "start": 0.12,
+      "end": 0.98,
+      "chord": 0.2,
+      "upDeg": 15,
+      "downDeg": 15,
+      "pitchUpDeg": 15,
+      "pitchDownDeg": 12
+    }
+  },
+  "rudder": {
+    "profile": "sd8020",
+    "height": 0.17,
+    "rootChord": 0.25,
+    "tipChord": 0.13,
+    "sweepDeg": 32,
+    "position": {
+      "x": 0.45,
+      "z": 0.02
+    },
+    "control": {
+      "chord": 0.3,
+      "travelDeg": 22
+    }
+  },
+  "fuselage": {
+    "frontalCd": 0.14,
+    "axisHeight": 0,
+    "sections": [
+      {
+        "x": 0,
+        "width": 0.03,
+        "height": 0.025,
+        "z": 0
+      },
+      {
+        "x": 0.09,
+        "width": 0.08,
+        "height": 0.055,
+        "z": 0
+      },
+      {
+        "x": 0.25,
+        "width": 0.1,
+        "height": 0.075,
+        "z": 0.004
+      },
+      {
+        "x": 0.45,
+        "width": 0.09,
+        "height": 0.07,
+        "z": 0.004
+      },
+      {
+        "x": 0.66,
+        "width": 0.05,
+        "height": 0.05,
+        "z": 0.004
+      }
+    ]
+  },
+  "parasiteArea": 0.0008,
+  "masses": {
+    "wingDensity": 0.75,
+    "tailDensity": 0.4,
+    "cgPercent": 17,
+    "elements": [
+      {
+        "name": "fuselage",
+        "mass": 0.12,
+        "x": 0.3,
+        "z": 0,
+        "size": [
+          0.6,
+          0.09,
+          0.06
+        ]
+      },
+      {
+        "name": "motor",
+        "mass": 0.08,
+        "x": 0.65,
+        "z": 0.01
+      },
+      {
+        "name": "propeller",
+        "mass": 0.016,
+        "x": 0.69,
+        "z": 0.01
+      },
+      {
+        "name": "esc",
+        "mass": 0.03,
+        "x": 0.45,
+        "z": 0
+      },
+      {
+        "name": "battery",
+        "mass": 0.21,
+        "x": 0.14,
+        "z": 0,
+        "size": [
+          0.11,
+          0.035,
+          0.028
+        ]
+      },
+      {
+        "name": "electronics",
+        "mass": 0.08,
+        "x": 0.3,
+        "z": 0
+      }
+    ]
+  },
+  "propulsion": {
+    "axis": {
+      "x": 0.695,
+      "z": 0.01,
+      "downDeg": 0,
+      "rightDeg": 0
+    },
+    "motor": {
+      "kv": 1700,
+      "resistance": 0.04,
+      "idleAmps": 1.8,
+      "poles": 14,
+      "inertia": 8e-06
+    },
+    "escResistance": 0.006,
+    "brake": true,
+    "propeller": {
+      "diameter": 0.178,
+      "pitch": 0.14,
+      "blades": 2,
+      "mass": 0.016,
+      "folding": true
+    },
+    "battery": {
+      "elements": 3,
+      "capacityAh": 2.2,
+      "resistance": 0.018
+    },
+    "limitAmps": 40,
+    "ratedAmps": 40
+  },
+  "trims": {
+    "elevator": 0.27,
+    "aileron": 0.021
+  },
+  "servos": {
+    "degreesPerSecond": 520
+  },
+  "gear": {
+    "skid": true,
+    "shellImpactSpeed": 4.5,
+    "spring": 2500,
+    "damping": 40,
+    "wheels": [
+      {
+        "x": 0.1,
+        "y": 0,
+        "z": -0.042,
+        "radius": 0.01
+      },
+      {
+        "x": 0.5,
+        "y": 0.04,
+        "z": -0.044,
+        "radius": 0.01
+      },
+      {
+        "x": 0.5,
+        "y": -0.04,
+        "z": -0.044,
+        "radius": 0.01
+      }
+    ]
+  },
+  "launch": {
+    "height": 1.6,
+    "speed": 10,
+    "elevation": 8,
+    "pitch": 10
+  },
+  "appearance": {
+    "number": "3",
+    "paint": [
+      "#00b7a8",
+      "#0b2540",
+      "#ff8a1f"
+    ],
+    "style": "ray"
+  },
+  "profiles": {
+    "reflex": {
+      "thickness": 0.096,
+      "camber": 0.021,
+      "cm0": -0.007,
+      "polar": [
+        [
+          60000,
+          5.3,
+          -1.6,
+          1.1,
+          -0.65,
+          12.5,
+          0.0185,
+          0.1,
+          0.02
+        ],
+        [
+          100000,
+          5.3,
+          -1.3,
+          1.12,
+          -0.7,
+          12.7,
+          0.0155,
+          0.3,
+          0.022
+        ],
+        [
+          200000,
+          5.6,
+          -0.8,
+          1.14,
+          -0.75,
+          13.5,
+          0.0088,
+          0.35,
+          0.031
+        ],
+        [
+          300000,
+          5.9,
+          -0.65,
+          1.16,
+          -0.8,
+          13.7,
+          0.0068,
+          0.38,
+          0.033
+        ]
+      ]
+    }
+  }
+}

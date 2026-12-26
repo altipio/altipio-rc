@@ -1,0 +1,39 @@
+{
+  "comment": "Test fixture based on a TX12 with eight channels and a separate four-axis input at 960 by 540.",
+  "screen": {
+    "width": 960,
+    "height": 540,
+    "ratio": 2
+  },
+  "radio": {
+    "id": "OpenTX Radiomaster TX12 Joystick (Vendor: 1209 Product: 4f54)",
+    "axes": [
+      -0.06,
+      0.04,
+      0,
+      0,
+      -1,
+      0,
+      0,
+      0
+    ],
+    "buttons": 17,
+    "mode": 1,
+    "channels": {
+      "aileron": 0,
+      "elevator": 1,
+      "rudder": 2,
+      "throttle": 4
+    }
+  },
+  "receiver": {
+    "id": "HID 0e8f:2517 (Vendor: 0e8f Product: 2517)",
+    "axes": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "buttons": 0
+  }
+}

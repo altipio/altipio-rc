@@ -1,0 +1,316 @@
+{
+  "name": "Épervier",
+  "category": "epervier",
+  "loadFactor": 20,
+  "wing": {
+    "profile": "semi",
+    "strips": 8,
+    "span": 1.42,
+    "rootChord": 0.29,
+    "tipChord": 0.15,
+    "sweepDeg": 1.5,
+    "dihedralDeg": 4.5,
+    "incidenceDeg": 1,
+    "twistDeg": 0,
+    "position": {
+      "x": 0.27,
+      "z": -0.045
+    },
+    "ailerons": {
+      "start": 0.56,
+      "end": 0.96,
+      "chord": 0.23,
+      "upDeg": 17,
+      "downDeg": 13
+    },
+    "flaps": {
+      "start": 0.1,
+      "end": 0.54,
+      "chord": 0.22,
+      "angleDeg": 38,
+      "seconds": 1.8
+    }
+  },
+  "tail": {
+    "profile": "sd8020",
+    "span": 0.5,
+    "rootChord": 0.17,
+    "tipChord": 0.1,
+    "sweepDeg": 6,
+    "dihedralDeg": 0,
+    "incidenceDeg": -0.5,
+    "position": {
+      "x": 0.93,
+      "z": 0.035
+    },
+    "control": {
+      "chord": 0.34,
+      "upDeg": 22,
+      "downDeg": 18
+    }
+  },
+  "rudder": {
+    "profile": "sd8020",
+    "height": 0.21,
+    "rootChord": 0.21,
+    "tipChord": 0.12,
+    "sweepDeg": 16,
+    "position": {
+      "x": 0.95,
+      "z": 0.03
+    },
+    "control": {
+      "chord": 0.42,
+      "travelDeg": 26
+    }
+  },
+  "fuselage": {
+    "frontalCd": 0.16,
+    "axisHeight": 0,
+    "sections": [
+      {
+        "x": 0,
+        "width": 0.085,
+        "height": 0.085,
+        "z": 0
+      },
+      {
+        "x": 0.05,
+        "width": 0.115,
+        "height": 0.12,
+        "z": -0.002
+      },
+      {
+        "x": 0.22,
+        "width": 0.125,
+        "height": 0.155,
+        "z": -0.005
+      },
+      {
+        "x": 0.4,
+        "width": 0.125,
+        "height": 0.165,
+        "z": 0
+      },
+      {
+        "x": 0.6,
+        "width": 0.1,
+        "height": 0.14,
+        "z": 0.008
+      },
+      {
+        "x": 0.85,
+        "width": 0.06,
+        "height": 0.09,
+        "z": 0.018
+      },
+      {
+        "x": 1.17,
+        "width": 0.018,
+        "height": 0.04,
+        "z": 0.028
+      }
+    ]
+  },
+  "parasiteArea": 0.0011,
+  "masses": {
+    "wingDensity": 1.05,
+    "tailDensity": 0.5,
+    "cgPercent": 29,
+    "elements": [
+      {
+        "name": "fuselage",
+        "mass": 0.52,
+        "x": 0.47,
+        "z": 0,
+        "size": [
+          1.1,
+          0.11,
+          0.13
+        ]
+      },
+      {
+        "name": "motor",
+        "mass": 0.23,
+        "x": 0.05,
+        "z": 0
+      },
+      {
+        "name": "propeller",
+        "mass": 0.045,
+        "x": -0.03,
+        "z": 0
+      },
+      {
+        "name": "esc",
+        "mass": 0.07,
+        "x": 0.16,
+        "z": -0.03
+      },
+      {
+        "name": "battery",
+        "mass": 0.36,
+        "x": 0.22,
+        "z": 0,
+        "size": [
+          0.13,
+          0.045,
+          0.04
+        ]
+      },
+      {
+        "name": "electronics",
+        "mass": 0.14,
+        "x": 0.5,
+        "z": 0
+      },
+      {
+        "name": "retracts",
+        "mass": 0.2,
+        "x": 0.27,
+        "z": -0.06,
+        "size": [
+          0.06,
+          0.5,
+          0.04
+        ]
+      },
+      {
+        "name": "tail gear",
+        "mass": 0.015,
+        "x": 1.08,
+        "z": -0.01
+      }
+    ]
+  },
+  "propulsion": {
+    "axis": {
+      "x": -0.035,
+      "z": 0,
+      "downDeg": 1.5,
+      "rightDeg": 2.5
+    },
+    "motor": {
+      "kv": 720,
+      "resistance": 0.022,
+      "idleAmps": 1.7,
+      "poles": 14,
+      "inertia": 3.6e-05
+    },
+    "escResistance": 0.004,
+    "brake": false,
+    "propeller": {
+      "diameter": 0.305,
+      "pitch": 0.203,
+      "blades": 3,
+      "mass": 0.045
+    },
+    "battery": {
+      "elements": 4,
+      "capacityAh": 3.3,
+      "resistance": 0.015
+    },
+    "limitAmps": 46,
+    "ratedAmps": 46
+  },
+  "trims": {
+    "elevator": 0.08,
+    "aileron": -0.006
+  },
+  "servos": {
+    "degreesPerSecond": 430
+  },
+  "gear": {
+    "tailwheel": true,
+    "wire": 0.0054,
+    "arm": 0.14,
+    "tire": 9500,
+    "damping": 20,
+    "dragArea": 0.0035,
+    "retract": {
+      "seconds": 2.2
+    },
+    "wheels": [
+      {
+        "x": 1.05,
+        "z": -0.055,
+        "radius": 0.014,
+        "steerDeg": 22
+      },
+      {
+        "x": 0.2,
+        "y": 0.21,
+        "z": -0.215,
+        "radius": 0.037
+      },
+      {
+        "x": 0.2,
+        "y": -0.21,
+        "z": -0.215,
+        "radius": 0.037
+      }
+    ]
+  },
+  "appearance": {
+    "number": "7",
+    "paint": [
+      "#5d7f52",
+      "#33413a",
+      "#f2e6c4"
+    ],
+    "style": "fighter"
+  },
+  "profiles": {
+    "semi": {
+      "thickness": 0.14,
+      "camber": 0.02,
+      "cm0": -0.055,
+      "polar": [
+        [
+          60000,
+          5.8,
+          -1.2,
+          1.12,
+          -0.7,
+          13,
+          0.027,
+          0.05,
+          0.009
+        ],
+        [
+          100000,
+          6.1,
+          -1.7,
+          1.17,
+          -0.75,
+          13.5,
+          0.019,
+          0.2,
+          0.0115
+        ],
+        [
+          200000,
+          6.05,
+          -1.7,
+          1.2,
+          -0.8,
+          14.5,
+          0.0107,
+          0.28,
+          0.0155
+        ],
+        [
+          300000,
+          6.0,
+          -1.8,
+          1.25,
+          -0.85,
+          15,
+          0.0088,
+          0.25,
+          0.0155
+        ]
+      ]
+    }
+  }
+}

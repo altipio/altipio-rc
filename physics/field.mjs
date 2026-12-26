@@ -1,0 +1,104 @@
+// Plan coordinates and heights in metres. Shared by rendering and contacts.
+export const hangars = [
+  [-58, -38, 14],
+  [-43, -40, 8],
+  [45, -74, 15],
+]
+export const pole = [-30, -11, 2.9]
+export const runway = { halfLength: 90, halfWidth: 5, aim: -35 }
+// Places and limits of the challenges.
+export const course = {
+  mark: runway.aim,
+  final: { back: 32, side: -12, high: 2 },
+  pass: { half: 30, top: 4, side: 6 },
+  pylons: { half: 75, y: -25, height: 9, top: 40, lengths: 4 },
+  // Rising air: up to `strength` in the middle, sinking slowly around it.
+  thermal: { x: 25, y: -52, radius: 26, strength: 2.6 },
+  release: { x: -45, y: -30, height: 40, seconds: 90 },
+  hover: 60,
+}
+export function sockAngles(time, wind) {
+  return [
+    Math.PI - ((wind.fromDeg || 0) * Math.PI) / 180,
+    -1.42 + 0.067 * Math.sin(time * 4) + Math.min(1, (wind.speed || 0) / 5) * 1.34,
+  ]
+}
+function forest() {
+  let seed = 501786
+  const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
+  const result = []
+  for (let i = 0; i < 760; i++) {
+    const angle = rand() * 2 * Math.PI
+    const radius = i < 82 ? 74 + rand() * 55 : 123 + rand() * 88
+    const x = radius * Math.cos(angle),
+      y = radius * Math.sin(angle)
+    if (Math.abs(x) < 119 && Math.abs(y) < 72) continue
+    const valley = Math.abs(angle - 3.61) < 0.27
+    if (valley && radius < 125) continue
+    const h = (3 + rand() * 8) * (valley ? 0.41 : 1) * Math.min(1, radius / 142)
+    if (Math.abs(y) < 62 && radius < 207) continue
+    result.push({ x, y, h, angle, pine: i % 4 !== 0 })
+  }
+  return result
+}
+export const trees = forest()
+const cells = new Map()
+const cell = (x, y) => Math.floor(x / 10) * 1024 + Math.floor(y / 10)
+for (const obj of trees) {
+  for (let i = -1; i <= 1; i++)
+    for (let j = -1; j <= 1; j++) {
+      const id = cell(obj.x + i * 10, obj.y + j * 10)
+      if (!cells.has(id)) cells.set(id, [])
+      cells.get(id).push(obj)
+    }
+}
+export function forestHit(tree, x, y, h, r) {
+  const H = tree.h
+  if (h > H * 1.01 + r) return false
+  const d = (x - tree.x) ** 2 + (y - tree.y) ** 2
+  if (h < 0.41 * H && d < (0.025 * H + r) ** 2) return true
+  if (!tree.pine) return d < (0.31 * H + r) ** 2 * (1 - ((h - 0.56 * H) / (0.42 * H + r)) ** 2)
+  return (
+    h > 0.12 * H - r &&
+    d < (Math.min(0.22 * H, Math.max((0.76 * H - h) * 0.345, (1.005 * H - h) * 0.28)) + r) ** 2
+  )
+}
+function fixtureHit(s, x, y, h, r) {
+  for (const [cx, cy, width] of hangars) {
+    const side = Math.abs(y - cy)
+    if (Math.abs(x - cx) < width * 0.5 + 0.35 + r && side < 4.3 + r && h < 5.5 - 0.32 * side + r)
+      return 'hangar'
+  }
+  const dx = x - pole[0],
+    dy = y - pole[1],
+    dz = h - pole[2]
+  if (dz < 0.05 + r && dx * dx + dy * dy < (0.045 + r) ** 2) return 'windsock'
+  if (dx * dx + dy * dy + dz * dz > (1.7 + r) ** 2) return
+  const [az, pitch] = sockAngles(s.time, s.wind)
+  const u = Math.cos(az) * Math.cos(pitch),
+    v = -Math.sin(az) * Math.cos(pitch),
+    w = Math.sin(pitch)
+  const along = Math.min(1.45, Math.max(0, dx * u + dy * v + dz * w))
+  if ((dx - along * u) ** 2 + (dy - along * v) ** 2 + (dz - along * w) ** 2 < (0.21 - 0.093 * along + r) ** 2)
+    return 'windsock'
+}
+export function collision(s) {
+  if (-s.z > 13) return
+  const nearFixture =
+    -s.z < 7 &&
+    ((Math.abs(s.x - pole[0]) < 3 && Math.abs(s.y - pole[1]) < 3) ||
+      hangars.some(([x, y, d]) => Math.abs(s.x - x) < d * 0.5 + 2 && Math.abs(s.y - y) < 6))
+  const nearby = cells.get(cell(s.x, s.y))
+  if (!nearFixture && !nearby) return
+  const { m } = s
+  for (const [u, v, w, r] of s.probes) {
+    const x = s.x + m[0] * u + m[1] * v + m[2] * w
+    const y = s.y + m[3] * u + m[4] * v + m[5] * w
+    const h = -s.z - m[6] * u - m[7] * v - m[8] * w
+    if (nearFixture) {
+      const hit = fixtureHit(s, x, y, h, r)
+      if (hit) return hit
+    }
+    if (nearby) for (const obj of nearby) if (forestHit(obj, x, y, h, r)) return 'tree'
+  }
+}

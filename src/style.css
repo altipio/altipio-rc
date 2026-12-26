@@ -1,0 +1,2395 @@
+:root {
+  color-scheme: dark;
+  --accent: #ffd342;
+  --ink: #082829;
+  --pale: #d4e4df;
+  --line: #ffffff40;
+  font:
+    16px/1.32 'Segoe UI',
+    Arial,
+    sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #7899ae;
+  color: white;
+  user-select: none;
+  cursor: none;
+}
+#world,
+#hud,
+#overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+#hud {
+  --edge: clamp(16px, 2.1vw, 38px);
+  font-variant-numeric: tabular-nums;
+}
+header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin: var(--edge);
+}
+.plate,
+.keys,
+#hint,
+#status {
+  background: #09292bf2;
+  border: 1px solid #ffffff59;
+  border-radius: 5px;
+  box-shadow: 0 4px 13px #12223615;
+}
+.identity,
+.weather,
+.control,
+.telemetry,
+.keys,
+#hint {
+  display: flex;
+  align-items: center;
+}
+.weather,
+.identity {
+  flex-shrink: 0;
+}
+.identity {
+  padding: 0 17px 0 0;
+  gap: 12px;
+}
+.identity svg {
+  width: 58px;
+  height: 56px;
+  padding: 10px;
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.weather svg:nth-of-type(2) {
+  color: var(--accent);
+}
+.identity strong {
+  font-size: 20px;
+  letter-spacing: 2.4px;
+  font-stretch: expanded;
+  font-weight: 900;
+}
+.identity span {
+  color: var(--accent);
+  font-size: 0.64em;
+  letter-spacing: 0.03em;
+  margin-left: 4px;
+}
+.identity b {
+  font-size: 16px;
+}
+i {
+  display: inline-block;
+  width: 1px;
+  background: var(--line);
+  height: 29px;
+  margin: 0 10px;
+}
+small,
+#caption {
+  display: block;
+  color: var(--pale);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.25px;
+  text-transform: uppercase;
+}
+.weather {
+  padding: 14px 16px;
+  gap: 8px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.weather svg {
+  width: 20px;
+  height: 20px;
+}
+.weather i {
+  height: 16px;
+  margin: 0 6px;
+}
+#battery {
+  stroke: #94e4af;
+}
+.telemetry,
+.control,
+.keys,
+#hint,
+#status {
+  position: absolute;
+}
+.telemetry,
+.control {
+  bottom: var(--edge);
+  height: 87px;
+}
+.telemetry {
+  left: var(--edge);
+  padding: 16px 0;
+  background: #fffcf0f7;
+  border-left: 6px solid var(--accent);
+  color: var(--ink);
+  --line: #102e2d40;
+  --pale: #395250;
+}
+.telemetry > div {
+  min-width: 100px;
+  padding: 0 18px;
+}
+.telemetry > div + div {
+  border-left: 1px solid var(--line);
+}
+.telemetry strong {
+  font-size: 31px;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+  font-variant-numeric: tabular-nums;
+}
+.telemetry em {
+  font-size: 13px;
+  font-style: normal;
+  color: var(--pale);
+  margin-left: 5px;
+}
+.telemetry small {
+  margin-bottom: 2px;
+}
+.control {
+  right: var(--edge);
+  padding: 12px 15px;
+  gap: 12px;
+}
+.stick {
+  width: 54px;
+  height: 54px;
+  border: 1px solid #ffffff64;
+  position: relative;
+  border-radius: 4px;
+  background:
+    linear-gradient(transparent 49%, #ffffff38 49% 51%, transparent 51%),
+    linear-gradient(90deg, transparent 49%, #ffffff38 49% 51%, transparent 51%), #0002;
+}
+.stick > div {
+  position: absolute;
+  top: 21px;
+  left: 21px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px #1119;
+}
+.power {
+  width: 90px;
+  margin-right: 5px;
+}
+.power small {
+  line-height: 16px;
+}
+.power b {
+  float: right;
+  color: white;
+  letter-spacing: 0;
+  font-size: 14px;
+}
+.meter {
+  height: 6px;
+  border-radius: 2px;
+  background: #ffffff40;
+  margin: 8px 0;
+  overflow: hidden;
+}
+#bar {
+  background: var(--accent);
+  height: 100%;
+}
+#input {
+  color: var(--pale);
+  font-size: 12px;
+}
+.keys,
+#hint,
+#status {
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  gap: 7px;
+  font-size: 13px;
+  padding: 10px 15px;
+}
+.keys {
+  bottom: var(--edge);
+  background: #09292bf2;
+  font-weight: 600;
+}
+kbd {
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--ink);
+  font-family: inherit;
+  border: 1px solid #ffffff54;
+  background: #fff9e6;
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+kbd:not(:first-child) {
+  margin-left: 9px;
+}
+#hint {
+  bottom: calc(var(--edge) + 52px);
+  font-size: 14px;
+  background: #09292bf2;
+}
+#hint:empty,
+#status:empty {
+  display: none;
+}
+#status {
+  position: static;
+  transform: none;
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: bold;
+  border-left: 4px solid var(--accent);
+}
+#overlay {
+  background: #06191766;
+  display: grid;
+  place-items: center;
+}
+[hidden] {
+  display: none !important;
+}
+article {
+  width: min(510px, 94vw);
+  padding: 28px 30px;
+  background: #09292bf7;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  border-top: 5px solid var(--accent);
+  box-shadow: 0 24px 80px #06182850;
+  max-height: 96vh;
+  overflow: auto;
+}
+#caption {
+  color: var(--accent);
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+h1 {
+  font-size: 30px;
+  margin: 5px 0 20px;
+  letter-spacing: -0.9px;
+}
+.row {
+  padding: 10px 13px;
+  border-radius: 3px;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2px;
+}
+.row b {
+  font-weight: 500;
+  color: var(--pale);
+}
+.row.active {
+  background: var(--accent);
+  color: var(--ink);
+  font-weight: bold;
+}
+.row.active b {
+  color: var(--ink);
+}
+footer {
+  padding-top: 16px;
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--pale);
+  font-size: 13px;
+  line-height: 1.6;
+}
+p {
+  color: var(--pale);
+}
+#content strong {
+  color: var(--accent);
+}
+#content h2 {
+  font-size: 21px;
+}
+.track {
+  height: 7px;
+  background: #ffffff18;
+  margin: 12px;
+  border-radius: 3px;
+}
+.track div {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+}
+aside {
+  display: none;
+}
+body.paged #hud {
+  visibility: hidden;
+}
+@media (min-width: 940px) {
+  #overlay.showroom {
+    background: linear-gradient(90deg, #0419166b, transparent 58%);
+    grid-template-columns: 42% 58%;
+    padding: 0 3vw;
+  }
+  .showroom article {
+    width: 100%;
+    max-width: 540px;
+    justify-self: start;
+  }
+  .showroom aside {
+    display: block;
+    position: absolute;
+    bottom: 7vh;
+    right: 5vw;
+    text-align: right;
+    background: var(--ink);
+    border-right: 7px solid var(--accent);
+    padding: 13px 22px;
+  }
+  aside small {
+    color: var(--accent);
+    font-size: 13px;
+    white-space: pre;
+  }
+  aside strong {
+    display: block;
+    font-size: clamp(28px, 3.2vw, 56px);
+    line-height: 1.15;
+  }
+}
+@media (max-width: 1170px) {
+  .telemetry > div {
+    min-width: 81px;
+    padding: 0 10px;
+  }
+  .telemetry strong {
+    font-size: 24px;
+  }
+  .keys,
+  #hint {
+    font-size: 12px;
+    padding: 8px;
+    gap: 4px;
+  }
+  .stick {
+    display: none;
+  }
+  .power {
+    margin: 0;
+  }
+}
+@media (max-width: 1060px) {
+  header {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+  #status {
+    order: 1;
+    margin: auto;
+    max-width: 52vw;
+  }
+}
+@media (max-width: 880px) {
+  .keys {
+    display: none;
+  }
+  #hint {
+    bottom: 119px;
+  }
+}
+@media (max-height: 650px) {
+  article {
+    padding: 13px 20px;
+  }
+  .row {
+    padding: 6px;
+  }
+  h1 {
+    margin: 3px 0 10px;
+    font-size: 25px;
+  }
+  footer {
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+}
+
+#map {
+  position: absolute;
+  bottom: calc(var(--edge) + 99px);
+  left: var(--edge);
+  width: 188px;
+  height: 142px;
+  overflow: hidden;
+  background: #09292bd9;
+}
+#map svg {
+  width: 100%;
+  height: 100%;
+}
+#mapRange {
+  position: absolute;
+  bottom: 6px;
+  left: 8px;
+  font-size: 11px;
+  color: #e3edf6;
+}
+@media (max-height: 520px) {
+  #map {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .weather {
+    padding: 9px 5px;
+    gap: 3px;
+  }
+  .weather i {
+    margin: 0 2px;
+  }
+  .identity strong {
+    display: none;
+  }
+  .identity i {
+    display: none;
+  }
+  .identity {
+    padding: 7px;
+  }
+  .telemetry > div {
+    padding: 0 6px;
+    min-width: 60px;
+  }
+  .telemetry small {
+    font-size: 8px;
+  }
+  .telemetry strong {
+    font-size: 18px;
+  }
+  .control {
+    padding: 6px;
+  }
+  .power {
+    width: 70px;
+  }
+  .keys,
+  #hint {
+    display: none;
+  }
+}
+
+#attitude {
+  position: absolute;
+  right: var(--edge);
+  bottom: calc(var(--edge) + 108px);
+  width: 112px;
+  text-align: center;
+  filter: drop-shadow(0 3px 4px #07152644);
+}
+#agl {
+  display: inline-block;
+  background: #09292be6;
+  padding: 4px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  font-size: 13px;
+}
+#perf {
+  position: absolute;
+  top: calc(var(--edge) + 72px);
+  left: var(--edge);
+  font-size: 12px;
+  padding: 8px 12px;
+  font-variant-numeric: tabular-nums;
+}
+#loupe,
+#marker {
+  position: absolute;
+  pointer-events: none;
+}
+#loupe {
+  outline: 2px solid #09292b;
+  border: 1px solid #fff9;
+  box-shadow: 0 6px 20px #0002;
+}
+#loupe span {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  padding: 3px 8px;
+  font-size: 12px;
+  background: #09292be0;
+  border-radius: 0 5px 0 0;
+}
+#marker {
+  width: 44px;
+  left: 0;
+  top: 0;
+  height: 20px;
+  will-change: transform;
+  filter: drop-shadow(0 1px 1px #0009);
+}
+#marker:before,
+#marker:after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  border: 2px solid #fff;
+  border-radius: 2px;
+}
+#marker:before {
+  left: 0;
+  border-right: none;
+}
+#marker:after {
+  right: 0;
+  border-left: none;
+}
+.diagram,
+.raw {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 12px;
+  text-align: center;
+  margin: 20px auto;
+}
+.diagram .stick {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin: 10px auto;
+}
+.diagram .stick > div {
+  top: 42px;
+  left: 42px;
+}
+.diagram .lit {
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 17px #ffd34230;
+}
+.diagram small {
+  letter-spacing: 1px;
+}
+.raw {
+  font-size: 12px;
+  color: var(--pale);
+  font-variant-numeric: tabular-nums;
+  flex-wrap: wrap;
+}
+.raw > div {
+  flex: 1;
+  min-width: 30px;
+}
+.raw .track {
+  margin: 5px auto;
+}
+@media (max-height: 760px) {
+  .row {
+    padding: 7px 10px;
+  }
+  article {
+    padding: 15px 20px;
+  }
+  footer {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+}
+#device {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 0;
+}
+@media (max-height: 760px) {
+  .row {
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+}
+.logbook article {
+  width: min(600px, 95vw);
+  padding: 20px 24px;
+}
+.logbook h1 {
+  margin-bottom: 10px;
+}
+.summary {
+  display: flex;
+  justify-content: space-between;
+  font-size: 16px;
+  align-items: baseline;
+}
+.summary b {
+  color: var(--accent);
+}
+.details,
+.measurements span {
+  font-size: 13px;
+  color: var(--pale);
+  margin: 5px 0 10px;
+}
+.measurements {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 12px 0;
+}
+.measurements > div {
+  background: #ffffff0b;
+  border: 1px solid #ffffff0f;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.measurements strong {
+  display: block;
+  color: white !important;
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+}
+.logbook .row {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+@media (max-height: 760px) {
+  .logbook article {
+    padding: 10px 18px;
+  }
+  .measurements > div {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  .logbook h1 {
+    font-size: 24px;
+  }
+  .measurements strong {
+    font-size: 18px;
+  }
+}
+@media (max-width: 720px) {
+  .weather i,
+  .weather svg:not(#wind),
+  .weather #charge,
+  .weather #hour {
+    display: none;
+  }
+  .weather {
+    font-size: 12px;
+  }
+  .measurements {
+    grid-template-columns: 1fr;
+  }
+}
+@media (min-height: 761px) and (max-height: 850px) {
+  .measurements > div {
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+}
+@media (max-height: 700px) {
+  .measurements {
+    margin: 6px 0;
+  }
+  .logbook .row {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  .logbook footer {
+    margin-top: 5px;
+    padding-top: 5px;
+  }
+}
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  background: #ffd34216;
+  border-radius: 4px;
+  font-size: 15px;
+}
+.verdict strong {
+  white-space: nowrap;
+  font-size: 22px;
+}
+.damage {
+  color: #ffe699;
+}
+.verdict small {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--pale);
+}
+/* The result and the next flight stay on the screen, the measurements move between them. */
+.logbook article {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.logbook #content,
+.touch .logbook #content,
+.television .logbook #content {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.logbook .top,
+.logbook .bottom,
+.logbook h1,
+.logbook footer,
+.logbook #caption {
+  flex-shrink: 0;
+}
+.logbook .top {
+  padding-bottom: 6px;
+}
+.logbook .summary {
+  margin-bottom: 6px;
+}
+.logbook .scroll {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 3px;
+}
+.logbook .scroll::-webkit-scrollbar {
+  display: none;
+}
+.logbook .bottom {
+  padding: 5px 3px 3px;
+  border-top: 1px solid var(--line);
+}
+@media (max-height: 420px) {
+  .touch .logbook .bottom {
+    display: flex;
+    gap: 6px;
+  }
+  .touch .logbook .bottom .row {
+    flex: 1 1 0;
+    margin: 0;
+  }
+}
+.measurements.three {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+#more {
+  position: relative;
+  z-index: 1;
+  height: 0;
+  text-align: center;
+  pointer-events: none;
+}
+#more span {
+  position: relative;
+  bottom: 26px;
+  padding: 3px 14px;
+  border-radius: 12px;
+  background: #123b3d;
+  border: 1px solid var(--line);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+#count {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 32%;
+  text-align: center;
+  font-size: clamp(64px, 17vmin, 180px);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+  text-shadow: 0 3px 18px #04191699;
+  pointer-events: none;
+}
+
+#overlay.workbench article {
+  max-width: 580px;
+  width: min(94vw, 580px);
+  padding: 18px 22px;
+}
+#overlay.workbench.showroom article {
+  width: 100%;
+}
+.workbench h1 {
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+.workbench .row {
+  font-size: 15px;
+  padding: 6px 9px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  margin: 0 0 12px;
+  min-height: 144px;
+  align-content: start;
+}
+.metrics div {
+  background: #173f40;
+  padding: 5px 8px;
+}
+.metrics small {
+  display: block;
+  color: var(--pale);
+  font-size: 12px;
+}
+.metrics b {
+  color: #fff;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.metrics .warning b {
+  color: #ffb579;
+}
+@media (max-width: 550px) {
+  .metrics small {
+    font-size: 10px;
+  }
+  .metrics b {
+    font-size: 13px;
+  }
+  .workbench .row {
+    font-size: 13px;
+  }
+}
+
+/* Center prompts in the gap between the two panels, allowing for
+   different widths on either side. Keep the map clear on small screens. */
+@media (min-width: 621px) {
+  #hud {
+    --readouts: 390px;
+    --controller: 278px;
+    --gap: calc(100vw - var(--readouts) - var(--controller) - 2 * var(--edge));
+  }
+  #hint,
+  .keys {
+    left: calc(50% + (var(--readouts) - var(--controller)) / 2);
+    max-width: var(--gap);
+  }
+  #hint {
+    text-align: center;
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
+@media (min-width: 621px) and (max-width: 1170px) {
+  #hud {
+    --readouts: 300px;
+    --controller: 150px;
+  }
+}
+@media (min-width: 621px) and (max-width: 910px) {
+  .keys {
+    display: none;
+  }
+  #hint {
+    bottom: var(--edge);
+  }
+}
+@media (max-width: 1060px) {
+  #status {
+    max-width: 46vw;
+  }
+  #perf {
+    top: calc(var(--edge) + 145px);
+  }
+}
+.sources {
+  font-size: 15px;
+  line-height: 1.4;
+}
+.sources p {
+  margin: 5px 0 14px;
+}
+
+/* Phones and tablets. These rules apply after a first touch only. */
+.pad,
+#flightbar,
+#touchnav {
+  display: none;
+}
+u {
+  text-decoration: none;
+}
+button {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: white;
+  min-width: 52px;
+  height: 44px;
+  padding: 0 9px;
+  border: 1px solid #ffffff59;
+  border-radius: 5px;
+  background: #09292bd9;
+}
+/* Decided before the first contact, otherwise the browser takes that gesture. */
+body {
+  touch-action: none;
+}
+article,
+article * {
+  touch-action: pan-y;
+}
+body.touch {
+  cursor: auto;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.television .keys,
+.touch u,
+.touch .keys {
+  display: none;
+}
+.touch #hud {
+  --edge: clamp(10px, 2.1vw, 24px);
+  --left: max(var(--edge), env(safe-area-inset-left));
+  --right: max(var(--edge), env(safe-area-inset-right));
+  --low: max(var(--edge), env(safe-area-inset-bottom));
+}
+.touch header {
+  margin: var(--edge) var(--right) 0 calc(var(--left) + 270px);
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+.touch #status {
+  position: absolute;
+  top: calc(var(--edge) + 56px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  margin: 0;
+  max-width: 46vw;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+.touch .weather {
+  padding: 9px 10px;
+  font-size: 12px;
+}
+.touch .telemetry {
+  top: var(--edge);
+  bottom: auto;
+  left: var(--left);
+  height: 48px;
+  padding: 5px 0;
+}
+.touch .telemetry > div {
+  min-width: 74px;
+  padding: 0 9px;
+}
+.touch .telemetry strong {
+  font-size: 19px;
+}
+.touch .telemetry small {
+  font-size: 9px;
+  letter-spacing: 0.5px;
+  margin: 0;
+}
+.touch .control {
+  right: var(--right);
+  bottom: var(--low);
+}
+.sticks .control {
+  display: none;
+}
+.sticks .pad {
+  display: block;
+  position: absolute;
+  bottom: var(--low);
+  left: var(--left);
+  width: var(--pad);
+  height: var(--pad);
+  border: 2px solid #ffffff8c;
+  border-radius: 16px;
+  background:
+    linear-gradient(transparent 49.5%, #ffffff50 49.5% 50.5%, transparent 50.5%),
+    linear-gradient(90deg, transparent 49.5%, #ffffff50 49.5% 50.5%, transparent 50.5%), #09292b4d;
+}
+.sticks #pad1 {
+  left: auto;
+  right: var(--right);
+}
+.pad > div {
+  position: absolute;
+  left: calc(50% - 21px);
+  top: calc(50% - 21px);
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--pale);
+  border: 3px solid var(--ink);
+}
+/* Only the throttle keeps its place when the finger leaves, so only its knob is yellow. */
+.pad.gas > div {
+  background: var(--accent);
+}
+.pad small {
+  position: absolute;
+  bottom: 100%;
+  left: 4px;
+  margin-bottom: 4px;
+  color: white;
+  font-size: 12px;
+  letter-spacing: 0.3px;
+  text-shadow: 0 1px 3px #000c;
+}
+.touch #flightbar {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: center;
+  gap: 6px;
+  position: absolute;
+  bottom: var(--low);
+  left: calc(var(--left) + var(--pad) + 10px);
+  right: calc(var(--right) + var(--pad) + 10px);
+}
+.touch #hint {
+  display: block;
+  left: 50%;
+  bottom: calc(var(--low) + var(--bar, 44px) + 8px);
+  max-width: calc(100vw - 2 * var(--pad) - 60px);
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.touch #hint:empty {
+  display: none;
+}
+.sticks #map {
+  left: var(--left);
+  bottom: calc(var(--low) + var(--pad) + 30px);
+}
+.touch #attitude {
+  right: auto;
+  left: calc(var(--left) + var(--pad) + 14px);
+  bottom: calc(var(--low) + var(--bar, 94px) + 8px);
+  width: 82px;
+}
+.touch #perf {
+  top: calc(var(--edge) + 60px);
+}
+/* The title and its buttons stay in place, only the list scrolls. */
+.touch article,
+.touch .logbook article,
+.touch #overlay.workbench article {
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 96vw);
+  max-width: none;
+  max-height: 97vh;
+  max-height: 97dvh;
+  padding: 10px 14px;
+  overflow: hidden;
+}
+.touch #content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.touch #caption {
+  display: none;
+}
+.touch footer {
+  margin-top: 6px;
+  padding-top: 6px;
+  font-size: 12px;
+}
+.touch #touchnav {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 0;
+}
+.touch #touchnav button {
+  background: #123b3d;
+  position: relative;
+  top: -52px;
+  white-space: nowrap;
+}
+.touch h1 {
+  flex-shrink: 0;
+  font-size: 21px;
+  line-height: 44px;
+  height: 44px;
+  margin: 0 0 8px;
+  white-space: nowrap;
+}
+.touch .diagram {
+  zoom: 0.8;
+  margin: 4px auto;
+}
+.touch #content h2 {
+  margin: 4px 0;
+  font-size: 20px;
+}
+.touch #content p {
+  margin: 6px 0;
+}
+.touch .row {
+  min-height: 44px;
+  padding: 2px 2px 2px 12px;
+}
+.touch .row b {
+  display: flex;
+  align-items: center;
+  text-align: right;
+  gap: 4px;
+  padding-right: 8px;
+}
+.touch .row b.steps {
+  padding-right: 0;
+}
+.touch [data-dir] {
+  width: 44px;
+  height: 40px;
+  line-height: 36px;
+  flex-shrink: 0;
+  text-align: center;
+  font-size: 26px;
+  border-radius: 4px;
+  background: #ffffff17;
+}
+.touch .row.active [data-dir] {
+  background: #08282926;
+}
+#rotate {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  text-align: center;
+  padding: 24px;
+  background: var(--ink);
+}
+#rotate strong {
+  font-size: 26px;
+  color: var(--accent);
+}
+#rotate small {
+  max-width: 300px;
+  margin: 10px auto;
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#rotate button {
+  justify-self: center;
+  min-height: 48px;
+  padding: 0 22px;
+  font-size: 16px;
+}
+@media (max-width: 720px) {
+  .touch header {
+    margin-left: calc(var(--left) + 236px);
+  }
+  .touch .telemetry > div {
+    min-width: 66px;
+    padding: 0 6px;
+  }
+}
+@media (max-width: 620px) {
+  .touch h1 {
+    font-size: 18px;
+  }
+  .touch #touchnav button {
+    font-size: 12px;
+    padding: 0 7px;
+  }
+}
+svg.modes {
+  width: 100px;
+  height: 46px;
+  flex-shrink: 0;
+}
+svg.modes,
+.plate svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.weather #wind,
+.identity svg {
+  fill: currentColor;
+  stroke: none;
+}
+svg.modes rect.gas {
+  fill: #ffd34233;
+  stroke: var(--accent);
+}
+svg.modes .gas {
+  stroke-width: 4;
+  stroke: var(--accent);
+}
+svg.modes circle.gas,
+#gesture circle.gas {
+  fill: var(--accent);
+}
+.row.active svg.modes .gas {
+  stroke: var(--ink);
+}
+.row.active svg.modes rect.gas {
+  fill: #08282926;
+}
+.row.active svg.modes circle.gas {
+  fill: var(--ink);
+}
+.row small {
+  display: inline;
+  margin-left: 8px;
+  font-size: 13px;
+  letter-spacing: 0.3px;
+  text-transform: none;
+}
+.row.active small {
+  color: var(--ink);
+}
+.corner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.corner svg.modes {
+  color: var(--pale);
+}
+footer {
+  white-space: pre-line;
+}
+#notice {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-left: 4px solid #ffb579;
+  background: #ffb57922;
+  font-weight: 600;
+}
+#notice:empty {
+  display: none;
+}
+.warn {
+  color: #ffb579;
+  font-weight: 600;
+}
+#gesture {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  transform: translateX(-50%);
+  width: 260px;
+  padding: 16px;
+}
+#gesture svg {
+  display: block;
+}
+/* The aircraft answers on the right while the sticks are tried. */
+#overlay.trial {
+  background: linear-gradient(90deg, #04191699, transparent 70%);
+  justify-items: start;
+  padding-left: 3vw;
+}
+#overlay.trial article,
+.touch #overlay.trial article {
+  width: min(480px, 50vw);
+}
+.trial .diagram {
+  margin: 6px auto;
+}
+#overlay.wide article {
+  width: min(820px, 96vw);
+}
+/* Plain blocks, so that a value on two lines pushes the next one down in every browser. */
+.wide .columns {
+  display: flex;
+}
+.wide .columns > div {
+  flex: 1 1 50%;
+  min-width: 0;
+}
+.wide .columns > div + div {
+  margin-left: 14px;
+}
+.wide .row {
+  padding-top: 4px;
+  padding-bottom: 4px;
+  font-size: 15px;
+  align-items: flex-start;
+}
+.wide .row b {
+  color: white;
+  text-align: right;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.wide .row.active b {
+  color: var(--ink);
+}
+.axes {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 4px -3px;
+}
+.axes > div {
+  flex: 1 1 88px;
+  max-width: 25%;
+  margin: 3px;
+  background: #ffffff12;
+  border-radius: 4px;
+  padding: 4px 6px;
+}
+.axes small {
+  display: block;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.wide table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  margin: 8px 0;
+}
+.wide th,
+.wide td {
+  padding: 5px 8px;
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.wide tr > :first-child {
+  text-align: left;
+}
+.wide .best {
+  color: var(--accent);
+}
+.wide td small {
+  display: inline;
+  letter-spacing: 0;
+}
+.limit {
+  color: white;
+  font-weight: 600;
+  margin: 4px 0;
+}
+.axes strong {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  color: white !important;
+}
+.axes .track {
+  margin: 4px 0;
+}
+
+/* Televisions, seen from about three metres. Every size below is for a 960 × 540 screen,
+   then enlarged with it. Five percent stays free around the picture. */
+.television header,
+.television .telemetry,
+.television .control,
+.television #hint,
+.television #gesture,
+.television #map,
+.television #attitude,
+.television #perf,
+.television article,
+.television aside {
+  zoom: var(--unit);
+}
+.television #hud {
+  --edge: 28px;
+}
+.television header {
+  margin: 28px 48px 0;
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+.television small,
+.television #caption {
+  font-size: 13px;
+  letter-spacing: 0.4px;
+}
+.television .identity {
+  display: none;
+}
+.television .weather {
+  margin-left: auto;
+  font-size: 17px;
+  padding: 10px 14px;
+}
+.television #status {
+  order: 0;
+  margin: 0;
+  max-width: 560px;
+  font-size: 19px;
+  padding: 8px 14px;
+}
+.television .telemetry,
+.television .control {
+  bottom: 28px;
+  height: 78px;
+}
+.television .telemetry {
+  left: 48px;
+  padding: 10px 0;
+}
+.television .telemetry > div {
+  min-width: 92px;
+  padding: 0 12px;
+}
+.television .telemetry strong {
+  font-size: 28px;
+}
+.television .telemetry em {
+  font-size: 15px;
+}
+.television .control {
+  right: 48px;
+  padding: 10px 14px;
+}
+.television .stick {
+  display: block;
+}
+.television .power {
+  width: 116px;
+}
+.television .power b {
+  font-size: 18px;
+}
+.television #input {
+  font-size: 15px;
+}
+.television #hint {
+  left: 50%;
+  bottom: 118px;
+  max-width: 640px;
+  font-size: 18px;
+  padding: 9px 16px;
+  white-space: normal;
+  text-align: center;
+}
+.television #map {
+  left: 48px;
+  bottom: 118px;
+}
+.television #mapRange,
+.television #agl,
+.television #perf {
+  font-size: 15px;
+}
+.television #attitude {
+  right: 48px;
+  bottom: 118px;
+}
+.television #loupe span {
+  font-size: calc(15px * var(--unit));
+}
+.television #overlay {
+  display: grid;
+  grid-template-columns: 1fr;
+  place-items: center;
+  padding: 0;
+}
+.television #overlay article,
+.television #overlay.workbench article,
+.television .logbook article {
+  display: flex;
+  flex-direction: column;
+  width: 720px;
+  max-width: none;
+  max-height: 484px;
+  padding: 12px 22px;
+  overflow: hidden;
+}
+.television #overlay.showroom,
+.television #overlay.trial {
+  justify-items: start;
+  padding-left: calc(48px * var(--unit));
+}
+.television #overlay.showroom article,
+.television #overlay.trial article {
+  width: 500px;
+  justify-self: start;
+}
+.television #overlay.wide article {
+  width: 860px;
+}
+.television #content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 3px;
+}
+.television h1 {
+  font-size: 27px;
+  margin: 2px 0 8px;
+}
+.television .row,
+.television #overlay.workbench .row {
+  font-size: 19px;
+  padding: 6px 12px;
+}
+.television .row small {
+  font-size: 16px;
+}
+.television .row.active {
+  outline: 3px solid white;
+}
+.television .wide td,
+.television .wide th {
+  font-size: 16px;
+  padding: 4px 7px;
+}
+.television .wide td small {
+  font-size: 13px;
+}
+.television .wide .row {
+  font-size: 16px;
+  line-height: 1.25;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+.television p,
+.television .sources,
+.television #device,
+.television .details,
+.television .measurements {
+  grid-template-columns: 1fr 1fr 1fr;
+  margin: 6px 0;
+}
+.television .verdict {
+  font-size: 18px;
+}
+.television .measurements span,
+.television .verdict small,
+.television #more span,
+.television .metrics small,
+.television .raw {
+  font-size: 16px;
+}
+.television p {
+  margin: 6px 0;
+}
+.television footer {
+  font-size: 16px;
+  line-height: 1.35;
+  margin-top: 6px;
+  padding-top: 7px;
+}
+.television #notice {
+  font-size: 17px;
+}
+.television #content h2 {
+  font-size: 25px;
+  margin: 8px 0;
+}
+.television .diagram {
+  margin: 4px auto;
+}
+.television .axes strong {
+  font-size: 21px;
+}
+.television aside {
+  right: 48px;
+  bottom: 28px;
+}
+.television aside strong {
+  font-size: 34px;
+}
+.television aside small {
+  font-size: 15px;
+}
+
+/* Only visible when the launch takes more than a second. */
+#loading {
+  padding: 0 8%;
+  line-height: 1.5;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  background: var(--ink);
+  color: var(--accent);
+  font-size: 20px;
+  opacity: 0;
+  animation: loading 0.3s 1s forwards;
+}
+@keyframes loading {
+  to {
+    opacity: 1;
+  }
+}
+
+.boot #world, .boot #hud { visibility: hidden }
+#welcome {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(118deg, #072628 20%, #105359 75%, #348785);
+  cursor: auto;
+  overflow: auto;
+  z-index: 4;
+}
+.sky { position: absolute; width: 58vw; right: 0; pointer-events: none }
+.sky svg { display: block; width: 100% }
+.depart { position: relative; margin: auto 0; padding: 5vh 0 5vh 7vw; max-width: 53vw }
+.depart h1 { font-size: min(8.6vw,18vh); line-height: 1.05; letter-spacing: -.06em; margin: .09em 0 }
+.kicker { text-transform: uppercase; font-weight: 700; font-size: clamp(12px,1.26vw,25px); letter-spacing: .14em; color: #ffda77 }
+.depart p, .depart label { font-size: clamp(13px,1.5vw,25px); color: #d3efe9 }
+.depart .actions { display: flex; flex-wrap: wrap; gap: .7em; margin-top: 5vh }
+.depart .actions button, .depart select {
+  font: inherit; font-size: clamp(14px,1.55vw,27px); cursor: pointer;
+  background: #0a393d; border: 1px solid #e8fffa99; color: white; border-radius: 6px;
+  padding: .8em 1.2em; font-weight: 600;
+}
+.depart .actions button { display: flex; align-items: center; gap: .55em }
+#fly { color: #09292b; background: #ffd455; border-color: #ffd455 }
+#firstTip { color: #b6d6d4; font-size: clamp(13px,1.28vw,23px); margin-bottom: 5vh }
+.depart select { padding: .35em; border: none; font-size: inherit; font-weight: normal }
+#welcome :focus-visible, .depart .actions button:hover { outline: 3px solid white; outline-offset: 4px }
+@media (orientation:portrait) {
+  #welcome { flex-direction: column; justify-content: center }
+  .sky { position: relative; width: min(80vw,49vh); flex-shrink: 0 }
+  .depart { max-width: 96vw; margin: 0; padding: 0 4vw 4vh; text-align: center }
+  .depart h1 { font-size: 15vw }
+  .depart .actions { justify-content: center; margin-top: 3vh }
+  #firstTip { margin-bottom: 2vh }
+}
+@media (max-height:450px) and (orientation:landscape) {
+  .depart { max-width: 58vw; padding-left: 4vw }
+  .depart .actions button { padding: .7em }
+  .depart p, .depart .actions, #firstTip { margin-block: 3vh }
+}
+[dir=rtl] .depart { padding-inline: 7vw 0 }
+[dir=rtl] .sky { left: 0; right: auto }
+.diagram, .modes, .raw, .pad, #flightbar, .control, .track { direction: ltr }
+.row, .row b, .measurements > div, .metrics > div { min-width: 0; overflow-wrap: anywhere }
+.row b { text-align: end }
+/* The hangar: the aircraft turns behind the page, which only covers the edges. Sizes are those
+   of a 960 × 540 screen. */
+#overlay.aircraft {
+  display: block;
+  padding: 0;
+  background: linear-gradient(90deg, transparent 52%, #0419169e 74%), linear-gradient(#0419168c, transparent 24%, transparent 62%, #041916d9 82%);
+}
+#overlay.aircraft article,
+.touch #overlay.aircraft article,
+.television #overlay.aircraft article {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  zoom: var(--fit);
+  padding: 27px 48px 20px;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+  display: block;
+}
+#overlay.aircraft {
+  --fit: 1.15;
+}
+@media (min-width: 1800px) {
+  #overlay.aircraft {
+    --fit: 1.7;
+  }
+}
+@media (max-width: 1100px) {
+  #overlay.aircraft {
+    --fit: 1;
+  }
+}
+.television #overlay.aircraft {
+  --fit: var(--unit);
+}
+.aircraft aside {
+  display: none !important;
+}
+#overlay.aircraft h1 {
+  font-size: 19px;
+  height: auto;
+  line-height: 1.3;
+  margin: 0;
+  color: var(--accent);
+  letter-spacing: 0;
+}
+.aircraft #caption {
+  display: none;
+}
+#overlay.aircraft #content {
+  position: static;
+  padding: 0;
+  overflow: visible;
+}
+#overlay.aircraft footer {
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  bottom: 15px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  font-size: 14px;
+  text-align: center;
+  color: white;
+}
+.hangar .filters {
+  position: absolute;
+  top: 24px;
+  right: 48px;
+  display: flex;
+  gap: 10px;
+}
+.chips {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px 3px 2px 9px;
+  border-radius: 6px;
+  background: #09292be8;
+  border: 1px solid #ffffff33;
+}
+.chips small {
+  margin-right: 7px;
+  font-size: 12px !important;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.chips span {
+  padding: 4px 8px;
+  font-size: 14px;
+  border-radius: 4px;
+  color: var(--pale);
+  white-space: nowrap;
+}
+.chips .on {
+  background: #ffffff26;
+  color: white;
+  font-weight: 700;
+}
+.chips.active {
+  outline: 3px solid white;
+}
+.chips.active .on {
+  background: var(--accent);
+  color: var(--ink);
+}
+.who {
+  position: absolute;
+  left: 48px;
+  top: 60px;
+  width: 520px;
+}
+#content .who strong {
+  display: block;
+  font-size: 46px;
+  line-height: 1.05;
+  letter-spacing: -1.2px;
+  color: white;
+  text-shadow: 0 2px 12px #06191799;
+}
+.who > span {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 7px;
+  text-shadow: 0 1px 6px #061917;
+}
+.who em,
+.mark {
+  display: inline-block;
+  width: auto;
+  height: auto;
+  margin: 0 6px 0 0;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #d4e4df;
+  color: var(--ink);
+}
+.who .fresh,
+.mark.fresh {
+  background: var(--accent);
+}
+.who .changed,
+.mark.changed {
+  background: #ff9a5c;
+}
+.hangar .card {
+  position: absolute;
+  right: 48px;
+  top: 78px;
+  width: 316px;
+  padding: 12px 15px 13px;
+  background: #09292bf2;
+  border: 1px solid #ffffff40;
+  border-top: 4px solid var(--accent);
+  border-radius: 6px;
+}
+.hangar.empty .card,
+.hangar.empty .turn {
+  display: none;
+}
+#overlay.aircraft .character {
+  margin: 0 0 8px;
+  color: white;
+  font-size: 16px;
+  line-height: 1.32;
+}
+.fact {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 0;
+  border-top: 1px solid #ffffff1c;
+}
+.fact small {
+  font-size: 14px !important;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0 !important;
+}
+.fact b {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.fact b {
+  font-size: 15px;
+}
+.facts {
+  display: grid;
+  grid-template-columns: 5fr 6fr;
+  gap: 5px 8px;
+  margin-bottom: 7px;
+}
+.facts div {
+  padding: 3px 8px 4px;
+  border-radius: 4px;
+  background: #ffffff12;
+}
+.facts small {
+  font-size: 12px !important;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0 !important;
+}
+.facts b {
+  font-size: 17px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.dots i {
+  width: 11px;
+  height: 11px;
+  margin: 0 0 0 5px;
+  border-radius: 50%;
+  background: #ffffff30;
+}
+.dots .on {
+  background: var(--accent);
+}
+.hangar .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+.hangar .actions span {
+  flex: 1 1 auto;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 5px 6px;
+  border-radius: 4px;
+  background: #ffffff1f;
+  white-space: nowrap;
+}
+.hangar .actions .fly {
+  flex: 1 1 100%;
+  background: var(--accent);
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 800;
+}
+.hangar .actions.active .fly:not(.on) {
+  background: #ffd34266;
+  color: white;
+}
+.hangar .actions .on {
+  outline: 3px solid white;
+  background: var(--accent);
+  color: var(--ink);
+}
+.line {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  bottom: 40px;
+  display: flex;
+  justify-content: safe center;
+  touch-action: pan-x;
+  gap: 5px;
+  padding: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.line * {
+  touch-action: pan-x;
+}
+.line::-webkit-scrollbar {
+  display: none;
+}
+.plane {
+  position: relative;
+  flex: 0 1 100px;
+  min-width: 80px;
+  text-align: center;
+  border-radius: 6px;
+  padding: 9px 2px 3px;
+  background: #0d3436d9;
+  border: 1px solid #ffffff2e;
+}
+.plane img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.plane b {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.plane.on {
+  background: var(--accent);
+  color: var(--ink);
+  border-color: var(--accent);
+}
+.line.active .plane.on {
+  outline: 3px solid white;
+}
+.mark {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  margin: 0;
+  font-size: 11px;
+  padding: 1px 5px;
+}
+.mark.latest {
+  background: #d4e4df;
+}
+.mark:not(.fresh):not(.changed):not(.latest) {
+  display: none;
+}
+.plane.on .mark.fresh {
+  background: white;
+}
+.turn {
+  display: none;
+}
+.touch .hangar .turn {
+  display: grid;
+  place-content: center;
+  position: absolute;
+  top: 45%;
+  left: 14px;
+  width: 48px;
+  height: 60px;
+  font-size: 34px;
+  border-radius: 6px;
+  background: #09292bb8;
+}
+.touch .hangar .turn.right {
+  left: calc(100% - 420px);
+}
+.touch #overlay.aircraft #touchnav {
+  position: absolute;
+  left: 48px;
+  bottom: 14px;
+  height: auto;
+  z-index: 1;
+}
+.touch #overlay.aircraft #touchnav button {
+  top: 0;
+}
+.touch .chips span,
+.touch .hangar .actions span {
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+/* Low screens, mostly phones held sideways. */
+@media (max-height: 480px) {
+  #overlay.aircraft {
+    --fit: 0.8;
+  }
+  #overlay.aircraft footer {
+    display: none;
+  }
+  #overlay.aircraft .hangar .line {
+    right: 356px;
+    bottom: 66px;
+  }
+  .hangar .card {
+    top: 72px;
+  }
+  .who {
+    top: 70px;
+  }
+}
+/* A phone held upright: the aircraft above, its card below. */
+@media (max-width: 700px) and (orientation: portrait) {
+  #overlay.aircraft {
+    --fit: 1;
+    background: linear-gradient(#0419168c, transparent 24%, transparent 40%, #041916e6 60%);
+  }
+  #overlay.aircraft article,
+  .touch #overlay.aircraft article {
+    padding: 14px;
+  }
+  .hangar .filters {
+    flex-wrap: wrap;
+    top: 44px;
+    left: 10px;
+    right: 10px;
+    gap: 5px;
+  }
+  .chips span {
+    padding-left: 5px;
+    padding-right: 5px;
+    font-size: 13px;
+  }
+  .who {
+    left: 14px;
+    top: 132px;
+    width: auto;
+  }
+  #content .who strong {
+    font-size: 34px;
+  }
+  .hangar .card {
+    left: 10px;
+    right: 10px;
+    top: auto;
+    bottom: 172px;
+    width: auto;
+  }
+  .line {
+    left: 4px;
+    right: 4px;
+    bottom: 66px;
+  }
+  .touch .hangar .turn {
+    display: none;
+  }
+  .touch #overlay.aircraft #touchnav {
+    left: 10px;
+  }
+}
+
+/* Leave the full instrument card clear of the thumbnail strip, even with long labels. */
+#overlay.aircraft h1 { width: fit-content }
+.hangar .who { width: fit-content; max-width: calc(100% - 430px); top: 66px }
+.hangar .filters { top: 18px }
+.hangar .card { top: 66px; padding: 10px 12px }
+#overlay.aircraft .character { font-size: 15px; line-height: 1.21; margin-bottom: 5px }
+.hangar .facts b { display: block; font-size: 15px }
+.hangar .fact { padding: 2px 0 }
+.hangar .actions span { font-size: 13px; padding-inline: 5px }
+.hangar .actions .fly { font-size: 16px }
+.hangar .chips span { padding-inline: 6px }
+@media (max-height: 480px) and (orientation: landscape) {
+  .hangar .chips small { display: none }
+  .hangar .chips { padding-inline: 3px }
+  .hangar .filters { right: 24px; top: 12px }
+  .hangar .card { right: 24px; top: 63px }
+  .hangar .who { top: 58px }
+  .touch .hangar .actions span { padding-block: 8px }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .hangar .filters { top: 46px }
+  .hangar .chips small { display: none }
+  .hangar .chips { padding-inline: 2px }
+  .hangar .chips span { padding: 6px 4px }
+  .hangar .who { max-width: calc(100% - 28px); top: 130px }
+  .hangar .card { top: auto }
+}
+.touch #overlay.aircraft footer { left: 98px; right: 12px; bottom: 20px }
+#course {
+  fill: #ff7a45;
+  stroke: #101d2c;
+}
+/* Challenges: the list with its goal, and the result. */
+#overlay.challenge .row b {
+  flex: none;
+}
+#overlay.challenge .row b small {
+  margin-right: 10px;
+}
+.stars {
+  color: #ffd45e;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.stars i {
+  all: unset;
+  opacity: 0.28;
+  color: white;
+}
+.row.active .stars,
+.row.active .stars i {
+  color: var(--ink);
+}
+.goal {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.goal img {
+  width: 150px;
+  height: 90px;
+  object-fit: contain;
+  flex: none;
+}
+#overlay.challenge .goal p {
+  margin: 0 0 6px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+#overlay.challenge .goal .limits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+}
+#overlay.challenge .goal .small {
+  margin: 0;
+  color: var(--pale);
+}
+.limits i {
+  display: none;
+}
+.score {
+  text-align: center;
+  padding: 2px 0 14px;
+}
+.score .stars {
+  display: block;
+  font-size: 54px;
+  line-height: 1.05;
+  letter-spacing: 8px;
+}
+.score strong {
+  display: block;
+  font-size: 38px;
+  line-height: 1.15;
+}
+#overlay.challenge .score p {
+  margin: 4px 0 0;
+  font-size: 16px;
+}
+.television #overlay.challenge .goal p,
+.television #overlay.challenge .score p {
+  font-size: 18px;
+}
+@media (max-width: 600px), (max-height: 420px) {
+  .goal img {
+    width: 100px;
+    height: 60px;
+  }
+  .score .stars {
+    font-size: 38px;
+  }
+  .score strong {
+    font-size: 28px;
+  }
+}
+
+/* Keep the score thresholds on screen with three full-size touch targets. */
+@media (max-height: 420px) and (orientation: landscape) {
+  .touch #overlay.challenge .goal {
+    margin-top: 4px;
+    padding-top: 5px;
+  }
+  .touch #overlay.challenge .goal img { display: none }
+  .touch #overlay.challenge .goal p {
+    margin: 0 0 3px;
+    font-size: 14px;
+    line-height: 1.18;
+  }
+  .touch #overlay.challenge .goal .small { margin: 0 }
+}
+
+/* The slope: its own map, and the choice of the place over the scene. */
+#field .hill,
+#field.slope > rect,
+#field.slope > path {
+  display: none;
+}
+#field.slope .hill {
+  display: inline;
+}
+.hangar .chips[data-chips='place'] {
+  position: absolute;
+  left: 48px;
+  bottom: 142px;
+}
+.hangar .chips[data-chips='place'][hidden] {
+  display: none;
+}
+@media (max-height: 480px) {
+  .hangar .chips[data-chips='place'] {
+    left: auto;
+    right: 436px;
+    bottom: 158px;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .hangar .chips[data-chips='place'] {
+    left: auto;
+    right: 10px;
+    top: 4px;
+    bottom: auto;
+  }
+}
+/* The slope tells how fast the air carries the aircraft, the map already shows how far it is. */
+.telemetry .climb,
+.telemetry.slope .away {
+  display: none;
+}
+.telemetry.slope .climb {
+  display: block;
+}
+/* A slope flight stays in the middle of the sky: on a low screen the words go to the side. */
+@media (max-height: 480px) {
+  /* Above the left stick, outside the centre where the model flies. */
+  .touch #attitude {
+    left: calc(var(--left) + 10px);
+    bottom: calc(var(--low) + var(--pad) + 6px);
+    width: 60px;
+  }
+  .touch #agl { font-size: 12px; padding: 3px 6px }
+  .touch #status.slope {
+    left: var(--left);
+    transform: none;
+  }
+}
+
+.preferences { display: flex; flex-wrap: wrap; align-items: center; gap: .75em }
+@media (orientation:portrait) { .preferences { justify-content:center } }
+
+/* The way to the hangar: a third choice on the welcome page, the plate of the aircraft in flight. */
+#choose { border-width: 2px; border-color: #ffd455 }
+#choose svg { flex-shrink: 0 }
+#fleetSize { color: #ffda77; white-space: nowrap }
+.depart .actions button { height: auto; min-height: 44px }
+.identity .into { width: 12px; height: 14px; padding: 0; background: none; color: var(--accent); fill: none }
+.pointing { cursor: auto }
+.pointing [data-code], .pointing [data-row] { cursor: pointer }
+.pointing .identity:hover, .pointing .row:hover:not(.active) { background: #14484b }
+/* Fingers find the same plate under the instruments, short of the logo. */
+.touch .identity { position: absolute; top: calc(var(--edge) + 54px); left: var(--left); height: 44px; padding: 0 12px; gap: 9px }
+.touch .identity > svg:first-child, .touch .identity > strong, .touch .identity > i, .touch .identity small { display: none }
+.touch .identity b { font-size: 14px }
+@media (min-width: 1000px) and (max-width: 1340px) {
+  .keys { gap: 4px; font-size: 12px; padding-inline: 10px }
+}
+/* The menu fits an ordinary laptop, less the bars of its browser. */
+@media (min-width: 1000px) and (min-height: 861px) and (max-height: 960px) {
+  .main .row { padding-block: 7px }
+}
+@media (min-width: 1000px) and (min-height: 561px) and (max-height: 860px) {
+  .main .row { padding-block: 3px; margin-bottom: 1px }
+  .main article { padding-block: 16px 10px }
+  .main footer { margin-top: 8px; padding-top: 8px }
+}
+.depart .actions button { padding-inline: 1.05em }
+.mouse .aircraft #touchnav { display: block; position: absolute; left: 48px; top: 210px }
+
+#guide {
+  position: absolute; top: max(4px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
+  color: white; font-size: clamp(14px, 1.35vw, 23px); z-index: 1;
+  background: #082829; border-radius: 6px; padding: 12px 14px; text-underline-offset: .22em;
+}
+.guidePage { touch-action: auto; background: #082829; overflow: auto; cursor: auto; user-select: text; color: #fffdf6 }
+.guidePage main { max-width: 720px; margin: auto; padding: 20px 5vw 40px; box-sizing: content-box; font-size: 17px; line-height: 1.45 }
+.guidePage b { float: right; padding-block: 12px; color: #ffd455 }
+.guidePage a { display: inline-block; color: #fff; padding: 12px 0; text-underline-offset: .22em }
+.guidePage a:last-child { margin-inline-start: 1.25em; color: #ffd455 }
+.guidePage h1 { font-size: clamp(32px, 6vw, 54px); letter-spacing: -.04em; margin: .35em 0; clear: both }
+.firstFlight h2 { font-size: 1.1em; margin: 1em 0 .15em; color: #ffd455 }
+.firstFlight p { margin: 0 }
+.firstFlight small { display: block; font-size: .9em; font-weight: normal; letter-spacing: normal; text-transform: none; padding-block: 1em; color: #b6d6d4 }
+.guidePage small { margin-top: 1.4em; border-top: 1px solid #ffffff40 }
+
+#content .firstFlight { padding-top: .65em }
+#welcome { touch-action: pan-y }
+@media (max-height: 450px) and (orientation: landscape) {
+  .sky { width: 46vw }
+}

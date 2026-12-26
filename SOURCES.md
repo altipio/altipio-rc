@@ -1,0 +1,58 @@
+# Measurement references and assumptions
+
+These are sources of physical facts and checks, not assets. No published plots, profile coordinates, recordings or third-party simulation files are redistributed. Aircraft dimensions and pilot settings are design choices for fictional models.
+
+- Low Reynolds number sections. *Airfoils at Low Speeds*, SoarTech 8 (1989), figures 12.3–4 and 12.157–158 for Clark Y and SD8020. See also the UIUC Low-Speed Airfoil Tests, volumes 1–3 and the E387 tests, volume 4, PDF page 62. Rounded engineering estimates, not measured polars of these models. High incidence uses a plate approximation, compare [NACA TN 3361](https://ntrs.nasa.gov/citations/19930084501).
+- Propeller coefficients. AIAA 2011-1255, UIUC Propeller Database, volumes 1 and 4, thin electric series. CT = T/(ρ n² D⁴), CP = P/(ρ n³ D⁵), n in turns per second. Representative static and advance-ratio checks use individual measurements. Extrapolation to windmilling is a model assumption.
+- Landing gear. Slender beam cantilever, E = 200 GPa, round wire in series with a tyre. [A228 wire strengths](https://suhm.net/wp-content/uploads/2015/09/Music_Wire-EN-SI_v2a.html) inform the assumed bending limit of 1.25 GPa. Damping, damage thresholds and tyre forces are estimates, not drop-test measurements.
+- Wind. Logarithmic surface layer (University at Albany, ATM419, Log Wind Profile), assumed roughness length 30 mm. Servo travel rates are design estimates informed by [Hitec specifications](https://hitecrcd.com/servo-specification-chart/).
+- The six regression fixtures in tests/data/loads.json are calculated, not measurements. Start at 60 m and 15 m/s with the indicated pitch in still air. Hold aileron +0.30, elevator +0.11, rudder −0.15, zero flaps and power, for 200 steps of 1 ms. Record body force, moment and angular rate in SI, excluding weight.
+
+## Verification
+
+- `tests/reference.mjs` uses one spot check per thin electric test series from the UIUC Propeller Database. The rows identify diameter, pitch, rpm and advance ratio. The 11×7 and 12×6 were held out of the original calibration. The propeller blade shape and motor loss law are estimates. No raw database is shipped.
+- The vortex lattice in `tests/wing.mjs` solves the independent flat-wing problem with a thin section slope of 2π per radian. This only tests attached flow. The phugoid check follows the manoeuvre-margin correction in *Dynamics of Flight*, chapter 6.
+- Turbulence is longitudinal standard deviation divided by mean wind at the selected reference height. The intensity tapers near the surface. The unconstrained Fourier modes are transverse. Ground attenuation and shear do not preserve zero divergence everywhere.
+- Battery and ESC parameters describe fictional installations. Rated current is a warning threshold, not a measured limiter. The optional active limit uses PWM. The three stock aircraft enable it at their assumed current ratings of 40, 65 and 26 A. A missing or zero limit disables it. Propulsion tests constrain shaft power and vary duty, not thermal endurance.
+
+## Approach and overload assumptions
+
+- Reference stall speed is √(2mg / (ρ S CLmax)). CLmax comes from a sweep of the full lifting system including the tail. It estimates steady clean flight. Dynamic stall, ground proximity and flap deployment can change the observed speed.
+- The approach solves for steady glide at 1.4 times this reference. A transmitter mix interpolates the elevator between this setting and the clean trim at 1.8 times the reference speed. After at least 2.5 seconds at 40% power command or higher and a height gain of 3 m from the low point, the approach phase fades out linearly over 2 seconds. These are exercise settings. They do not model an attitude controller or sense the actual speed.
+- The load factor limit is an assumed ultimate normal load in each aircraft file. Absolute aerodynamic normal force divided by weight triggers failure. The larger absolute sum of spanwise arm times normal strip force selects the failed side. The model folds that side through 90 degrees, removes its lifting area and updates contact geometry. It keeps the original mass and inertia and omits post-failure drag of the folded panel. It cannot predict the subsequent trajectory precisely.
+- Sillage shell. A local normal impact speed of 3.5 m/s on the skid or fuselage marks the first shell crack. This is a model estimate, equivalent to 6.1 J/kg or a free fall of 0.62 m at normal gravity. No drop test was available. The first crack does not stop the flight. The existing 30 mm penetration limit still represents collapse.
+
+- Sillage power compensation is a transmitter setting chosen from simulated neutral-stick launches. Full throttle adds −0.24 normalized elevator at hand release, transitioning to −0.33 over three seconds. The offset scales with throttle and vanishes at idle. There is no pitch, speed or roll feedback. These values are specific to this fictional glider.
+
+## The seven added aircraft
+
+Fictional models. Each one takes the usual size, weight, control travel and motor of its class, then a shape and a balance of its own. No plan, kit, manual or simulator file was copied.
+
+- Classes. Wing loadings and [wing cube loadings by type](https://www.rcuniverse.com/forum/aerodynamics-76/2697818-wing-loading.html), [the same subject at Fly RC](https://flyrc.com/?p=3771), [power for each pound](https://www.rc-airplane-world.com/watts-per-pound). Racer: electric pylon racing [F5D rules](https://fai.org/node/22089) (at least 1000 g, at most 65 g/dm²) and [typical dimensions](https://mh-aerotools.de/airfoils/f5d_models.htm). Tug: a 2.06 m high-wing trainer of 5.2 to 5.4 kg and 57.9 dm² in a 2018 trainer study. Inertias: *Determining aerodynamic characteristics of a micro air vehicle using motion tracking* (2011), for the order of magnitude only.
+- Sections. Five parameters for each Reynolds number (slope, zero lift angle, maximum and minimum lift, drag and its curvature), rounded by hand after reading the UIUC Low-Speed Airfoil Tests, volumes 1 to 3: a cambered 14 % section like the SD7062 for the foam glider, NACA 2414 and 2415 for the fighter and the tug, a reflexed 10 % section like the S5010 for the delta, a thin one like the RG15 for the racer, thick symmetrical ones for the aerobatic aircraft and the biplane. The data files themselves are neither copied nor shipped.
+- Broad chords. The lifting line of the new aircraft follows each strip with a lag of 13 c / (π b) times c / V when the chord is broad, 8 steps at least. Without it, two neighbouring strips of a wide wing could answer each other and add false drag. The three first aircraft keep their previous setting, and with it some false drag at high speed: 1.34 times the steady value for Flèche at 31 m/s, 1.12 times for Sillage at 25 m/s, as printed by `tests/fleet.mjs` just after the throttle closes.
+- Biplane. Both wings carry their own horseshoe vortices, so each one flies in the wash of the other. Delta: the ailerons also serve as elevator. The lift of vortices along a sharp leading edge is not modelled, the angle of 36° at 0.96 m needs little of it.
+- Retractable gear. It leaves above 7 m in a climb under power, comes back under 25 m with the throttle closed, in 2.2 s. The drag of the legs, 0.0035 m², is an estimate.
+- Rising air of the glider challenge: the shape given in *Dynamic analysis of dolphin-style thermal cross-country flight* (1973), w = W·exp(−r²/R²)·(1 − r²/R²), with a warm core and sinking air around it. The core of 2.6 m/s, the radius of 26 m and the growth over the first 25 m above the ground are chosen for a small field. The thermal does not drift. No other flight contains any.
+- `tests/fleet.mjs` measures every aircraft in flight: stall, wing drop, top speed, roll rate, glide, gusts, hover, then take-off, circuit and landing without wind and in a 4 m/s breeze. `tests/fleet-character.mjs` holds the limits. These figures describe the models. They were not compared with real aircraft in flight.
+
+## Model flying terminology
+
+Language references consulted on 26 December 2026 for the English and German interface.
+
+- RC Airplane World covers [airplane controls](https://www.rc-airplane-world.com/rc-airplane-controls) and [stick modes](https://www.rc-airplane-world.com/rc-transmitter-modes). The setup screens use the names of the controls on the transmitter. Flight reports describe motion about the aircraft axes.
+- The Deutscher Modellflieger Verband's [Grundlagenwissen Modellflugsport, Teil A](https://www.dmfv.aero/wp-content/uploads/2019/11/Gundlagenwissen-Modellflugsport_TeilA.pdf#page=13) informed the terms for transmitter setup, stick travel and control surface deflection.
+- For gliders, the DMFV's [Grundlagen Modellflug](https://www.dmfv.aero/wp-content/uploads/2020/04/Grundlagen-Modellflug.pdf#page=9) distinguishes thermal lift from lift on the windward slope. RC Airplane World describes [slope soaring and ridge lift](https://www.rc-airplane-world.com/dynamic-soaring). These are terminology references only.
+
+## The slope
+
+- Air over the hill. Steady flow without friction in two dimensions, the textbook problem of a stream over an obstacle on a plane. Vortices placed under the ground, with their mirror images under the valley, are adjusted by least squares until the ground is a streamline. Half a cylinder and half an ellipse give back the exact solutions: twice the wind on the top of the first, 1.33 times on the second, within 1 %. On the hill, less than 3 % of the wind crosses the ground, except on two metres at the foot of the slope (about 8 %).
+- Shear. Each streamline keeps the speed it had in front of the hill, from the same logarithmic profile as the field with 30 mm of roughness. The air therefore stays without divergence. The setting is the wind 2 m above the edge.
+- For 6 m/s there, the air climbs at 2.6 m/s ten metres above the slope and 30 m in front of the edge, 1.3 to 1.8 m/s at the same height 80 to 100 m in front, less than 0.1 m/s at 200 m. It sinks at 1.1 m/s behind the flat top. `node tests/slope.mjs --map` prints the whole table.
+- Gusts. The standard deviation of the plain is kept while the mean wind grows over the hill, so the air of the crest is smoother for its speed. Behind the flat top it is multiplied by up to 3.2. This factor and the shape of the wake are estimates. The flow never separates in the model, a real one may.
+- Not verified: no measured slope was available for comparison, and two references on orographic lift and on the Askervein hill could not be opened. The model leaves out the change of the wind along the crest and the heating of the ground.
+- Races of ten lengths of 100 m follow the format described for [radio-controlled slope racing](https://en.wikipedia.org/wiki/Radio-controlled_glider). The hill, its valley and its village are invented.
+
+## Phone support
+
+The touch sticks use [Pointer Events in WebKit](https://webkit.org/blog/9674/new-webkit-features-in-safari-13/). The [iPhone controller guide](https://support.apple.com/guide/iphone/connect-a-game-controller-iph9d38dd45f/ios) describes compatible game controllers. The simulator uses the browser Gamepad API and has no direct USB driver. A USB joystick mode on a transmitter does not establish iPhone compatibility. We do not support USB RC transmitters on iPhone. See [WebKit's hardware access policy](https://webkit.org/tracking-prevention/) and [adding a site to the Home Screen](https://support.apple.com/guide/iphone/bookmark-a-website-iph42ab2f3a7/ios). The automated mobile checks emulate touch in Chrome. They do not validate physical iPhone performance.
