@@ -227,7 +227,7 @@ export const ui = {
     "keyboardTakeoff": "<kbd>OK</kbd> Menu, hangar　 Radio USB · Poussez un manche à fond",
     "enableTrim": "Trim de finale coupé",
     "disableTrim": " · Mixage gaz",
-    "creditsKeys": "↑ ↓ Faire défiler　·　OK ou Retour pour revenir",
+    "creditsKeys": "↑ ↓ Faire défiler　·　OK pour ouvrir　·　Retour pour revenir",
     "tutorial": "Branchez la radio USB, puis poussez un manche à fond. L’assistant s’ouvre tout seul.",
     "remoteHelp": [
       "Télécommande",
@@ -258,8 +258,28 @@ export const ui = {
   },
   "preparingFinal": "Calcul du trim de finale…",
   "credits": "Crédits",
+  "support": "Soutenir Altipio",
+  "supportText": "Le jeu est gratuit et le reste. Si l’envie vous prend de l’aider à grandir, les dons sont les bienvenus.",
+  "supportOpen": "À ouvrir dans un navigateur : ",
+  "thanks": "Merci à…",
+  "freePlace": "Ton nom ici",
+  "crewText": "Équipage imaginaire : il garde les places au chaud pour les vrais soutiens.",
+  "crew": [
+    "Capitaine Alouette",
+    "Mamie Percheron",
+    "L’Épervier du dimanche",
+    "Professeur Tourbillon",
+    "La Raie distraite",
+    "Tonton Sillage",
+    "La Fée Étincelle",
+    "Baron Ritournelle"
+  ],
+  "alsoThanks": {
+    "project": "Logiciels libres qui servent à fabriquer et à faire tourner le jeu, sans lien avec Altipio : ",
+    "tester": "Testeurs : "
+  },
   "quit": "Quitter {name}",
-  "creditsKeys": "↑ ↓ Faire défiler　·　Entrée ou Échap pour revenir",
+  "creditsKeys": "↑ ↓ Faire défiler　·　Entrée pour ouvrir　·　Échap pour revenir",
   "shortTravel": "Course des gaz trop courte ? Augmentez-la sur la radio puis poussez à fond.",
   "trimReturn": " · Retour au trim de vol",
   "powerMix": "Mixage gaz-profondeur ",

@@ -228,7 +228,7 @@
       "keyboardTakeoff": "<kbd>OK</kbd> Menu, hangar　 USB radio · Move a stick fully",
       "enableTrim": "Approach trim off",
       "disableTrim": " · Throttle mix",
-      "creditsKeys": "↑ ↓ Scroll · OK or Back to return",
+      "creditsKeys": "↑ ↓ Scroll · OK to open · Back to return",
       "tutorial": "Plug in your USB transmitter and move a stick to full travel to start setup.",
       "remoteHelp": [
         "TV remote",
@@ -259,8 +259,28 @@
     },
     "preparingFinal": "Computing approach trim…",
     "credits": "Credits",
+    "support": "Support Altipio",
+    "supportText": "The game is free and stays free. If you feel like helping it grow, donations are welcome.",
+    "supportOpen": "Open in a browser: ",
+    "thanks": "Thanks to…",
+    "freePlace": "Your name here",
+    "crewText": "Imaginary crew: they keep the seats warm for real supporters.",
+    "crew": [
+      "Captain Alouette",
+      "Granny Percheron",
+      "The Sunday Épervier",
+      "Professor Tourbillon",
+      "The Absent-minded Raie",
+      "Uncle Sillage",
+      "Sparky Étincelle",
+      "Baron Ritournelle"
+    ],
+    "alsoThanks": {
+      "project": "Free software used to make and run the game, with no link to Altipio: ",
+      "tester": "Testers: "
+    },
     "quit": "Quit {name}",
-    "creditsKeys": "↑ ↓ Scroll · Enter or Esc to return",
+    "creditsKeys": "↑ ↓ Scroll · Enter to open · Esc to return",
     "shortTravel": "Limited throttle travel? Increase the throttle endpoints on your transmitter and try full power again.",
     "trimReturn": " · Returning to flight trim",
     "powerMix": "Throttle-to-elevator mix ",
@@ -1040,6 +1060,11 @@
     "start": "Get started"
   },
   "news": {
+    "0.1.2": [
+      "The credits have a line to support Altipio, for those who wish to. An imaginary crew keeps the seats warm.",
+      "The first supporters will be thanked there, if they agree. The free software behind the game is named too.",
+      "The game is free and stays free."
+    ],
     "0.1.1": [
       "The version and its date show on the start screen and at the bottom of the menu.",
       "This page tells what each version brought.",

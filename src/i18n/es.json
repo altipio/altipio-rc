@@ -228,7 +228,7 @@
       "keyboardTakeoff": "<kbd>OK</kbd> Menú, hangar　 Emisora USB · Stick al tope",
       "enableTrim": "Trim de final desactivado",
       "disableTrim": " · Mezcla de gas",
-      "creditsKeys": "↑ ↓ Desplazar · OK o Atrás para volver",
+      "creditsKeys": "↑ ↓ Desplazar · OK para abrir · Atrás para volver",
       "tutorial": "Conecta la emisora USB y lleva un stick al tope para abrir el asistente.",
       "remoteHelp": [
         "Mando de TV",
@@ -259,8 +259,28 @@
     },
     "preparingFinal": "Calculando trim de final…",
     "credits": "Créditos",
+    "support": "Apoyar Altipio",
+    "supportText": "El juego es gratis y lo seguirá siendo. Si te apetece ayudarlo a crecer, las donaciones son bienvenidas.",
+    "supportOpen": "Para abrir en un navegador: ",
+    "thanks": "Gracias a…",
+    "freePlace": "Tu nombre aquí",
+    "crewText": "Tripulación imaginaria: guarda el sitio a quienes apoyen el juego de verdad.",
+    "crew": [
+      "Capitán Alouette",
+      "Abuela Percheron",
+      "El Épervier dominguero",
+      "Profesor Tourbillon",
+      "La Raie despistada",
+      "Tío Sillage",
+      "El Hada Étincelle",
+      "Barón Ritournelle"
+    ],
+    "alsoThanks": {
+      "project": "Software libre con el que se crea y funciona el juego, sin relación con Altipio: ",
+      "tester": "Probado por: "
+    },
     "quit": "Salir de {name}",
-    "creditsKeys": "↑ ↓ Desplazar · Intro o Esc para volver",
+    "creditsKeys": "↑ ↓ Desplazar · Intro para abrir · Esc para volver",
     "shortTravel": "¿Recorrido corto? Auméntalo en la emisora y vuelve a dar gas a fondo.",
     "trimReturn": " · Volviendo al trim de vuelo",
     "powerMix": "Mezcla gas-profundidad ",
@@ -1040,6 +1060,11 @@
     "start": "Primeros pasos"
   },
   "news": {
+    "0.1.2": [
+      "Los créditos tienen una línea para apoyar Altipio, si te apetece. Una tripulación imaginaria guarda el sitio.",
+      "Allí se dará las gracias a los primeros que apoyen el proyecto, si están de acuerdo. También se cita el software libre que usa el juego.",
+      "El juego es gratis y lo seguirá siendo."
+    ],
     "0.1.1": [
       "La versión y su fecha aparecen en la pantalla de inicio y al final del menú.",
       "Esta página cuenta las novedades de cada versión.",

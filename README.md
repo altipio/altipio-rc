@@ -84,6 +84,10 @@ Run `npm run slope` to check the airflow, five minutes of unpowered flight and t
 
 [Report a problem or propose an aircraft](https://github.com/altipio/altipio-rc/issues/new/choose). Without a GitHub account, reply to the person who shared the link. Include your device, controls and what happened. Please keep profiles and backups private.
 
+## Support
+
+Altipio RC is free and stays free. If you would like to help it grow, you can [support the project on Tipeee](https://www.tipeee.com/altipio). Supporters who agree are thanked by name in the credits of the game.
+
 ## Run locally
 
 Use Node.js 22.19 or newer. From a clean checkout run the following commands.
@@ -102,6 +106,7 @@ Open [the local server](http://localhost:4173/). WebGL 2 is required. Press a ke
 - `npm run after` checks the crash report, takeoff prompts, stick mode, recovery on a second thread and five TV languages.
 - `npm run hangar` checks keyboard, transmitter, touch and TV navigation. `npm run challenges` flies all the challenges and checks the score screens.
 - `npm run pages` exercises a project subdirectory, the demo, saved language and units, offline restart, workers and audio. `npm run displays` exercises all five languages. `npm run offline` simulates incomplete and complete updates. Set `CHROME` to a local Chrome executable if needed.
+- `npm run credits` checks the support line and the names in the credits, with the keyboard, the mouse, touch and a TV remote.
 - `npm run static` also tests HTTPS with Python 3 and OpenSSL. `npm run axes` tests four-axis navigation without buttons. `npm run mobile` includes the touch, TV, backup and controller suites.
 - `npm run check:public` reviews paths, binary assets, common private data patterns and network calls. `npm run archive` builds a release ZIP with the system zip utility.
 - `node banc.mjs --avion avions/alouette.json --scenario scenarios/depart.json` produces CSV. Input and column names stay in French for compatibility.

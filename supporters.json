@@ -1,0 +1,8 @@
+{
+  "supporters": [],
+  "thanks": [
+    { "name": "Three.js", "kind": "project" },
+    { "name": "esbuild", "kind": "project" },
+    { "name": "Playwright", "kind": "project" }
+  ]
+}

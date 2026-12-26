@@ -4,6 +4,7 @@ import { readCatalog, complete } from './catalog.mjs'
 import { createHash } from 'node:crypto'
 import { icon } from './icons.mjs'
 import { readReleases } from './releases.mjs'
+import { readSupporters } from './supporters.mjs'
 import { prepareApproach } from './physics/approach.mjs'
 import { handling } from './physics/navigator.mjs'
 import { build } from 'esbuild'
@@ -24,6 +25,10 @@ const approaches = JSON.stringify(fleet.map((model) => prepareApproach(model)))
 const habits = JSON.stringify(fleet.map((model, i) => (i ? handling(model) : null)))
 const released = readReleases(readCatalog('fr').news)
 const define = { RELEASES: JSON.stringify(released) }
+const support = {
+  SUPPORTERS: JSON.stringify(readSupporters()),
+  SUPPORT_PAGE: JSON.stringify(JSON.parse(readFileSync('package.json', 'utf8')).funding),
+}
 const boot = await build({ entryPoints:['src/start.js'], define, bundle:true, minify:true, write:false, target })
 const template = readFileSync('src/index.html', 'utf8')
   .replaceAll('__NAME__', name)
@@ -36,7 +41,7 @@ copyFileSync('docs/share.jpg', output + '/share.jpg')
 copyFileSync('src/style.css', output + '/style.css')
 await build({
   entryPoints: ['src/main.js'],
-  define: { ...define, SITE_BUILD: 'true' },
+  define: { ...define, ...support, SITE_BUILD: 'true' },
   bundle: true,
   minify: true,
   target,

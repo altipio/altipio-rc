@@ -228,7 +228,7 @@
       "keyboardTakeoff": "<kbd>OK</kbd> Menu, hangar　 Radio USB · Stick a fondo corsa",
       "enableTrim": "Trim di atterraggio disattivato",
       "disableTrim": " · Miscelazione gas",
-      "creditsKeys": "↑ ↓ Scorri · OK o Indietro per tornare",
+      "creditsKeys": "↑ ↓ Scorri · OK per aprire · Indietro per tornare",
       "tutorial": "Collega la radio USB e porta uno stick a fondo corsa per avviare la configurazione.",
       "remoteHelp": [
         "Telecomando",
@@ -259,8 +259,28 @@
     },
     "preparingFinal": "Calcolo del trim di atterraggio…",
     "credits": "Crediti",
+    "support": "Sostieni Altipio",
+    "supportText": "Il gioco è gratuito e lo resterà. Se ti va di aiutarlo a crescere, le donazioni sono benvenute.",
+    "supportOpen": "Da aprire in un browser: ",
+    "thanks": "Grazie a…",
+    "freePlace": "Il tuo nome qui",
+    "crewText": "Equipaggio immaginario: tiene il posto in caldo per i veri sostenitori.",
+    "crew": [
+      "Capitan Alouette",
+      "Nonna Percheron",
+      "L’Épervier della domenica",
+      "Professor Tourbillon",
+      "La Raie distratta",
+      "Zio Sillage",
+      "La Fata Étincelle",
+      "Barone Ritournelle"
+    ],
+    "alsoThanks": {
+      "project": "Software libero con cui il gioco è creato e funziona, senza legami con Altipio: ",
+      "tester": "Provato da: "
+    },
     "quit": "Esci da {name}",
-    "creditsKeys": "↑ ↓ Scorri · Invio o Esc per tornare",
+    "creditsKeys": "↑ ↓ Scorri · Invio per aprire · Esc per tornare",
     "shortTravel": "Corsa del gas breve? Aumentala sulla radio e ridai tutto gas.",
     "trimReturn": " · Ritorno al trim di volo",
     "powerMix": "Mix gas-elevatore ",
@@ -1040,6 +1060,11 @@
     "start": "Per iniziare"
   },
   "news": {
+    "0.1.2": [
+      "Nei crediti c’è una riga per sostenere Altipio, se ti va. Un equipaggio immaginario tiene il posto in caldo.",
+      "Lì saranno ringraziati i primi sostenitori, se d’accordo. È citato anche il software libero usato dal gioco.",
+      "Il gioco è gratuito e lo resterà."
+    ],
     "0.1.1": [
       "La versione e la data compaiono nella schermata iniziale e in fondo al menu.",
       "Questa pagina racconta le novità di ogni versione.",

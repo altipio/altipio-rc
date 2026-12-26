@@ -2440,3 +2440,14 @@ footer {
 .releases small { text-transform: none; letter-spacing: normal; font-size: .85em; font-weight: normal }
 .television .releaseLine { padding-block: 6px }
 .television .row.release { scroll-margin-bottom: 8px }
+
+/* The names in the credits. The imaginary crew and the free place stay in the background. */
+.thanks ul { display: flex; flex-wrap: wrap; gap: 0 1.4em; margin: 0 0 .5em; padding: 0; list-style: none; line-height: 1.6 }
+.thanks li { min-width: 0; overflow-wrap: anywhere }
+.thanks .names { font-weight: 700 }
+.thanks .crew { font-style: italic; color: #b6d6d4; font-size: .95em }
+.thanks .free { width: fit-content; padding: 0 .6em; margin-bottom: 1em; border: 1px dashed #b6d6d480; border-radius: 3px; color: #b6d6d4; font-style: italic; line-height: 1.6 }
+.thanks .free[data-row] { cursor: pointer }
+.pointing .thanks .free[data-row]:hover { color: #fff; border-color: #fff }
+.touch .thanks .free { padding-block: 9px }
+#content .thanks .also { font-size: .9em; margin-block: .6em }

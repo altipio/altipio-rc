@@ -228,7 +228,7 @@
       "keyboardTakeoff": "<kbd>OK</kbd> Menü, Hangar　 USB-Sender · Knüppel voll ausschlagen",
       "enableTrim": "Landetrimmung aus",
       "disableTrim": " · Gasmischer",
-      "creditsKeys": "↑ ↓ Scrollen · OK oder Zurück",
+      "creditsKeys": "↑ ↓ Scrollen · OK öffnet · Zurück",
       "tutorial": "USB-Sender anschließen und einen Knüppel voll ausschlagen. Der Assistent startet.",
       "remoteHelp": [
         "Fernbedienung",
@@ -259,8 +259,28 @@
     },
     "preparingFinal": "Landetrimmung wird berechnet…",
     "credits": "Mitwirkende",
+    "support": "Altipio unterstützen",
+    "supportText": "Das Spiel ist kostenlos und bleibt es. Wer Lust hat, ihm beim Wachsen zu helfen, kann gern etwas spenden.",
+    "supportOpen": "Im Browser öffnen: ",
+    "thanks": "Danke an…",
+    "freePlace": "Dein Name hier",
+    "crewText": "Erfundene Crew: Sie hält die Plätze für echte Unterstützer warm.",
+    "crew": [
+      "Kapitän Alouette",
+      "Oma Percheron",
+      "Der Sonntags-Épervier",
+      "Professor Tourbillon",
+      "Die zerstreute Raie",
+      "Onkel Sillage",
+      "Funkenfee Étincelle",
+      "Baron Ritournelle"
+    ],
+    "alsoThanks": {
+      "project": "Freie Software, mit der das Spiel gebaut wird und läuft, ohne Verbindung zu Altipio: ",
+      "tester": "Getestet von: "
+    },
     "quit": "{name} beenden",
-    "creditsKeys": "↑ ↓ Scrollen · Eingabe oder Esc zurück",
+    "creditsKeys": "↑ ↓ Scrollen · Eingabe öffnet · Esc zurück",
     "shortTravel": "Gasweg zu kurz? Servoweg am Sender vergrößern und erneut Vollgas geben.",
     "trimReturn": " · Zurück zur Flugtrimmung",
     "powerMix": "Gas-Höhe-Mischer ",
@@ -1040,6 +1060,11 @@
     "start": "Einstieg"
   },
   "news": {
+    "0.1.2": [
+      "Bei den Mitwirkenden steht jetzt, wie man Altipio unterstützen kann, wenn man möchte. Eine erfundene Crew hält die Plätze warm.",
+      "Die ersten Unterstützer werden dort genannt, sofern gewünscht. Auch die freie Software hinter dem Spiel steht dort.",
+      "Das Spiel ist kostenlos und bleibt es."
+    ],
     "0.1.1": [
       "Version und Datum stehen auf dem Startbildschirm und unten im Menü.",
       "Diese Seite zeigt, was jede Version gebracht hat.",

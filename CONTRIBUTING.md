@@ -42,6 +42,16 @@ Exercise the wizard in modes 1 and 2, neutral checks, low-throttle interlock, un
 
 Set the number in `package.json` and `package-lock.json` (`npm version 1.2.3 --no-git-tag-version`). Add `## 1.2.3 · YYYY-MM-DD` at the top of CHANGELOG.md with the date of the release, then a few short notes for players under the same number in `src/i18n/fr/news.js` and each catalogue. The build stops if they disagree. It never takes the date from the machine. Run `npm run release` to check the screens.
 
+## Thank a supporter
+
+Names in the credits come from `supporters.json`. Its `supporters` list holds `{ "name": "…", "until": "YYYY-MM-DD" }`. Add a person only with their agreement, on a single line and under the name they chose, with nothing else about them. The file and its history are public.
+
+`until` is the last day the name is shown, on the player's own calendar. For somebody who still supports the project, write a date two months or more ahead and move it at the next release. After a last donation, set it two months after that donation. Remove past entries when you edit the file. An imaginary crew, `crew` in each catalogue, fills the page meanwhile, and one of them leaves for each real name. Its characters come from the aircraft and never go into `supporters.json`, nor does any invented name.
+
+The `thanks` list is for help other than money, without an end date: `{ "name": "…", "kind": "project" }` for free software the game really uses, as named in NOTICE or SOURCES.md, and `"kind": "tester"` for a person who tried the game and agreed to be named.
+
+The build stops on a wrong date, an empty name or the same name twice, ignoring case and spaces. The address of the donation page is `funding` in `package.json`.
+
 ## Before opening a pull request
 
 Run `npm run check:public`, `npm test`, `npm run build` and `npm run pages`. Use `npm run displays` after layout changes. Browser checks use local Chrome with software WebGL. Add only reviewed in-game screenshots and update their hashes in `docs/screens.json`. Check the diff for unexpected files. For a confidential report, see [SECURITY.md](SECURITY.md).

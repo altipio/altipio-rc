@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 · 2026-12-26
+
+- The credits have a place for the people who support the project, where an openly imaginary crew keeps the seats warm until names arrive, and name the free software used by the game. A quiet line there and in the menu beside them gives the address of the donation page. A browser opens it in a new tab, a television only shows the address. The game is free and stays free.
+- Names come from `supporters.json`, supporters with a last day of display. The build stops on a mistake, a double or an empty name. Nothing is requested from another site.
+
 ## 0.1.1 · 2026-12-26
 
 - The start screen and the bottom of the menu show the version and its release date in the player's language. They open release notes, with the build code for problem reports.
