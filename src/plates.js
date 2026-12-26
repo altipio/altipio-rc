@@ -100,7 +100,9 @@ export function plates(a) {
     for (let i = 0; i < p.count; i++) {
       const f = min(1, abs(p.getZ(i)) / (a.wing.span / 2)),
         up = p.getY(i) + a.zcg > 0.035
-      data.push(up ? 2 : -2, 0.006, f)
+      // A little over one pixel at the least: a plate has no curve to thin its edges, and more
+      // would turn it into a slab.
+      data.push(up ? 0.75 : -0.75, 0.006, f)
       uv.setXY(i, ((up ? (side > 0 ? 0 : 1) : 2) + 0.004 + 0.992 * f) / 3, 1 - (a.xcg - p.getX(i) - 0.35) / 0.52)
     }
     o.geometry.setAttribute('sectionData', new T.Float32BufferAttribute(data, 3))

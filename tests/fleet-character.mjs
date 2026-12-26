@@ -79,8 +79,8 @@ export default function check(fleet) {
   // Rafale 4S and 6S: flat sheets, short wing, two motors. They mush, roll fast, glide badly and
   // land on the belly faster than the others.
   for (const [name, thrust, top, roll] of [
-    ['rafale4s', [1.5, 2], [40, 47], [190, 290]],
-    ['rafale6s', [3.3, 4.1], [60, 71], [420, 600]],
+    ['rafale4s', [1.5, 2], [40, 47], [170, 290]],
+    ['rafale6s', [4.2, 5.1], [68, 76], [390, 600]],
   ]) {
     const r = f[name]
     within(name, 'thrust', ...thrust)

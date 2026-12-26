@@ -409,6 +409,8 @@
     "deadband": "Zona muerta de sticks",
     "throws": "Recorridos",
     "keyboardExpo": "Expo teclado",
+    "planeExpo": "Expo del avión",
+    "planeExpoHint": "Alabeo y profundidad de este avión. Solo cuenta el expo más fuerte. Si la emisora ya lo añade, elige 0 %.",
     "expo": "Expo emisora",
     "throttleDeadband": "Zona muerta de gas",
     "perSecond": " / s",
@@ -916,11 +918,11 @@
     ],
     "rafale4s": [
       "Delta bimotor de planchas",
-      "Ágil en alabeo y sin efecto de par. Deriva fija: el mando de dirección no hace nada. Planea poco, mantén algo de gas hasta posarlo sobre la panza."
+      "Ágil en alabeo y sin efecto de par. Deriva fija: el mando de dirección no hace nada. Sin gas y tirando, no entra en pérdida: baja plano."
     ],
     "rafale6s": [
       "Delta bimotor de planchas, 6S",
-      "Más de tres veces su peso en empuje. Deriva fija: el mando de dirección no hace nada. Vira con alerones y reduce velocidad con tiempo."
+      "Más de cuatro veces su peso en empuje. Deriva fija: el mando de dirección no hace nada. Tampoco entra en pérdida. Reduce velocidad con tiempo."
     ]
   },
   "challenges": {
@@ -1073,6 +1075,12 @@
     "start": "Primeros pasos"
   },
   "news": {
+    "0.2.1": [
+      "Los dos Rafale ya no entran en pérdida. Sin gas y con el mando atrás, levantan el morro a muy baja velocidad y bajan planos, como los de verdad.",
+      "60 % de expo en alabeo y profundidad para los dos Rafale. «Expo del avión», en el menú de emisora y mandos, lo cambia para cada avión.",
+      "De lejos, sus alas siguen siendo finas.",
+      "El Rafale 6S usa todo el recorrido del gas y vuela más rápido."
+    ],
     "0.2.0": [
       "Dos aviones nuevos de lanzamiento a mano, Rafale 4S y Rafale 6S: deltas de planchas con dos motores.",
       "Sus hélices giran en sentidos opuestos y el par ya no los hace alabear. Si una se rompe, el avión tira hacia un lado.",

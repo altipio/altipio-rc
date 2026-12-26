@@ -86,6 +86,7 @@ const src =
 `
 const bundle = await build({
   stdin: { contents: src, resolveDir: process.cwd() + '/src' },
+  define: { RELEASES: '[{"version":"0.0.0","date":"2026-01-01"}]' },
   bundle: true,
   write: false,
   plugins: [
@@ -168,6 +169,7 @@ try {
       ['face', 0, 1],
       ['face', 1, 1],
       ['face', 2, 1],
+      ['face', 10, 1],
       ['G', 0, 0],
       ...[0, 1, 1.7, 2.4, 4.5, 5.8].map((h) => ['face' + h, 0, 1]),
     ]) {
@@ -197,8 +199,10 @@ try {
     }
   }
   if (!process.env.BASELINE)
-    for (const test of Object.values(summary)) {
-      assert(test.worst.count >= 8 && test.minColumns >= 6, JSON.stringify(test))
+    // The Rafale has a third of the span of the others and is a flat plate seen from the front.
+    for (const [name, test] of Object.entries(summary)) {
+      const [count, columns] = name === 'face-10-1' ? [4, 4] : [8, 6]
+      assert(test.worst.count >= count && test.minColumns >= columns, JSON.stringify(test))
     }
 } finally {
   await browser.close()

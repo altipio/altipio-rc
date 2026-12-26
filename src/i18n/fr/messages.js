@@ -409,6 +409,8 @@ export const ui = {
   "deadband": "Zone morte des manches",
   "throws": "Débattements",
   "keyboardExpo": "Expo clavier",
+  "planeExpo": "Expo de l’avion",
+  "planeExpoHint": "Roulis et profondeur de cet avion. L’expo la plus forte s’applique seule. Si la radio en met déjà, choisissez 0 %.",
   "expo": "Expo radio",
   "throttleDeadband": "Zone morte des gaz",
   "perSecond": " / s",

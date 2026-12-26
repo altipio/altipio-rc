@@ -409,6 +409,8 @@
     "deadband": "Stick dead zone",
     "throws": "Rates",
     "keyboardExpo": "Keyboard expo",
+    "planeExpo": "Aircraft expo",
+    "planeExpoHint": "Roll and pitch of this aircraft. Only the strongest expo applies. If your transmitter already adds some, choose 0%.",
     "expo": "Radio expo",
     "throttleDeadband": "Throttle dead zone",
     "perSecond": " / s",
@@ -916,11 +918,11 @@
     ],
     "rafale4s": [
       "Twin-motor flat-foam delta",
-      "Quick in roll, with no torque effect. The fin is fixed, so the rudder stick does nothing. It glides poorly: carry some power down to the belly landing."
+      "Quick in roll, with no torque effect. The fin is fixed, so the rudder stick does nothing. Throttle closed and stick back, it never stalls: it sinks flat, and fast. Land it on its belly."
     ],
     "rafale6s": [
       "Twin-motor flat-foam delta, 6S",
-      "Over three times its weight in thrust. The fin is fixed, so the rudder stick does nothing. Turn with ailerons and slow down early."
+      "Over four times its weight in thrust. The fin is fixed, so the rudder stick does nothing. It never stalls either. Slow down early."
     ]
   },
   "challenges": {
@@ -1073,6 +1075,12 @@
     "start": "Get started"
   },
   "news": {
+    "0.2.1": [
+      "The two Rafales no longer stall. Throttle closed and stick back, they raise the nose at very low speed and sink flat, like the real ones.",
+      "60% expo on roll and pitch for both Rafales. “Aircraft expo”, in the radio and controls menu, changes it for each aircraft.",
+      "From far away, their wings stay thin.",
+      "The Rafale 6S uses the whole throttle travel and flies faster."
+    ],
     "0.2.0": [
       "Two new hand-launched aircraft, Rafale 4S and Rafale 6S: flat-foam deltas with two motors.",
       "Their propellers turn in opposite directions, so torque no longer rolls them. Break one and the aircraft pulls to the side.",

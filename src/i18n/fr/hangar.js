@@ -60,6 +60,6 @@ export const characters = {
   epervier: ['Chasseur ancien à train rentrant', 'Lourd et rapide, le train se range tout seul. Trop ralenti, il lâche une aile sans prévenir.'],
   tourbillon: ['Voltige 3D à grands débattements', 'Deux fois et demie son poids en traction : il tient debout, accroché à son hélice.'],
   etincelle: ['Racer à lancer', 'Plus de {speed} et presque rien qui freine : préparez le posé de très loin.'],
-  rafale4s: ['Delta bimoteur en plaques', 'Vif en roulis et sans effet de couple. Dérive fixe : le manche de lacet ne fait rien. Il plane peu, gardez du gaz jusqu’au posé sur le ventre.'],
-  rafale6s: ['Delta bimoteur en plaques, 6S', 'Plus de trois fois son poids en poussée. Dérive fixe : le manche de lacet ne fait rien. Tournez aux ailerons et ralentissez de loin.'],
+  rafale4s: ['Delta bimoteur en plaques', 'Vif en roulis et sans effet de couple. Dérive fixe : le manche de lacet ne fait rien. Gaz coupés et manche tiré, il ne décroche pas : il descend à plat, vite. Posez-le sur le ventre.'],
+  rafale6s: ['Delta bimoteur en plaques, 6S', 'Plus de quatre fois son poids en poussée. Dérive fixe : le manche de lacet ne fait rien. Il ne décroche pas non plus. Ralentissez de loin.'],
 }

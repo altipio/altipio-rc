@@ -54,12 +54,12 @@ export class TouchSticks {
     const side = modes[this.mode - 1].indexOf(axis) >> 1
     return [...this.fingers.values()].some((f) => f.side === side)
   }
-  read(expo) {
+  read(expo, soft = 0) {
     const out = neutral()
     out.throttle = this.sample.throttle
     for (const k of ['aileron', 'elevator', 'rudder']) {
       const x = this.sample[k]
-      out[k] = Math.sign(x) * shaped(clamp((Math.abs(x) - DEAD) / (1 - DEAD), 0, 1), expo)
+      out[k] = Math.sign(x) * shaped(clamp((Math.abs(x) - DEAD) / (1 - DEAD), 0, 1), k === 'rudder' ? expo : Math.max(expo, soft))
     }
     return out
   }

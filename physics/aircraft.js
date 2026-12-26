@@ -243,6 +243,19 @@ export function buildAircraft(json) {
     ailerons(ail),
     ...(w.flaps ? [{ name: 'flap', chord: w.flaps.chord, from: w.flaps.start, to: w.flaps.end }] : []),
   ])
+  // Sharp swept leading edge that sheds a vortex: sweep of the edge, and place of each strip.
+  let vortex = null
+  if (w.vortex) {
+    const sweep = Math.atan(Math.tan(num(w.sweepDeg, 0) * D) + (wp.cr - wp.ct) / (2 * wp.b))
+    vortex = { sweep, strake: w.vortex.strake || null }
+    for (const s of strips)
+      s.vortex = {
+        edge: 1 / Math.cos(sweep),
+        loss: w.vortex.loss,
+        // Middle of the strip, from the apex to the trailing edge.
+        station: (Math.abs(s.r[1]) * Math.tan(sweep) + s.chord / 2) / wp.cr,
+      }
+  }
   if (w2) wingLike(6, 'wing', w2, wp2, profile(json, w2.profile), half, w2.ailerons ? ailerons(w2.ailerons) : [])
   if (h)
     wingLike(2, 'stab', h, hp, profile(json, h.profile), 4, {
@@ -288,7 +301,9 @@ export function buildAircraft(json) {
         tm = (t0 + t1) / 2
       const dx = (b.x - a.x) / nn
       wet += dx * 0.9 * 2 * (l('width', tm) + l('height', tm))
+      const strake = vortex?.strake && l('x', tm) > vortex.strake.from && l('x', tm) < vortex.strake.to
       stations.push({
+        ...(strake && { sharp: vortex.strake.crossCd }),
         r: B(l('x', tm), 0, l('z', tm)),
         w: l('width', tm),
         h: l('height', tm),
@@ -378,8 +393,6 @@ export function buildAircraft(json) {
   prop.folding = !!p.propeller.folding
   prop.ratedAmps = p.ratedAmps
   prop.limitAmps = p.limitAmps
-  // The limit belongs to the motors: reaching it is normal and raises no alert.
-  prop.quietLimit = p.limitAlert === false
   // `y` in the axis brings a pair of motors, the left one first. They turn in opposite
   // directions unless the file says "same". Mass elements stay explicit.
   const props = [prop]
@@ -387,6 +400,20 @@ export function buildAircraft(json) {
     const spin = p.rotation === 'same' ? 1 : -1
     props.push({ ...prop, r: B(p.axis.x, p.axis.y, p.axis.z), spin, e2: spin < 0 ? e2.map((x) => -x) : e2 })
   }
+  // Control surfaces just in front of a propeller: reach of the disc ahead, share of the span.
+  if (vortex)
+    for (const s of strips)
+      if (s.vortex && s.e) {
+        s.behind = props.map((q) => {
+          const ahead = s.r[0] - (0.75 - s.e / 2) * s.chord - q.r[0],
+            y = s.r[1],
+            half = s.span / 2
+          return {
+            reach: ahead > 0 ? 1 - ahead / Math.hypot(ahead, q.R) : 0,
+            cover: overlap(y - half, y + half, q.r[1] - q.R, q.r[1] + q.R),
+          }
+        })
+      }
   const controls = {
     aileron: { from: ail.start, fraction: ail.chord },
     elevator: h && { from: elv.start || 0, fraction: elv.chord },
@@ -431,6 +458,7 @@ export function buildAircraft(json) {
     wet,
     cda,
     cdCross: num(fus.crossCd, 1.1),
+    ...(vortex && { vortex }),
     prop,
     props,
     B,

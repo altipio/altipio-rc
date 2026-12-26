@@ -68,14 +68,15 @@ export const GESTURE = { still: 0.3, full: 2 }
 // Time a stick is held to answer on the pages where sticks move something else.
 export const HOLD = { answer: 2, move: 1.2 }
 const crosses = (value, bind) => (value - bind.mid) * bind.sign > 0.08
-function read(raw, map, expo, dead = 0) {
+// `soft` is the expo of the aircraft on roll and pitch. The larger of the two counts, never both.
+function read(raw, map, expo, dead = 0, soft = 0) {
   const input = neutral()
   for (const [axis, { index, low, high, center }] of Object.entries(map)) {
     const v = raw[index] ?? center
     if (axis === 'throttle') input.throttle = scale(v, low, high)
     else {
       const x = scale(v, center, high) - scale(v, center, low)
-      input[axis] = Math.sign(x) * shaped(clamp((Math.abs(x) - dead) / (1 - dead), 0, 1), expo)
+      input[axis] = Math.sign(x) * shaped(clamp((Math.abs(x) - dead) / (1 - dead), 0, 1), axis === 'rudder' ? expo : Math.max(expo, soft))
     }
   }
   return input
@@ -95,6 +96,7 @@ export class Radio {
   config = defaults()
   profile = 1
   sample = neutral()
+  soft = 0
   // Mode of the only stick setting, used until this device has its own channels.
   preferred = 1
   motion = { count: 0, still: 0, flicks: [] }
@@ -358,7 +360,7 @@ export class Radio {
         key = 'Calibrate'
       return key
     }
-    const input = read(this.axes, map, this.config.expo, this.config.centerDead)
+    const input = read(this.axes, map, this.config.expo, this.config.centerDead, this.soft)
     this.sample = input
     const game = (w?.type || this.config.type) === 'game'
     const { index, high, low, center } = map.throttle

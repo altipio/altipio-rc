@@ -2,6 +2,7 @@
 import { dt as DT, clamp } from './constants.js'
 import { jet as sampleSlipstream, propulsion } from './power.js'
 import { polarAt, attachment, section, flapEta } from './profiles.js'
+import { authority, breakdown, deepness, drawn, ordinary, plateSection, strakeVortex } from './vortex.js'
 const NU = 1.48e-5
 export function forces(state, frozen = false) {
   const ac = state.a,
@@ -79,6 +80,16 @@ function surfaceLoads(state, frozen) {
   // At high incidence the tailplane shields the lower part of the fin (NACA tail-damping practice).
   const shield = clamp((Math.abs(Math.atan2(U[2], Math.abs(U[0]) + 1e-6)) - 0.35) / 0.45, 0, 1) * 0.6
   const s0fin = n - 5
+  // Vortex of a sharp swept edge, for the aircraft that have one.
+  let front = 1,
+    keep = 1,
+    deep = 0
+  if (ac.vortex) {
+    const alpha = Math.atan2(U[2], U[0])
+    front = breakdown(alpha, ac.vortex.sweep)
+    keep = authority(alpha)
+    deep = deepness(alpha)
+  }
   for (let i = 0; i < n; i++) {
     if (scale[i] === 0) {
       circulation[i] = 0
@@ -152,7 +163,18 @@ function surfaceLoads(state, frozen) {
       da = s.tau * eta * d
     const xs = attachment(al, P, da)
     attached[i] += (xs - attached[i]) * Math.min(1, (dt * Math.max(V, 1)) / (3 * c))
-    section(al, attached[i], P, s, d, eta, da, o)
+    // Far from the usual incidences, and all the way to reversed flow, a plate like any other.
+    const usual = s.vortex ? ordinary(al) : 0
+    if (usual > 0) {
+      section(al, attached[i], P, s, d, eta, da, o)
+      const { cl, cd, cm } = o
+      plateSection(al, attached[i], front, s.behind ? keep * drawn(state, s, V) : keep, deep, P, s, d, eta, da, o)
+      // A pitching chord meets the air like a cambered one: thin airfoil theory, -pi/8 q c / V.
+      o.cm -= (0.125 * P.a * rot) / Math.max(V, 2)
+      o.cl = cl + (o.cl - cl) * usual
+      o.cd = cd + (o.cd - cd) * usual
+      o.cm = cm + (o.cm - cm) * usual
+    } else section(al, attached[i], P, s, d, eta, da, o)
     const tau = clamp(c / V, s.lag * dt, 0.06)
     circulation[i] += ((0.5 * V * c * o.cl - circulation[i]) * dt) / tau
     const S = widths[i] * scale[i] * (s.surf === 4 ? 1 - (shield * (i - s0fin)) / 4 : 1),
@@ -207,6 +229,8 @@ function bodyLoads(state, speed) {
     [Mx, My, Mz] = state.aeroM
   // Fuselage: slender-body lift, cross-flow drag, skin friction and lumped parasite drag.
   const Ux = U[0]
+  // The vortices of the strakes hold longer than those of the wing, which is less swept.
+  const strakes = ac.vortex ? strakeVortex(Math.atan2(U[2], Ux)) : 0
   for (const q of ac.stations) {
     const r = q.r
     sampleSlipstream(state, q.stations, jet)
@@ -219,7 +243,7 @@ function bodyLoads(state, speed) {
     const clo = 0.5 / ac.cdCross,
       m = -rho * ax,
       fy = -k * q.h * ay + m * q.dY * (ax * q.dY > 0 ? 0.95 : clo) * ay,
-      fz = -k * q.w * az + m * q.dZ * (ax * q.dZ > 0 ? 0.95 : clo) * az
+      fz = -k * (q.sharp ? 1 + (q.sharp / ac.cdCross - 1) * strakes : 1) * q.w * az + m * q.dZ * (ax * q.dZ > 0 ? 0.95 : clo) * az
     Fy += fy
     Fz += fz
     Mx += r[1] * fz - r[2] * fy

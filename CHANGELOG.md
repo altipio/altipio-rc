@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1 · 2026-12-26
+
+- Slow flight of Rafale 4S and Rafale 6S, from feedback from the builder. Their sharp swept edges now carry vortex lift, with its breakdown, and the elevons keep part of their effect at high incidence. With the throttle closed and the stick fully back they hold about 27 degrees of incidence at 6.5 and 8 m/s and come down flat with the wings level, without a stall. The ten other aircraft fly exactly as before.
+- Expo can belong to an aircraft: 60 % on roll and pitch for both Rafales. The new setting "Aircraft expo" shows and changes it for each aircraft. The larger of this value and the expo of the transmitter, keyboard or touch sticks counts, they never add up.
+- Flat wings are no longer drawn as thick slabs from far away.
+- Rafale 6S: the current limit is gone. Resistances of a hot motor, of the controller and of a small battery under load give the propeller speed heard in flight at full throttle. The whole throttle travel is useful. Level top speed 72 m/s in the model.
+
 ## 0.2.0 · 2026-12-26
 
 - Two hand-launched aircraft, Rafale 4S (666 g) and Rafale 6S (1 kg): flat-sheet deltas of 0.6 m with two pusher propellers, elevons and a fixed fin. The rudder stick has no effect on them.

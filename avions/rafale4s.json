@@ -3,6 +3,7 @@
   "designer": "Frédéric Vau",
   "category": "rafale4s",
   "loadFactor": 35,
+  "expo": 0.6,
   "wing": {
     "profile": "plate",
     "strips": 8,
@@ -16,6 +17,14 @@
     "position": {
       "x": 0.35,
       "z": 0.035
+    },
+    "vortex": {
+      "loss": 0.5,
+      "strake": {
+        "from": 0.148,
+        "to": 0.433,
+        "crossCd": 1.8
+      }
     },
     "ailerons": {
       "start": 0.233,

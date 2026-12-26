@@ -3,6 +3,7 @@
   "designer": "Frédéric Vau",
   "category": "rafale6s",
   "loadFactor": 35,
+  "expo": 0.6,
   "wing": {
     "profile": "plate",
     "strips": 8,
@@ -16,6 +17,14 @@
     "position": {
       "x": 0.35,
       "z": 0.035
+    },
+    "vortex": {
+      "loss": 0.5,
+      "strake": {
+        "from": 0.148,
+        "to": 0.433,
+        "crossCd": 1.8
+      }
     },
     "ailerons": {
       "start": 0.233,
@@ -236,12 +245,12 @@
     "rotation": "opposite",
     "motor": {
       "kv": 2750,
-      "resistance": 0.047,
+      "resistance": 0.06,
       "idleAmps": 2.2,
       "poles": 14,
       "inertia": 0.000003
     },
-    "escResistance": 0.004,
+    "escResistance": 0.006,
     "brake": true,
     "propeller": {
       "diameter": 0.127,
@@ -254,11 +263,10 @@
     "battery": {
       "elements": 6,
       "capacityAh": 2.2,
-      "resistance": 0.02
+      "resistance": 0.034
     },
-    "limitAmps": 43,
-    "limitAlert": false,
-    "ratedAmps": 60
+    "limitAmps": 0,
+    "ratedAmps": 90
   },
   "trims": {
     "elevator": 0.05

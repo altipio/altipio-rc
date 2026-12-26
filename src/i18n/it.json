@@ -409,6 +409,8 @@
     "deadband": "Zona morta stick",
     "throws": "Corse",
     "keyboardExpo": "Expo tastiera",
+    "planeExpo": "Expo dell’aereo",
+    "planeExpoHint": "Rollio e profondità di questo aereo. Conta solo l’expo più forte. Se la radio lo applica già, scegli 0 %.",
     "expo": "Expo radio",
     "throttleDeadband": "Zona morta gas",
     "perSecond": " / s",
@@ -916,11 +918,11 @@
     ],
     "rafale4s": [
       "Delta bimotore in lastre",
-      "Rapido in rollio e senza effetto di coppia. Deriva fissa: lo stick del direzionale non fa nulla. Plana poco, tieni un po’ di gas fino all’atterraggio sul ventre."
+      "Rapido in rollio e senza effetto di coppia. Deriva fissa: lo stick del direzionale non fa nulla. Senza gas e tirando non stalla: scende piatto."
     ],
     "rafale6s": [
       "Delta bimotore in lastre, 6S",
-      "Spinta oltre tre volte il peso. Deriva fissa: lo stick del direzionale non fa nulla. Vira con gli alettoni e rallenta per tempo."
+      "Spinta oltre quattro volte il peso. Deriva fissa: lo stick del direzionale non fa nulla. Nemmeno lui stalla. Rallenta per tempo."
     ]
   },
   "challenges": {
@@ -1073,6 +1075,12 @@
     "start": "Per iniziare"
   },
   "news": {
+    "0.2.1": [
+      "I due Rafale non stallano più. Senza gas e con lo stick tirato alzano il muso a bassissima velocità e scendono piatti, come quelli veri.",
+      "60 % di expo su rollio e profondità per i due Rafale. «Expo dell’aereo», nel menu radio e comandi, lo cambia per ogni aereo.",
+      "Da lontano le loro ali restano sottili.",
+      "Il Rafale 6S usa tutta la corsa del gas e vola più veloce."
+    ],
     "0.2.0": [
       "Due nuovi aerei da lanciare a mano, Rafale 4S e Rafale 6S: delta in lastre con due motori.",
       "Le eliche girano in versi opposti e la coppia non li fa più rollare. Se una si rompe, l’aereo tira di lato.",

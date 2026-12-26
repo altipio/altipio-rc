@@ -695,6 +695,21 @@ function adjust(prop, min, max, inc = 1, fn = String, action = () => {}) {
     },
   ]
 }
+// Expo on roll and pitch that belongs to the aircraft in use, from its file or from the player.
+// A key for each aircraft: backups accept only numbers among the settings.
+const softness = () => {
+  const { category, expo = 0 } = originals[settings.plane]
+  return settings['expo.' + category] ?? expo
+}
+const planeExpo = () =>
+  option(ui.planeExpo, [
+    () => pct(softness()),
+    (dir) => {
+      const next = +(softness() + dir * 0.05).toFixed(2)
+      settings['expo.' + originals[settings.plane].category] = next > 0.8 ? 0 : next < 0 ? 0.8 : next
+      save('settings', settings)
+    },
+  ])
 const row = (name, label, run) => ({ name, label, run })
 // Actions of the hangar. Flying is one key away from the chosen aircraft.
 function fromHangar(what) {
@@ -868,6 +883,7 @@ function touchRows() {
     ]),
     option(ui.stickTravel, adjust('touchSize', 55, 120, 5, (x) => Math.round(x) + ui.pixels)),
     option(ui.stickExpo, adjust('touchExpo', 0, 0.8, 0.05, pct)),
+    planeExpo(),
     option(
       ui.fullscreen,
       adjust(
@@ -1242,6 +1258,7 @@ function rows() {
       config(ui.throttleDeadband, 'dead', 0.02, 0.32, 0.02, pct),
       config(ui.expo, 'expo', 0, 0.8, 0.05, pct),
       option(ui.keyboardExpo, adjust('keyboard', 0, 0.8, 0.05, pct)),
+      planeExpo(),
       option(ui.throws, adjust('rate', 0.4, 1, 0.1, pct)),
       config(ui.deadband, 'centerDead', 0, 0.12, 0.01, pct),
       option(
@@ -1638,6 +1655,7 @@ function renderMenu() {
       if (index === 0) foot = ui.modesRadio
       if (index === 1) foot = ui.profileHint
       if (index === 7 || index === 8) foot = ui.springHint
+      if (rows()[index]?.name === ui.planeExpo) foot = originals[settings.plane].name + ' · ' + ui.planeExpoHint
     }
     if (menu === 'conditions') html += away() ? '<p>' + slopeText.windHint + '</p>' : ui.terrainHint
     if (menu === 'tuning') {
@@ -1647,6 +1665,7 @@ function renderMenu() {
         '<p>' + [card.chip, ui.tuning.screen + number(1000 / period, 1) + ' Hz', ui.tuning.missed].join(' · ') + '</p>' +
         html
     }
+    if (menu === 'touch' && rows()[index]?.name === ui.planeExpo) foot = originals[settings.plane].name + ' · ' + ui.planeExpoHint
     if (menu === 'touch') html += ui.touchHint
     if (menu === 'data') {
       const d = incoming
@@ -2203,7 +2222,7 @@ function commands(elapsed) {
     if (touch.holds('throttle')) out.throttle = keyboard.throttle = touch.sample.throttle
     else touch.sample.throttle = keyboard.throttle
   }
-  const finger = touch && touch.read(settings.touchExpo)
+  const finger = touch && touch.read(settings.touchExpo, softness())
   if (keys.has('Space') || (radio.config.map && !radio.ready)) {
     out.throttle = keyboard.throttle = 0
   }
@@ -2216,7 +2235,7 @@ function commands(elapsed) {
         ? radio.sample[k]
         : finger && !keyboard[k]
           ? finger[k]
-          : shaped(keyboard[k], settings.keyboard))
+          : shaped(keyboard[k], k === 'rudder' ? settings.keyboard : Math.max(settings.keyboard, softness())))
   }
   // Released without its motor.
   if (challenge?.aloft) out.throttle = 0
@@ -2541,7 +2560,10 @@ function control(now, soon = false) {
   if (elapsed > 0) lost += (1 - accepted / elapsed - lost) * (1 - Math.exp(-elapsed / 2))
   return key
 }
-const pollRadio = (elapsed) => radio.poll(elapsed, !!menu || paused || state.broken, !!trial || menu === 'diag')
+const pollRadio = (elapsed) => {
+  radio.soft = softness()
+  return radio.poll(elapsed, !!menu || paused || state.broken, !!trial || menu === 'diag')
+}
 function between() {
   if (remote && flying()) heldKey ??= control(performance.now(), true)
 }

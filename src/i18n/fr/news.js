@@ -1,5 +1,11 @@
 // Short notes for players, one list per release of CHANGELOG.md, newest first.
 export const news = {
+  "0.2.1": [
+    "Les deux Rafale ne décrochent plus. Gaz coupés et manche tiré, ils lèvent le nez à très basse vitesse et descendent à plat, comme les vrais.",
+    "60 % d’expo en roulis et en profondeur sur les deux Rafale. Le réglage « Expo de l’avion », dans Radio et commandes, le change pour chaque avion.",
+    "De loin, leurs ailes restent fines.",
+    "Le Rafale 6S utilise toute la course des gaz et vole plus vite."
+  ],
   "0.2.0": [
     "Deux nouveaux avions à lancer, Rafale 4S et Rafale 6S : des deltas en plaques à deux moteurs.",
     "Leurs hélices tournent en sens opposés, le couple ne les fait plus tourner. Si l’une casse, l’avion tire de travers.",

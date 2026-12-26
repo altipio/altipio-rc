@@ -21,8 +21,10 @@ for (const model of models.filter((m) => !chosen || m.category === chosen))
     const s = begin({ model, wind: site ? { ...wind, fromDeg: 270, speed: 6 } : wind, site, brake: false })
     const session = new Session(s)
     if (s.held) release(s)
-    // Full power, a climb, then a dive into the ground.
-    const cmd = (t) => ({ throttle: t < 0.2 ? 0 : 0.9, elevator: t < 4 ? (s.speed > 11 ? 0.2 : 0) : -0.9 * (Math.asin(-s.m[6]) + 0.9), aileron: t > 3 ? 0.15 : 0, rudder: 0, flaps: 0 })
+    // Full power, a climb, then a dive into the ground. Less stick at high speed, where a full
+    // one breaks the spar long before the ground.
+    const gentle = () => Math.min(1, (45 / s.speed) ** 2)
+    const cmd = (t) => ({ throttle: t < 0.2 ? 0 : 0.9, elevator: t < 4 ? (s.speed > 11 ? 0.2 : 0) : -0.9 * gentle() * (Math.asin(-s.m[6]) + 0.9), aileron: t > 3 ? 0.15 : 0, rudder: 0, flaps: 0 })
     const commands = new Map()
     let done = null
     const poses = new Map()

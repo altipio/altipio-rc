@@ -305,3 +305,28 @@ assert(!radio.wizard.done)
 wait(150)
 assert(radio.wizard.done && radio.wizard.type === 'rc')
 console.log('Hesitant throttle without a spring OK')
+
+// Expo of the aircraft: roll and pitch only, and the larger of the two values instead of their sum.
+{
+  const soft = new Radio()
+  soft.config.map = Object.fromEntries(['aileron', 'elevator', 'throttle', 'rudder'].map((k, index) => [k, { index, low: -1, high: 1, center: 0 }]))
+  Object.assign(soft.config, { type: 'rc', centerDead: 0 })
+  const half = (own, plane) => {
+    soft.config.expo = own
+    soft.soft = plane
+    pad = { connected: true, id: 'expo', axes: [0.5, -0.5, -1, 0.5], buttons: [] }
+    soft.id = 'expo'
+    const { config } = soft
+    soft.poll(0.02, false)
+    assert.equal(soft.config, config)
+    return soft.sample
+  }
+  near(half(0, 0), [0.5, -0.5, 0.5])
+  near(half(0, 0.6), [0.275, -0.275, 0.5])
+  near(half(0.3, 0.6), [0.275, -0.275, 0.3875])
+  near(half(0.8, 0.6), [0.2, -0.2, 0.2])
+  function near(s, values) {
+    ;['aileron', 'elevator', 'rudder'].forEach((k, i) => assert(Math.abs(s[k] - values[i]) < 1e-9, k + ' ' + s[k]))
+  }
+}
+console.log('Expo of the aircraft OK')

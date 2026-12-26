@@ -48,10 +48,7 @@ export function design(base, edits = {}) {
   p.battery.resistance *= size
   p.battery.elements += change.cells
   p.ratedAmps = (p.ratedAmps ?? 40) + change.rated
-  if (Object.hasOwn(edits || {}, 'limit')) {
-    p.limitAmps = change.limit
-    delete p.limitAlert
-  }
+  if (Object.hasOwn(edits || {}, 'limit')) p.limitAmps = change.limit
   if (change.ballast) {
     const { xcg, zcg } = buildAircraft(j)
     parts.push({ name: 'ballast', mass: change.ballast / 1000, x: xcg, z: zcg })

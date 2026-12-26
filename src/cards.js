@@ -11,8 +11,8 @@ export const cards = {
   ritournelle: { difficulty: 3, types: ['aerobatic', 'classic'], stall: 9, top: 33.9, wind: 1.5, since: 11 },
   epervier: { difficulty: 4, types: ['classic', 'speed'], stall: 9.5, top: 38.3, wind: 2, since: 11 },
   tourbillon: { difficulty: 4, types: ['aerobatic'], stall: 7.2, top: 30.6, wind: 1, since: 11 },
-  rafale4s: { difficulty: 4, types: ['speed', 'aerobatic'], stall: 7.5, top: 43.1, wind: 1.5, slope: 8, since: 12 },
+  rafale4s: { difficulty: 4, types: ['speed', 'aerobatic'], stall: 6.4, top: 43.1, wind: 1.5, slope: 8, since: 12 },
   etincelle: { difficulty: 5, types: ['speed'], stall: 10.1, top: 60.7, wind: 1.5, slope: 7, since: 11 },
-  rafale6s: { difficulty: 5, types: ['speed', 'aerobatic'], stall: 9.2, top: 64.1, wind: 1.5, slope: 10, since: 12 },
+  rafale6s: { difficulty: 5, types: ['speed', 'aerobatic'], stall: 7.8, top: 71.8, wind: 1.5, slope: 10, since: 12 },
 }
 export const levelOf = ({ difficulty }) => (difficulty < 2 ? 1 : difficulty < 4 ? 2 : 3)

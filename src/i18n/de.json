@@ -409,6 +409,8 @@
     "deadband": "Knüppel-Totzone",
     "throws": "Ausschläge",
     "keyboardExpo": "Tastatur-Expo",
+    "planeExpo": "Modell-Expo",
+    "planeExpoHint": "Quer- und Höhenruder dieses Modells. Nur das stärkste Expo gilt. Mischt der Sender schon Expo bei, 0 % wählen.",
     "expo": "Sender-Expo",
     "throttleDeadband": "Gas-Totzone",
     "perSecond": " / s",
@@ -916,11 +918,11 @@
     ],
     "rafale4s": [
       "Zweimotoriges Delta aus Platten",
-      "Schnell in der Rolle, ohne Drehmomenteffekt. Festes Seitenleitwerk: Der Seitenruderknüppel bewirkt nichts. Gleitet schlecht, bis zur Bauchlandung etwas Gas halten."
+      "Schnell in der Rolle, ohne Drehmomenteffekt. Festes Seitenleitwerk: Der Seitenruderknüppel bewirkt nichts. Kein Strömungsabriss: Ohne Gas gezogen sinkt es flach."
     ],
     "rafale6s": [
       "Zweimotoriges Delta aus Platten, 6S",
-      "Mehr als dreimal so viel Schub wie Gewicht. Festes Seitenleitwerk: Der Seitenruderknüppel bewirkt nichts. Mit Querruder kurven und früh Fahrt abbauen."
+      "Mehr als viermal so viel Schub wie Gewicht. Festes Seitenleitwerk: Der Seitenruderknüppel bewirkt nichts. Auch hier kein Strömungsabriss. Früh Fahrt abbauen."
     ]
   },
   "challenges": {
@@ -1073,6 +1075,12 @@
     "start": "Einstieg"
   },
   "news": {
+    "0.2.1": [
+      "Die beiden Rafale kennen keinen Strömungsabriss mehr. Ohne Gas und voll gezogen heben sie bei sehr geringer Fahrt die Nase und sinken flach, wie die echten Modelle.",
+      "60 % Expo auf Quer- und Höhenruder für beide Rafale. „Modell-Expo“ im Menü für Sender und Steuerung ändert den Wert für jedes Modell.",
+      "Aus der Ferne bleiben ihre Flügel dünn.",
+      "Die Rafale 6S nutzt den ganzen Gasweg und fliegt schneller."
+    ],
     "0.2.0": [
       "Zwei neue Modelle für den Handstart, Rafale 4S und Rafale 6S: Deltas aus Platten mit zwei Motoren.",
       "Ihre Propeller drehen gegenläufig, das Drehmoment rollt sie nicht mehr. Bricht einer, zieht das Modell zur Seite.",

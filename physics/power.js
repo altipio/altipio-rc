@@ -50,7 +50,7 @@ export function propulsion(state, dt, U, frozen) {
   const p = state.a.prop
   // Ratings are those of one motor and its controller.
   state.overload = p.ratedAmps > 0 && peak > p.ratedAmps + 1e-6
-  if (state.overload || (state.limited && !p.quietLimit)) {
+  if (state.overload || state.limited) {
     state.alertUntil = state.time + 0.65
     state.alertAmps = peak
   }
