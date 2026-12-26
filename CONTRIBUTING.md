@@ -38,6 +38,10 @@ Start with T and move one stick through its full travel. The calibration wizard 
 
 Exercise the wizard in modes 1 and 2, neutral checks, low-throttle interlock, unplug, reconnect, conflicting bindings, remote navigation and a four-axis path without buttons. Extend `tests/radio.mjs`, `tests/axes-only.mjs` or `tests/remote-control.mjs`. Do not weaken arming checks to make a device pass.
 
+## Release a version
+
+Set the number in `package.json` and `package-lock.json` (`npm version 1.2.3 --no-git-tag-version`). Add `## 1.2.3 · YYYY-MM-DD` at the top of CHANGELOG.md with the date of the release, then a few short notes for players under the same number in `src/i18n/fr/news.js` and each catalogue. The build stops if they disagree. It never takes the date from the machine. Run `npm run release` to check the screens.
+
 ## Before opening a pull request
 
 Run `npm run check:public`, `npm test`, `npm run build` and `npm run pages`. Use `npm run displays` after layout changes. Browser checks use local Chrome with software WebGL. Add only reviewed in-game screenshots and update their hashes in `docs/screens.json`. Check the diff for unexpected files. For a confidential report, see [SECURITY.md](SECURITY.md).

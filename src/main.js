@@ -1,5 +1,6 @@
 import { firstFlight } from './guide.js'
 import './older.js'
+import { notes, releases, releaseText } from './news.js'
 import { Workshop, savedModel } from './workshop.js'
 import { clamp, ready } from '../physics/flight.mjs'
 import { begin, actions, Session } from './session.js'
@@ -50,6 +51,9 @@ import {
   offline,
   onLeaveFullscreen,
   registerOffline,
+  lookForUpdate,
+  newer,
+  reloadNewer,
   settling,
   physicsCost,
   SLOW,
@@ -630,6 +634,7 @@ function open(page = '', cursor = 0, single) {
   }
   if (menu === 'hangar' && (page === 'modes' || page === 'calibration')) hangarNext = hangarFrom
   if (page === 'main') hangarNext = ''
+  if (page === 'main') lookForUpdate()
   if (page === 'workshop' && menu !== page) workshopFrom = menu
   hangar = page === 'hangar' ? new Hangar(planes, originals, settings.plane, settings.site) : null
   if (page === 'workshop')
@@ -922,6 +927,7 @@ const freshAircraft = () => {
 function rows() {
   if (menu === 'guide') return [row(ui.back, '←', () => openAt('extras', labels.guide))]
   if (menu === 'install') return [row(ui.back, '←', () => openAt('extras', labels.install))]
+  if (menu === 'news') return [row(ui.back, '←', () => openAt('main', releaseText(ui)))]
   if (menu === 'language') return displayRows()
   if (menu === 'data') return dataRows()
   if (menu === 'modes')
@@ -1331,13 +1337,32 @@ function rows() {
     ),
     row(extras(), '›', () => open('extras')),
     ...(shell ? [row(ui.quit, '×', () => shell.quitter())] : []),
+    ...releaseRows(),
   ]
+}
+// The last lines of the menu: which version this is, and whether a newer one waits. Reloading
+// would lose a flight that is paused in the air, so it waits for the landing.
+function releaseRows() {
+  const flying = !pilot && !state.ground && !state.held && !state.broken
+  return [
+    { ...row(releaseText(ui), '›', () => open('news')), release: true },
+    ...(newer
+      ? [{ ...row(flying ? ui.newVersionLater : ui.newVersion, flying ? '' : '↻', flying ? () => {} : reload), release: true }]
+      : []),
+  ]
+}
+function reload() {
+  storeFlight()
+  save('settings', settings)
+  guard.disable()
+  reloadNewer()
 }
 // A remote control and a finger have no letters.
 const letter = (key) => (television || sticks.on ? '›' : key)
 const titles = {
   language: labels.language,
   install: labels.install,
+  news: ui.news,
   guide: labels.guide,
   extras: labels.extras,
   first: afterText.first,
@@ -1408,12 +1433,14 @@ function renderMenu() {
     guard.sync()
     return
   }
+  // The number of the release, then the short code of this build.
+  const build = releases[0].version + ' · ' + version
   let html = '',
     foot = configured() && !sticks.on && !remoteUsed ? '' : say('keys')
   if (menu === 'credits') {
     html =
       ui.creditsText +
-      (version ? '<p>' + ui.version + version + (offline ? ui.offlineReady : '') + '</p>' : '') +
+      (version ? '<p>' + ui.version + build + (offline ? ui.offlineReady : '') + '</p>' : '') +
       (portable
         ? '<p>' + ui.deviceCost + Math.round(cost) + ui.costUnit + (flightFps ? ' · ' + flightFps + ui.costImages : '') + '</p>'
         : '')
@@ -1513,24 +1540,30 @@ function renderMenu() {
     html = '<strong>' + functions[radio.learning?.code] + ui.assignAction + diagram(radio)
     foot = sequence ? say('guidedHint') : say('duplicate')
   } else {
-    html = rows()
-      .map(
-        (r, i) =>
-          '<div data-row="' +
-          i +
-          '" class="row ' +
-          (i === index ? 'active' : '') +
-          '">' +
-          r.name +
-          (sticks.on && r.change && !r.door ? '<b class="steps">' : '<b>') +
-          rowLabel(r) +
-          '</b></div>',
-      )
-      .join('')
+    const lines = rows().map(
+      (r, i) =>
+        '<div data-row="' +
+        i +
+        '" class="row ' +
+        (r.release ? 'release ' : '') +
+        (i === index ? 'active' : '') +
+        '">' +
+        r.name +
+        (sticks.on && r.change && !r.door ? '<b class="steps">' : '<b>') +
+        rowLabel(r) +
+        '</b></div>',
+    )
+    // The version closes the page, below the text about the presets.
+    const last = menu === 'main' ? rows().filter((r) => r.release).length : 0
+    html = lines.slice(0, lines.length - last).join('')
     if (menu === 'workshop') {
       html = workshop.summary() + html
       foot = workshop.hint()
       if (foot === workshopText.cancel) foot = say('cancelWorkshop') || foot
+    }
+    if (menu === 'news') {
+      html += notes(ui, flightLocale.news, version).outerHTML
+      foot = say('escapeHint')
     }
     if (menu === 'guide') {
       html += firstFlight(labels, television).outerHTML
@@ -1544,6 +1577,7 @@ function renderMenu() {
     if (menu === 'language' && languageError) foot = languageError
     if (menu === 'main') {
       html += away() ? '<p>' + slopeText.presets + '</p>' : afterText.presets
+      html += '<div class="releaseLine">' + lines.slice(lines.length - last).join('') + '</div>'
       if (index === 1) foot = say('hangarHint')
     }
     if (menu === 'sheet') {
@@ -1718,7 +1752,7 @@ function notice() {
 }
 const diagnosis = () => ({
   radio,
-  version,
+  version: version && releases[0].version + ' · ' + version,
   offline,
   cost,
   card,
@@ -1809,7 +1843,7 @@ function action(key) {
   }
   // Only a transmitter reaches this without the menu, once its sticks are centered.
   if (state.broken && !menu && key === 'Enter') key = 'KeyR'
-  if (['help','credits','install','guide'].includes(menu) && (key === 'ArrowDown' || key === 'ArrowUp')) {
+  if (['help','credits','install','guide','news'].includes(menu) && (key === 'ArrowDown' || key === 'ArrowUp')) {
     const area = television || sticks.on ? $('content') : document.querySelector('article')
     area.scrollBy(0, key === 'ArrowDown' ? 110 : -110)
     return
@@ -1901,6 +1935,7 @@ function action(key) {
       else if (['main', 'help', 'sheet', 'first'].includes(menu)) open()
       else if (menu === 'guide') openAt('extras', labels.guide)
       else if (menu === 'install') openAt('extras', labels.install)
+      else if (menu === 'news') openAt('main', releaseText(ui))
       else if (menu === 'language') openAt('extras', labels.language)
       else if (menu === 'extras') openAt('main', extras())
       else if (menu === 'bind') open('bindings', index)
@@ -2091,7 +2126,7 @@ document.addEventListener('visibilitychange', () => {
   if (hidden && !menu) open('main')
   audio.sleep(hidden)
 })
-registerOffline(() => { if (['install','credits'].includes(menu)) renderMenu() })
+registerOffline(() => { if (['install','credits','main'].includes(menu)) renderMenu() })
 window.addEventListener('blur', () => {
   keys.clear()
   if (!menu && !settling()) open('main')

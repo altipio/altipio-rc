@@ -28,7 +28,7 @@ try {
   await page.waitForSelector('body:not(.boot)', {state:'attached'})
   // First visit: the sticks, then the realistic setting.
   await press('Enter', 'ArrowDown', 'Enter')
-  await press('Escape', 'ArrowUp', 'Enter', 'ArrowUp', 'ArrowUp', 'Enter')
+  await press('Escape', 'ArrowUp', 'ArrowUp', 'Enter', 'ArrowUp', 'ArrowUp', 'Enter')
   assert.equal(await page.textContent('#title'), 'Crédits')
   for (const name of ['Three.js', 'UIUC', 'NACA', 'Hitec', 'SOURCES.md'])
     assert((await page.textContent('#content')).includes(name))
@@ -95,7 +95,7 @@ try {
   await page.keyboard.up('KeyZ')
   assert((await page.textContent('#status')).includes('5 A'))
   await page.screenshot({ path: 'captures/current.png' })
-  await press('KeyR', 'Escape', 'ArrowUp', 'ArrowUp', 'ArrowLeft', 'Escape')
+  await press('KeyR', 'Escape', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowLeft', 'Escape')
   const config = () => page.evaluate(() => JSON.parse(localStorage.getItem('volrc.settings')))
   assert.equal((await config()).school, 1)
   assert.equal((await config()).schoolDamage, 1)

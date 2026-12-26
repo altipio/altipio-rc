@@ -1,4 +1,5 @@
 import { ready, step, dt } from '../physics/flight.mjs'
+import { update, watchUpdate } from './news.js'
 // Browser services for phones and televisions. Every feature is optional.
 export const version = globalThis.document?.querySelector('meta[name=version]')?.content || ''
 export const asset = (file) => './' + file + (version ? '?v=' + version : '')
@@ -148,12 +149,27 @@ export function backGuard(leaves, back) {
 }
 
 export let offline = false
+export let newer = false
+let worker,
+  looked = 0
+export const reloadNewer = () => update(worker)
+// A television stays open for days. Look again when the menu opens, now and then.
+export function lookForUpdate() {
+  if (!worker || performance.now() - looked < 6e5) return
+  looked = performance.now()
+  worker.update().catch(() => {})
+}
 export function registerOffline(ready = () => {}) {
   if (!version || !window.isSecureContext || !navigator.serviceWorker) return
   const { serviceWorker } = navigator
   window.flightRegistration
     ?.then(async (registration) => {
       if (!registration) return
+      worker = registration
+      watchUpdate(registration, version, () => {
+        newer = true
+        ready()
+      })
       // An installed application can stay open for days.
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') registration.update().catch(() => {})

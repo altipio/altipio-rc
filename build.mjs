@@ -3,6 +3,7 @@ import { codes, languages } from './src/i18n/languages.js'
 import { readCatalog, complete } from './catalog.mjs'
 import { createHash } from 'node:crypto'
 import { icon } from './icons.mjs'
+import { readReleases } from './releases.mjs'
 import { prepareApproach } from './physics/approach.mjs'
 import { handling } from './physics/navigator.mjs'
 import { build } from 'esbuild'
@@ -21,7 +22,9 @@ const fleet = Array.from(order, (file) => JSON.parse(readFileSync('avions/' + fi
 const data = JSON.stringify(fleet).replaceAll('<', '\\u003c')
 const approaches = JSON.stringify(fleet.map((model) => prepareApproach(model)))
 const habits = JSON.stringify(fleet.map((model, i) => (i ? handling(model) : null)))
-const boot = await build({ entryPoints:['src/start.js'], bundle:true, minify:true, write:false, target })
+const released = readReleases(readCatalog('fr').news)
+const define = { RELEASES: JSON.stringify(released) }
+const boot = await build({ entryPoints:['src/start.js'], define, bundle:true, minify:true, write:false, target })
 const template = readFileSync('src/index.html', 'utf8')
   .replaceAll('__NAME__', name)
   .replaceAll('__SITE__', 'https://altipio.github.io/' + slug + '/')
@@ -33,7 +36,7 @@ copyFileSync('docs/share.jpg', output + '/share.jpg')
 copyFileSync('src/style.css', output + '/style.css')
 await build({
   entryPoints: ['src/main.js'],
-  define: { SITE_BUILD: 'true' },
+  define: { ...define, SITE_BUILD: 'true' },
   bundle: true,
   minify: true,
   target,

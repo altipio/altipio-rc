@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased · 0.1.0
+## 0.1.1 · 2026-12-26
+
+- The start screen and the bottom of the menu show the version and its release date in the player's language. They open release notes, with the build code for problem reports.
+- A notice appears when a newer version is stored and ready. The game never reloads by itself, and offers no reload during a flight.
+- The build stops when `package.json`, `package-lock.json`, this file and the players' notes disagree.
+
+## 0.1.0 · 2026-12-26
 
 - First public release candidate with direct hangar access from the start screen, aircraft nameplate and menu and a hangar with ten aircraft, skill filters and a demonstration flight for each model.
 - Two flying sites and ten challenge types with personal bests, star ratings and thermal and slope soaring.

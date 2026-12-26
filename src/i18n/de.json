@@ -159,6 +159,10 @@
     "noFile": "Öffnet sich nichts, fehlt die Dateiauswahl.",
     "needsGesture": "Zum Öffnen antippen oder Tastatur bzw. OK verwenden.",
     "version": "Version ",
+    "news": "Neuigkeiten",
+    "newVersion": "Neue Version bereit · neu laden",
+    "newVersionLater": "Neue Version bereit · nach dem Flug",
+    "build": "Build-Code: ",
     "deviceCost": "Gerät · Berechnung ",
     "costUnit": " ms pro Flugsekunde",
     "costImages": " Bilder/s beim letzten Flug",
@@ -1034,5 +1038,18 @@
     "backAgain": "Zum Beenden erneut Zurück drücken",
     "landscape": "Zum Fliegen brauchst du Querformat. Du kannst das Gerät später drehen.",
     "start": "Einstieg"
+  },
+  "news": {
+    "0.1.1": [
+      "Version und Datum stehen auf dem Startbildschirm und unten im Menü.",
+      "Diese Seite zeigt, was jede Version gebracht hat.",
+      "Das Spiel meldet eine neue Version und lädt nie von selbst neu."
+    ],
+    "0.1.0": [
+      "Erste öffentliche Version: zehn Flugzeuge, eine Piste und ein Hang.",
+      "Zehn Arten von Herausforderungen, Schulmodus und Zurückspulen nach einem Absturz.",
+      "USB-Sender, Fernbedienung, Touch, Werkstatt und Spielen ohne Netz.",
+      "Fünf Sprachen und Sicherung Ihrer Einstellungen."
+    ]
   }
 }

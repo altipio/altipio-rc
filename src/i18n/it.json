@@ -159,6 +159,10 @@
     "noFile": "Se non si apre nulla, il browser non consente di scegliere file.",
     "needsGesture": "Tocca, usa la tastiera o premi OK per aprire un file.",
     "version": "Versione ",
+    "news": "Novità",
+    "newVersion": "Nuova versione pronta · ricarica",
+    "newVersionLater": "Nuova versione pronta · dopo il volo",
+    "build": "Codice build: ",
     "deviceCost": "Dispositivo · Calcolo ",
     "costUnit": " ms per secondo di volo",
     "costImages": " fps nell’ultimo volo",
@@ -1034,5 +1038,18 @@
     "backAgain": "Premi di nuovo Indietro per uscire",
     "landscape": "Per volare serve lo schermo orizzontale. Puoi ruotarlo dopo la configurazione.",
     "start": "Per iniziare"
+  },
+  "news": {
+    "0.1.1": [
+      "La versione e la data compaiono nella schermata iniziale e in fondo al menu.",
+      "Questa pagina racconta le novità di ogni versione.",
+      "Il gioco avvisa quando è pronta una nuova versione e non si ricarica mai da solo."
+    ],
+    "0.1.0": [
+      "Prima versione pubblica: dieci aerei, una pista e un pendio.",
+      "Dieci tipi di sfide, modalità scuola e riavvolgimento dopo un incidente.",
+      "Radiocomando USB, telecomando TV, tocco, officina e gioco senza rete.",
+      "Cinque lingue e salvataggio delle impostazioni."
+    ]
   }
 }

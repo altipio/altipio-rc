@@ -50,6 +50,17 @@ self.addEventListener('activate', (event) => {
     })(),
   )
 })
+// The page asks which version waits, and lets it in when the player wants to reload.
+self.addEventListener('message', (event) => {
+  if (event.data === 'version') event.ports[0]?.postMessage(VERSION)
+  if (event.data !== 'activate') return
+  // Another tab may be in flight. It keeps its version and its files.
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((tabs) => {
+      if (tabs.filter((tab) => tab.url.startsWith(HOME)).length < 2) return self.skipWaiting()
+    }),
+  )
+})
 // Online visits always read the current page, which names the files of its own version.
 async function page() {
   const cache = await caches.open(CACHE)

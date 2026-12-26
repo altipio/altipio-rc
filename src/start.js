@@ -1,4 +1,5 @@
 import { showGuide } from './guide.js'
+import { notes, releaseText, update, watchUpdate } from './news.js'
 import { languages, codes, preferences, resolveLanguage } from './i18n/languages.js'
 const $ = id => document.getElementById(id)
 const display = preferences(localStorage, navigator.languages)
@@ -27,7 +28,7 @@ const load = (file, done, failed) => {
 let started = false, polling, tip
 // The page may be asked for again from the hangar, by its address.
 const again = location.hash === '#welcome'
-const choices = ['fly', 'choose', 'watch']
+const choices = ['fly', 'choose', 'watch', 'version']
 const modes = { choose: 'hangar', watch: 'demo' }
 function start(mode, sticks = false) {
   if (started) return
@@ -41,7 +42,46 @@ function start(mode, sticks = false) {
   window.startSticks = sticks
   load('volrc.js', null, () => $('loading').textContent = flightLocale.page.unavailable)
 }
+// The notes of the releases, read without loading the game.
+// The welcome page, with its notes, is gone once the game starts.
+const reading = () => $('news')?.hidden === false
+function openNews() {
+  const {ui, news} = window.flightLocale
+  $('newsTitle').textContent = ui.news
+  $('newsClose').textContent = ui.closeMenu
+  $('newsText').replaceChildren(notes(ui, news, version))
+  $('news').hidden = false
+  $('newsText').scrollTop = 0
+  $('newsClose').focus()
+  // The Back of a telephone closes the notes instead of leaving the site.
+  history.pushState({ news: true }, '')
+}
+function hideNews() {
+  if (!reading()) return
+  $('news').hidden = true
+  $('version').focus({preventScroll:true})
+}
+function closeNews() {
+  hideNews()
+  if (history.state?.news) history.back()
+}
+let registration
+const reload = () => update(registration)
+function press(id) {
+  if (id === 'version') openNews()
+  else if (id === 'update') reload()
+  else start(modes[id] || 'fly')
+}
 function keys(e) {
+  if (reading()) {
+    const k = e.key
+    if (k === 'Tab') return
+    e.preventDefault()
+    if (k === 'ArrowUp' || k === 'ArrowDown') $('newsText').scrollBy(0, k === 'ArrowDown' ? 90 : -90)
+    else if (!e.repeat && (['Enter', 'Select', 'Accept', ' ', 'Escape', 'GoBack', 'BrowserBack'].includes(k) || [461, 10009].includes(e.keyCode)))
+      closeNews()
+    return
+  }
   if (e.target === $('guide')) return
   if (e.target === select || e.target === preset) {
     if (e.key === 'Escape') $('fly').focus()
@@ -54,11 +94,11 @@ function keys(e) {
     if (k === 'ArrowDown' && at === 2) select.focus()
     else {
       const next = at < 0 ? 0 : at + (k === 'ArrowDown' || k === 'ArrowRight' ? 1 : -1)
-      $(choices[(next + 3) % 3]).focus()
+      $(choices[(next + choices.length) % choices.length]).focus()
     }
   } else if (['Enter','Select','Accept'].includes(k) && !e.repeat) {
     e.preventDefault()
-    start(modes[document.activeElement.id] || 'fly')
+    press(document.activeElement.id)
   }
 }
 function ready(code) {
@@ -122,6 +162,23 @@ function ready(code) {
       $('firstTip').textContent = page.unavailable
     }
   }
+  $('version').textContent = releaseText(ui)
+  $('version').title = ui.news
+  $('version').onclick = openNews
+  $('newsClose').onclick = closeNews
+  addEventListener('popstate', hideNews)
+  $('update').textContent = ui.newVersion
+  $('update').onclick = reload
+  window.flightRegistration?.then(found => {
+    if (!found || started) return
+    registration = found
+    watchUpdate(found, version, () => {
+      // Once in the game, its menu tells.
+      if (started || !$('update').hidden) return
+      $('update').hidden = false
+      choices.push('update')
+    })
+  })
   welcome.hidden = false
   $('fly').onclick = e => start(e.pointerType === 'touch' || touch ? 'touch' : 'fly')
   $('choose').onclick = () => start('hangar')
@@ -153,8 +210,18 @@ function ready(code) {
           still = 0
         }
       }
-      const chosen = () => start(modes[choices.find(id => $(id) === document.activeElement)] || 'radio', true)
-      if (pad.buttons.some((b, i) => b.pressed && !(pad.mapping === 'standard' && i > 11 && i < 16))) return chosen()
+      // Reading the notes, a button or a wide movement closes them, and nothing is hurried.
+      const chosen = () => {
+        awake = false
+        still = 0
+        const id = choices.find(id => $(id) === document.activeElement)
+        if (reading()) closeNews()
+        else if (id === 'version' || id === 'update') press(id)
+        else start(modes[id] || 'radio', true)
+      }
+      const held = r.held
+      r.held = pad.buttons.some((b, i) => b.pressed && !(pad.mapping === 'standard' && i > 11 && i < 16))
+      if (r.held && !held) return chosen()
       if (pad.axes.some((v, i) => Math.abs(v - r.last[i]) > 0.05)) {
         r.last = [...pad.axes]
         r.still = still = 0
@@ -162,9 +229,10 @@ function ready(code) {
       const away = limit => pad.axes.some((v, i) => Math.abs(v - r.rest[i]) > limit)
       if (!r.out && away(0.65)) {
         r.out = true
+        if (reading()) return chosen()
         if (awake) {
           const at = choices.indexOf(document.activeElement.id)
-          $(choices[(at + 1) % 3]).focus()
+          $(choices[(at + 1) % choices.length]).focus()
         }
         awake = true
       } else if (r.out && (!away(0.3) || r.still > 1)) {

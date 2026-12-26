@@ -159,6 +159,10 @@
     "noFile": "Si no se abre nada, el navegador no permite elegir archivos.",
     "needsGesture": "Toca la pantalla, usa el teclado o pulsa OK para abrir un archivo.",
     "version": "Versión ",
+    "news": "Novedades",
+    "newVersion": "Nueva versión lista · recargar",
+    "newVersionLater": "Nueva versión lista · después del vuelo",
+    "build": "Código de compilación: ",
     "deviceCost": "Dispositivo · Cálculo ",
     "costUnit": " ms por segundo de vuelo",
     "costImages": " imágenes/s en el último vuelo",
@@ -1034,5 +1038,18 @@
     "backAgain": "Pulsa Atrás de nuevo para salir",
     "landscape": "Para volar, gira el dispositivo en horizontal al terminar la configuración.",
     "start": "Primeros pasos"
+  },
+  "news": {
+    "0.1.1": [
+      "La versión y su fecha aparecen en la pantalla de inicio y al final del menú.",
+      "Esta página cuenta las novedades de cada versión.",
+      "El juego avisa cuando hay una versión nueva y nunca se recarga solo."
+    ],
+    "0.1.0": [
+      "Primera versión pública: diez aviones, una pista y una ladera.",
+      "Diez tipos de retos, modo escuela y rebobinado tras un accidente.",
+      "Emisora USB, mando de TV, pantalla táctil, taller y juego sin conexión.",
+      "Cinco idiomas y copia de seguridad de sus ajustes."
+    ]
   }
 }

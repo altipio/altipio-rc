@@ -2393,3 +2393,50 @@ footer {
 @media (max-height: 450px) and (orientation: landscape) {
   .sky { width: 46vw }
 }
+
+/* Which version is on screen: quiet, readable, at the foot of the welcome page and of the menu. */
+.release { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1em; margin-top: .6em }
+.release button {
+  font: inherit; font-size: clamp(13px,1.15vw,21px); cursor: pointer; min-height: 36px; padding: 4px 0;
+  background: none; border: 0; border-radius: 3px; color: #b6d6d4; text-decoration: underline; text-underline-offset: .25em;
+}
+.release #update { color: #ffd455; font-weight: 700 }
+.release [hidden] { display: none }
+@media (orientation:portrait) { .release { justify-content: center } }
+@media (max-height:450px) and (orientation:landscape) { .release { margin-top: 0 } }
+#news {
+  position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; background: #082829;
+  padding: max(16px, env(safe-area-inset-top)) max(6vw, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(6vw, env(safe-area-inset-left));
+}
+#news[hidden] { display: none }
+#news header { display: flex; justify-content: space-between; align-items: center; gap: 1em; max-width: 720px; width: 100%; margin: 0 auto }
+#news header b { font-size: clamp(24px,3vw,44px) }
+#newsClose { font: inherit; min-height: 44px; padding: .5em 1.2em; border-radius: 6px; border: 1px solid #e8fffa99; background: #0a393d; color: white; cursor: pointer }
+#newsText { overflow: auto; flex: 1; max-width: 720px; width: 100%; margin: 0 auto; font-size: clamp(15px,1.4vw,24px); line-height: 1.45; touch-action: pan-y }
+.releases h2 { font-size: 1.1em; margin: 1em 0 .2em; color: #ffd455 }
+.releases ul { margin: 0; padding-inline-start: 1.2em }
+.releases small { display: block; padding-block: 1em; color: #b6d6d4 }
+#content .row.release, .television #content .row.release, .touch #content .row.release { font-size: 13px; font-weight: 500; padding-block: 4px; min-height: 0 }
+#content .row.release:not(.active) { color: var(--pale) }
+.television #content .row.release { font-size: 16px }
+#content .row.release.active { font-weight: bold }
+.touch #content .row.release { min-height: 40px }
+/* Small screens give up part of the picture, not a line, and nothing scrolls. */
+@media (orientation:portrait) and (max-height:700px) { .sky { width: min(64vw,26vh) } }
+@media (max-height:450px) and (orientation:landscape) {
+  .release {
+    position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(4px, env(safe-area-inset-bottom));
+    flex-direction: column; align-items: flex-end; max-width: 38vw; text-align: end;
+  }
+}
+/* In the menu the notice stands beside the version, on a second line only when narrow. */
+.releaseLine { display: flex; flex-wrap: wrap; gap: 0 6px }
+.releaseLine .row.release { flex: 1 1 auto }
+@media (min-width: 1000px) and (min-height: 561px) and (max-height: 960px) {
+  #content .row.release { padding-block: 0; margin-bottom: 0; line-height: 1.35 }
+  .main footer { margin-top: 4px; padding-top: 6px }
+}
+/* The build code is copied into problem reports: keep its case. Leave room for the focus ring. */
+.releases small { text-transform: none; letter-spacing: normal; font-size: .85em; font-weight: normal }
+.television .releaseLine { padding-block: 6px }
+.television .row.release { scroll-margin-bottom: 8px }

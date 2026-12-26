@@ -10,7 +10,7 @@
     "thumbnails": "node thumbnails.mjs",
     "static": "node tests/static.mjs",
     "start": "node server.mjs",
-    "test": "node tests/languages.mjs && node tests/radio.mjs && node tests/sticks.mjs && node tests/audio.mjs && node tests/timing.mjs && node tests/quality.mjs && node tests/remote.mjs && node tests/bench.mjs && node tests/loads.mjs && node tests/workshop.mjs && node tests/reference.mjs && node tests/wing.mjs && node tests/flight.mjs && node tests/aerobatics.mjs && node tests/circuits.mjs && node tests/landing.mjs && node tests/glider.mjs && node tests/sheet.mjs && node tests/roundout.mjs && node tests/finals.mjs --check && node tests/fleet.mjs && node tests/challenges.mjs && node tests/slope.mjs && node tests/rewind.mjs",
+    "test": "node tests/languages.mjs && node tests/releases.mjs && node tests/radio.mjs && node tests/sticks.mjs && node tests/audio.mjs && node tests/timing.mjs && node tests/quality.mjs && node tests/remote.mjs && node tests/bench.mjs && node tests/loads.mjs && node tests/workshop.mjs && node tests/reference.mjs && node tests/wing.mjs && node tests/flight.mjs && node tests/aerobatics.mjs && node tests/circuits.mjs && node tests/landing.mjs && node tests/glider.mjs && node tests/sheet.mjs && node tests/roundout.mjs && node tests/finals.mjs --check && node tests/fleet.mjs && node tests/challenges.mjs && node tests/slope.mjs && node tests/rewind.mjs",
     "finals": "node tests/finals.mjs",
     "captures": "node tests/browser.mjs",
     "views": "node tests/views.mjs",
@@ -41,6 +41,7 @@
     "scenery": "node tests/scenery.mjs",
     "screens": "node tests/static.mjs && node tests/browser.mjs && node tests/assistant.mjs && node tests/book.mjs && node tests/workshop-browser.mjs && node tests/views.mjs && node tests/decor.mjs",
     "languages": "node tests/languages.mjs",
+    "release": "node tests/version.mjs",
     "pages": "node tests/pages.mjs",
     "displays": "node tests/displays.mjs && node tests/hangar-layout.mjs && node tests/challenge-languages.mjs && node tests/slope-languages.mjs && node tests/slope-touch.mjs",
     "archive": "node archive.mjs",
@@ -52,7 +53,7 @@
   "dependencies": {
     "three": "0.180.0"
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "engines": {
     "node": ">=22.19.0"

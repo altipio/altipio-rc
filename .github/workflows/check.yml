@@ -21,3 +21,4 @@ jobs:
       - run: npm run pages
       - run: npm run displays
       - run: node tests/find-hangar.mjs
+      - run: npm run release

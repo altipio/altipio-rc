@@ -159,6 +159,10 @@
     "noFile": "If nothing opens, this browser lacks a file picker.",
     "needsGesture": "Tap, use a keyboard or press OK to open a file.",
     "version": "Version ",
+    "news": "What’s new",
+    "newVersion": "New version ready · reload",
+    "newVersionLater": "New version ready · after this flight",
+    "build": "Build code: ",
     "deviceCost": "This device · Physics ",
     "costUnit": " ms per second of flight",
     "costImages": " fps last flight",
@@ -1034,5 +1038,18 @@
     "backAgain": "Press Back again to exit",
     "landscape": "Fly in landscape. You can turn your device after setup.",
     "start": "Get started"
+  },
+  "news": {
+    "0.1.1": [
+      "The version and its date show on the start screen and at the bottom of the menu.",
+      "This page tells what each version brought.",
+      "The game says when a new version is ready, and never reloads by itself."
+    ],
+    "0.1.0": [
+      "First public version: ten aircraft, a runway and a slope.",
+      "Ten kinds of challenges, training preset and rewind after a crash.",
+      "USB transmitter, TV remote, touch, workshop and offline play.",
+      "Five languages and a backup of your settings."
+    ]
   }
 }

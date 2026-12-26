@@ -81,8 +81,9 @@ try {
   assert.equal(await page.textContent('#input'),'Keyboard')
   await page.keyboard.press('Escape')
   const rows = page.locator('.row')
-  // The language and the installation are grouped on the last line of the menu.
+  // The language and the installation are grouped just above the version, the last line.
   const group = async () => {
+    await page.keyboard.press('ArrowUp')
     await page.keyboard.press('ArrowUp')
     await page.keyboard.press('Enter')
   }
