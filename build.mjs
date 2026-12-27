@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { icon } from './icons.mjs'
 import { readReleases } from './releases.mjs'
 import { readSupporters } from './supporters.mjs'
-import { networks, site } from './share.mjs'
+import { copyIcon, networks, site } from './share.mjs'
 import { prepareApproach } from './physics/approach.mjs'
 import { handling } from './physics/navigator.mjs'
 import { build } from 'esbuild'
@@ -27,7 +27,7 @@ const approaches = JSON.stringify(fleet.map((model) => prepareApproach(model)))
 const habits = JSON.stringify(fleet.map((model, i) => (i ? handling(model) : null)))
 const released = readReleases(readCatalog('fr').news)
 const { funding } = JSON.parse(readFileSync('package.json', 'utf8'))
-const define = { RELEASES: JSON.stringify(released), SUPPORT_PAGES: JSON.stringify(funding), SHARING: JSON.stringify({ site, networks }) }
+const define = { RELEASES: JSON.stringify(released), SUPPORT_PAGES: JSON.stringify(funding), SHARING: JSON.stringify({ site, networks, copyIcon }) }
 const support = { SUPPORTERS: JSON.stringify(readSupporters()) }
 const boot = await build({ entryPoints:['src/start.js'], define, bundle:true, minify:true, write:false, target })
 const template = readFileSync('src/index.html', 'utf8')

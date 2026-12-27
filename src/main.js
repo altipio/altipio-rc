@@ -3,7 +3,7 @@ import './older.js'
 import { notes, releases, releaseText } from './news.js'
 import { thanked } from './supporters.js'
 import { supportPages } from './support.js'
-import { address as gameAddress, copyLink, shareLinks, systemSheet } from './share.js'
+import { address as gameAddress, copyDrawing, copyLink, downward, shareLinks, systemSheet } from './share.js'
 import { Workshop, savedModel } from './workshop.js'
 import { clamp, ready } from '../physics/flight.mjs'
 import { begin, actions, Session } from './session.js'
@@ -1396,14 +1396,17 @@ function visit(url, address) {
 const shareRows = () =>
   linked
     ? [
-        row(ui.shareCopy, copied ? '✓' : gameAddress, () =>
+        row('<span class="labelled">' + copyDrawing + ui.shareCopy + '</span>', copied ? '✓' : gameAddress, () =>
           copyLink().then((done) => {
             copied = done
             unopened = done ? '' : gameAddress
             if (menu === 'share') renderMenu()
           })),
-        ...shareLinks(flightLocale).map(({ name, mail, url }) =>
-          row(name, mail ? '›' : '↗', () => (mail ? (location.href = url) : visit(url, gameAddress)))),
+        ...shareLinks(flightLocale).map(({ name, mail, url, icon }) => ({
+          name,
+          icon,
+          run: () => (mail ? (location.href = url) : visit(url, gameAddress)),
+        })),
       ]
     : []
 const supportRows = () =>
@@ -1627,6 +1630,12 @@ function renderMenu() {
       foot = say('escapeHint')
     }
     if (menu === 'share') {
+      // The logos, three by three. Their names show for the selected one and under the mouse.
+      const logo = ({ name, icon }, i) =>
+        icon
+          ? '<div data-row="' + i + '" class="row icon ' + (i === index ? 'active' : '') + '" role="link" aria-label="' + name + '">' + icon + '</div>'
+          : ''
+      if (linked) html = lines[0] + '<div class="icons">' + rows().map(logo).join('') + '</div>' + lines.at(-1)
       // A television shows the address, to be typed on a phone.
       if (!linked) html = '<p><strong>' + gameAddress + '</strong></p>' + html
       foot = say('escapeHint')
@@ -2039,9 +2048,17 @@ function action(key) {
       return
     }
     const item = items[index]
-    if (key === 'ArrowDown' || key === 'ArrowUp')
-      index = (index + items.length + (key === 'ArrowDown' ? 1 : -1)) % items.length
-    if (key === 'ArrowRight' || key === 'ArrowLeft') item.change?.(key === 'ArrowRight' ? 1 : -1)
+    if (key === 'ArrowDown' || key === 'ArrowUp') {
+      let order = items.map((_, i) => i)
+      const logos = order.filter((i) => items[i].icon)
+      if (logos.length) order = [0, ...downward(logos), items.length - 1]
+      index = order[(order.indexOf(index) + items.length + (key === 'ArrowDown' ? 1 : -1)) % items.length]
+    }
+    if (key === 'ArrowRight' || key === 'ArrowLeft') {
+      const way = key === 'ArrowRight' ? 1 : -1
+      if (item.icon && items[index + way].icon) index += way
+      else item.change?.(way)
+    }
     if (key === 'Enter') {
       if (item.run) item.run()
       else item.change?.(1)

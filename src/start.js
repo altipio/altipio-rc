@@ -1,7 +1,7 @@
 import { showGuide } from './guide.js'
 import { notes, releaseText, update, watchUpdate } from './news.js'
 import { supportPages } from './support.js'
-import { address, copyLink, shareLinks, systemSheet } from './share.js'
+import { address, copyDrawing, copyLink, downward, shareLinks, systemSheet } from './share.js'
 import { languages, codes, preferences, resolveLanguage } from './i18n/languages.js'
 const $ = id => document.getElementById(id)
 const display = preferences(localStorage, navigator.languages)
@@ -35,7 +35,10 @@ const choices = ['fly', 'choose', 'watch', 'version']
 // one that is unfolded.
 const folds = ['share', 'support']
 const links = (id) => [...$(id + 'Links').querySelectorAll('a,button')].map(({ id }) => id)
-const stops = () => [...choices, ...folds.flatMap((id) => [id, ...(unfolded() === id ? links(id) : [])])]
+const stops = (down) => [...choices, ...folds.flatMap((id) => {
+  const [first, ...rest] = unfolded() === id ? links(id) : []
+  return [id, ...(first ? [first, ...(down && id === 'share' ? downward(rest) : rest)] : [])]
+})]
 const beside = () => $('corner')?.contains(document.activeElement) && document.activeElement.id !== 'guide'
 const modes = { choose: 'hangar', watch: 'demo' }
 function start(mode, sticks = false) {
@@ -102,9 +105,14 @@ function fillShare(plain) {
   if (plain) list.append(item('p', '', address))
   else {
     const copy = item('button', 'share-copy', ui.shareCopy, address)
-    copy.onclick = async () => (copy.firstChild.textContent = (await copyLink()) ? ui.shareCopied + ' ✓' : ui.shareCopy)
-    list.append(copy, ...shareLinks(window.flightLocale).map(({ name, mail, url }) =>
-      item('a', 'share-' + (mail ? 'mail' : name), name + (mail ? '' : ' ↗'), '', { href: url, ...(!mail && away) })))
+    copy.insertAdjacentHTML('afterbegin', copyDrawing)
+    copy.onclick = async () => (copy.querySelector('b').textContent = (await copyLink()) ? ui.shareCopied + ' ✓' : ui.shareCopy)
+    list.append(copy, ...shareLinks(window.flightLocale).map(({ name, mail, url, icon }) => {
+      // Only the logo is drawn, its name shows under the mouse or with the keyboard.
+      const link = document.createElement('a')
+      link.setAttribute('aria-label', name)
+      return Object.assign(link, { id: 'share-' + (mail ? 'mail' : name), href: url, innerHTML: icon, ...(!mail && away) })
+    }))
   }
   $('share').onclick = async () => {
     if (unfolded() === 'share') return unfold()
@@ -153,7 +161,7 @@ function keys(e) {
   const k = e.key
   if (k?.startsWith('Arrow')) {
     e.preventDefault()
-    const list = stops()
+    const list = stops(k === 'ArrowDown' || k === 'ArrowUp')
     const at = list.indexOf(document.activeElement.id)
     if (k === 'ArrowDown' && at === 2) select.focus()
     else {

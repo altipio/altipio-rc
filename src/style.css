@@ -2398,9 +2398,23 @@ footer {
 .fold small { display: block; text-transform: none; letter-spacing: normal; font-weight: normal; color: #b6d6d4; font-size: max(12px, .8em) }
 #share { white-space: nowrap }
 #share svg { vertical-align: -.1em }
-#shareLinks:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; max-height: calc(100vh - 76px); overflow: auto }
-#shareLinks > :first-child, #shareLinks > :last-child { grid-column: 1 / -1 }
-#shareLinks #share-copy { height: auto; text-align: left; color: white; background: none; padding: 10px 14px }
+#shareLinks:not([hidden]) { display: grid; grid-template-columns: repeat(3, 1fr); min-width: 250px }
+#shareLinks > :first-child { grid-column: 1 / -1 }
+#shareLinks #share-copy { height: auto; text-align: left; color: white; background: none; padding: 10px 14px; display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center }
+#share-copy svg { width: 24px; height: 24px; grid-row: 1 / 3 }
+/* A logo alone. Its name comes just under it, between two rows, so that it hides no other logo. */
+#shareLinks a, #content .icon { position: relative; display: grid; place-content: center; place-items: center; min-height: 54px; padding: 0; margin: 0 }
+#shareLinks a:focus-visible, #share-copy:focus-visible { outline-offset: -3px }
+#shareLinks a svg, .icon svg { width: 24px; height: 24px }
+#shareLinks a::after, .icon::after {
+  content: attr(aria-label); position: absolute; z-index: 1; top: 41px; left: 50%; transform: translateX(-50%); visibility: hidden; pointer-events: none;
+  padding: 4px 7px; border-radius: 4px; background: #fffdf6; color: #082829; font: 600 13px/16px system-ui, sans-serif; letter-spacing: normal; text-transform: none; white-space: nowrap;
+}
+#shareLinks a:hover::after, #shareLinks a:focus-visible::after, .icon.active::after, .mouse .icon:hover::after { visibility: visible }
+.icons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-block: 4px 8px }
+.mouse .icon:not(.active):hover { background: #ffffff17 }
+.labelled { display: flex; align-items: center; gap: 12px }
+.labelled svg { width: 20px; height: 20px; flex: none }
 #shareLinks #share-copy:hover { background: #105359 }
 @media (max-width: 480px) {
   #corner { gap: 6px }

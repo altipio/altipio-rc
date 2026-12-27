@@ -8,7 +8,7 @@ import { stepped, undrawn, picture } from './stepped.mjs'
 import { readCatalog } from '../catalog.mjs'
 import { codes } from '../src/i18n/languages.js'
 import { networks, site } from '../share.mjs'
-import { shareLinks } from '../src/share.js'
+import { downward, shareLinks } from '../src/share.js'
 
 const address = site.slice(8, -1),
   shots = process.env.SHOTS
@@ -71,9 +71,37 @@ const clear = (page) =>
     })
     if (Math.abs(buttons[0].top - buttons[2].top) > 1) wrong.push('two lines')
     if (list.height && (list.left < 0 || list.right > innerWidth || list.bottom > innerHeight)) wrong.push('list ' + [list.left, list.right, list.bottom])
-    if ([...document.querySelectorAll('#shareLinks > *')].some((e) => e.scrollWidth > e.clientWidth + 1)) wrong.push('cut')
+    if ([...document.querySelectorAll('#shareLinks > :not([aria-label])')].some((e) => e.scrollWidth > e.clientWidth + 1)) wrong.push('cut')
     return wrong
   })
+// Logos: name in the language of the page, regular cells for a finger, whole and undistorted.
+const logos = (page, cells) =>
+  page.locator(cells).evaluateAll((all) =>
+    all.map((e) => {
+      const { width, height } = e.getBoundingClientRect(),
+        { width: w, height: h } = e.firstElementChild.getBoundingClientRect()
+      return { name: e.getAttribute('aria-label'), ok: !e.textContent && Math.abs(e.getBoundingClientRect().left + width / 2 - e.firstElementChild.getBoundingClientRect().left - w / 2) < 1 && width >= 44 && height >= 44 && w === h && w > 15, size: [width, height].map(Math.round).join() }
+    }))
+// Names shown at this moment: inside the screen, above everything, on no logo.
+const tips = (page, cells) =>
+  page.evaluate((cells) => {
+    const all = [...document.querySelectorAll(cells)]
+    return all.filter((e) => getComputedStyle(e, '::after').visibility === 'visible').map((e) => {
+      const style = getComputedStyle(e, '::after'),
+        box = e.getBoundingClientRect(),
+        zoom = box.width / e.offsetWidth,
+        half = (parseFloat(style.width) + 14) / 2 * zoom,
+        top = box.top + parseFloat(style.top) * zoom,
+        middle = box.left + box.width / 2,
+        bottom = top + 24 * zoom
+      if (middle - half < 0 || middle + half > innerWidth || bottom > innerHeight) return 'out of the screen'
+      for (const other of all) {
+        const r = other.firstElementChild.getBoundingClientRect()
+        if (r.left < middle + half && r.right > middle - half && r.top < bottom && r.bottom > top) return 'on a logo'
+      }
+      return style.content.slice(1, -1)
+    })
+  }, cells)
 const jobs = []
 for (const code of codes)
   for (const size of Object.keys(sizes)) jobs.push(async (browser) => {
@@ -104,6 +132,33 @@ for (const code of codes)
         await page.locator('#shareLinks a').evaluateAll((all) => all.map((a) => [a.getAttribute('href'), a.target, a.rel].join())),
         links.map(({ url, mail }) => url + (mail ? ',,' : ',_blank,noopener noreferrer')),
       )
+      const cells = await logos(page, '#shareLinks a')
+      assert.deepEqual(cells.map(({ name }) => name), links.map(({ name }) => name))
+      assert(cells.every(({ ok, size }) => ok && size === cells[0].size), where + JSON.stringify(cells))
+      assert.deepEqual(await tips(page, '#shareLinks a'), [])
+      if (!touch) {
+        // Every name with the keyboard alone, then under the mouse.
+        const seen = []
+        await page.keyboard.press('ArrowDown')
+        for (let i = 0; i < 9; i++) {
+          await page.keyboard.press('ArrowDown')
+          seen.push(...(await tips(page, '#shareLinks a')))
+        }
+        assert.deepEqual(seen, downward(links.map(({ name }) => name)), where)
+        await page.keyboard.press('ArrowLeft')
+        if (shots) await page.screenshot({ path: `${shots}/clavier-${code}.png` })
+        assert.deepEqual(await tips(page, '#shareLinks a'), ['Mastodon'])
+        await page.focus('#share')
+        for (const [i, { name }] of links.entries()) {
+          await page.locator('#shareLinks a').nth(i).hover()
+          assert.deepEqual(await tips(page, '#shareLinks a'), [name], where)
+        }
+        if (shots) {
+          await page.locator('#share-Bluesky').hover()
+          await page.screenshot({ path: `${shots}/bulle-${code}.png` })
+        }
+        await page.mouse.move(5, 400)
+      }
       // Copying needs no network.
       await t.context.setOffline(true)
       if (touch) await page.tap('#share-copy')
@@ -166,7 +221,7 @@ const game = async (t, app) => {
     await t.page.keyboard.press(key)
     await tick()
   }
-  const active = () => t.page.textContent('.row.active')
+  const active = () => t.page.locator('.row.active').evaluate((e) => e.getAttribute('aria-label') || e.textContent)
   const to = async (name) => {
     for (let i = 0; i < 30 && !(await active()).startsWith(name); i++) await press('ArrowDown')
     assert((await active()).startsWith(name), name)
@@ -205,10 +260,27 @@ for (const code of codes)
       await press('Enter')
     } else {
       assert((await active()).startsWith(ui.shareCopy))
+      assert(await page.isVisible('.row.active .labelled') && (await page.innerText('.row.active')).includes(ui.shareCopy))
       await press('Enter')
       await tick()
       assert((await page.textContent('footer')).includes(ui.shareCopied))
       assert.equal(await pasted(page), site)
+      const names = shareLinks({ ui, name: '' }, { url: site, list: networks }).map(({ name }) => name),
+        cells = await logos(page, '.icon'),
+        seen = []
+      assert.deepEqual(cells.map(({ name }) => name), names)
+      assert(cells.every(({ ok, size }) => ok && size === cells[0].size), code + JSON.stringify(cells))
+      for (let i = 0; i < 9; i++) {
+        await press('ArrowDown')
+        seen.push(...(await tips(page, '.icon')))
+        if (shots && i === 4) await picture(page, `${shots}/menu-bulle-${code}.jpg`)
+      }
+      assert.deepEqual(seen, downward(names))
+      await press('ArrowLeft')
+      assert.equal(await active(), 'Mastodon')
+      await page.locator('.icon').nth(1).hover()
+      assert.deepEqual(await tips(page, '.icon'), ['Facebook', 'Mastodon'], 'under the mouse and selected')
+      await page.mouse.move(5, 5)
       await to('WhatsApp')
       const [tab] = await Promise.all([t.context.waitForEvent('page'), press('Enter')])
       await tab.waitForLoadState()
