@@ -259,6 +259,12 @@
     },
     "preparingFinal": "Calculando trim de final…",
     "credits": "Créditos",
+    "share": "Compartir Altipio",
+    "shareShort": "Compartir",
+    "shareText": "Altipio RC: pilota aviones de radiocontrol en tu navegador. Gratis y sin registro.",
+    "shareCopy": "Copiar el enlace",
+    "shareCopied": "Enlace copiado",
+    "shareMail": "Correo",
     "support": "Apoyar Altipio",
     "supportShort": "Apoyar",
     "supportText": "El juego es gratis y lo seguirá siendo. Si te apetece ayudarlo a crecer, las donaciones son bienvenidas.",
@@ -1075,6 +1081,9 @@
     "start": "Primeros pasos"
   },
   "news": {
+    "0.2.2": [
+      "El botón «Compartir», en la pantalla de inicio y en el menú, envía el enlace del juego a tus amigos: desde el teléfono, una red social o el correo."
+    ],
     "0.2.1": [
       "Los dos Rafale ya no entran en pérdida. Sin gas y con el mando atrás, levantan el morro a muy baja velocidad y bajan planos, como los de verdad.",
       "60 % de expo en alabeo y profundidad para los dos Rafale. «Expo del avión», en el menú de emisora y mandos, lo cambia para cada avión.",

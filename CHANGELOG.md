@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2 · 2026-12-27
+
+- A share button on the start screen, beside the support button, and a line in the menu. Phones and tablets open the sharing sheet of the system. Elsewhere a small list copies the link or opens WhatsApp, Facebook, X, Telegram, Reddit, LinkedIn, Bluesky, Mastodon or an email.
+- The shared address is always the public one of the game. These are plain links in a new tab: no script, picture or request from these sites before the player opens one. The content security policy has not changed. A television shows the address as text.
+
 ## 0.2.1 · 2026-12-26
 
 - Slow flight of Rafale 4S and Rafale 6S, from feedback from the builder. Their sharp swept edges now carry vortex lift, with its breakdown, and the elevons keep part of their effect at high incidence. With the throttle closed and the stick fully back they hold about 27 degrees of incidence at 6.5 and 8 m/s and come down flat with the wings level, without a stall. The ten other aircraft fly exactly as before.

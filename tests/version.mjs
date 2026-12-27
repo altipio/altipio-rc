@@ -81,17 +81,17 @@ async function start(page) {
 try {
   // The date in the language and the order of the player.
   for (const [locale, code, date] of [
-    ['fr-FR', 'fr', /26 décembre 2026/],
-    ['en-GB', 'en', /26 December 2026/],
-    ['en-US', 'en', /December 26, 2026/],
-    ['de-DE', 'de', /26\. Dezember 2026/],
-    ['es-ES', 'es', /26 de diciembre de 2026/],
-    ['it-IT', 'it', /26 dicembre 2026/],
+    ['fr-FR', 'fr', /27 décembre 2026/],
+    ['en-GB', 'en', /27 December 2026/],
+    ['en-US', 'en', /December 27, 2026/],
+    ['de-DE', 'de', /27\. Dezember 2026/],
+    ['es-ES', 'es', /27 de diciembre de 2026/],
+    ['it-IT', 'it', /27 dicembre 2026/],
   ]) {
     const { context, page } = await open(locale)
     const words = readCatalog(code)
     const line = await page.textContent('#version')
-    assert.equal(latest.date, '2026-12-26', 'update the dates of this test with a new release')
+    assert.equal(latest.date, '2026-12-27', 'update the dates of this test with a new release')
     assert(line.startsWith(words.ui.version + latest.version + ' · '), line)
     assert.match(line, date)
     await page.click('#version')
@@ -157,6 +157,8 @@ try {
     const { context, page } = await open('fr-FR', 1920)
     await key(page, 'ArrowUp')
     assert.equal(await focus(page), 'support')
+    await key(page, 'ArrowUp')
+    assert.equal(await focus(page), 'share')
     await key(page, 'ArrowUp')
     assert.equal(await focus(page), 'version')
     await key(page, 'Enter')

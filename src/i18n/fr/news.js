@@ -1,5 +1,8 @@
 // Short notes for players, one list per release of CHANGELOG.md, newest first.
 export const news = {
+  "0.2.2": [
+    "Un bouton « Partager », sur l’accueil et dans le menu, envoie le lien du jeu à vos amis : par le téléphone, un réseau social ou un courriel."
+  ],
   "0.2.1": [
     "Les deux Rafale ne décrochent plus. Gaz coupés et manche tiré, ils lèvent le nez à très basse vitesse et descendent à plat, comme les vrais.",
     "60 % d’expo en roulis et en profondeur sur les deux Rafale. Le réglage « Expo de l’avion », dans Radio et commandes, le change pour chaque avion.",

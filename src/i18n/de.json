@@ -259,6 +259,12 @@
     },
     "preparingFinal": "Landetrimmung wird berechnet…",
     "credits": "Mitwirkende",
+    "share": "Altipio teilen",
+    "shareShort": "Teilen",
+    "shareText": "Altipio RC: RC-Flugmodelle direkt im Browser fliegen. Kostenlos und ohne Anmeldung.",
+    "shareCopy": "Link kopieren",
+    "shareCopied": "Link kopiert",
+    "shareMail": "E-Mail",
     "support": "Altipio unterstützen",
     "supportShort": "Unterstützen",
     "supportText": "Das Spiel ist kostenlos und bleibt es. Wer Lust hat, ihm beim Wachsen zu helfen, kann gern etwas spenden.",
@@ -1075,6 +1081,9 @@
     "start": "Einstieg"
   },
   "news": {
+    "0.2.2": [
+      "Die Schaltfläche „Teilen“ auf dem Startbildschirm und im Menü schickt den Link zum Spiel an Freunde: mit dem Telefon, über ein soziales Netzwerk oder per E-Mail."
+    ],
     "0.2.1": [
       "Die beiden Rafale kennen keinen Strömungsabriss mehr. Ohne Gas und voll gezogen heben sie bei sehr geringer Fahrt die Nase und sinken flach, wie die echten Modelle.",
       "60 % Expo auf Quer- und Höhenruder für beide Rafale. „Modell-Expo“ im Menü für Sender und Steuerung ändert den Wert für jedes Modell.",

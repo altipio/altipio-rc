@@ -1,6 +1,7 @@
 import { showGuide } from './guide.js'
 import { notes, releaseText, update, watchUpdate } from './news.js'
 import { supportPages } from './support.js'
+import { address, copyLink, shareLinks, systemSheet } from './share.js'
 import { languages, codes, preferences, resolveLanguage } from './i18n/languages.js'
 const $ = id => document.getElementById(id)
 const display = preferences(localStorage, navigator.languages)
@@ -30,10 +31,12 @@ let started = false, polling, tip
 // The page may be asked for again from the hangar, by its address.
 const again = location.hash === '#welcome'
 const choices = ['fly', 'choose', 'watch', 'version']
-// The arrows go through the choices, then to the support button and its links when they are shown.
-const links = () => [...$('supportLinks').querySelectorAll('a')].map(({ id }) => id)
-const stops = () => [...choices, 'support', ...(unfolded() ? links() : [])]
-const beside = () => $('supportBox')?.contains(document.activeElement)
+// The arrows go through the choices, then to the share and support buttons, with the links of the
+// one that is unfolded.
+const folds = ['share', 'support']
+const links = (id) => [...$(id + 'Links').querySelectorAll('a,button')].map(({ id }) => id)
+const stops = () => [...choices, ...folds.flatMap((id) => [id, ...(unfolded() === id ? links(id) : [])])]
+const beside = () => $('corner')?.contains(document.activeElement) && document.activeElement.id !== 'guide'
 const modes = { choose: 'hangar', watch: 'demo' }
 function start(mode, sticks = false) {
   if (started) return
@@ -70,28 +73,54 @@ function closeNews() {
   hideNews()
   if (history.state?.news) history.back()
 }
-// Two addresses to support the game, unfolded and folded by the player only.
-const unfolded = () => $('support')?.getAttribute('aria-expanded') === 'true'
-function unfold(on, back) {
-  $('support').setAttribute('aria-expanded', on)
-  $('supportLinks').hidden = !on
-  if (back) $('support').focus({preventScroll:true})
+// Ways to share the game and to support it, unfolded and folded by the player only, one at a time.
+const unfolded = () => folds.find((id) => $(id)?.getAttribute('aria-expanded') === 'true')
+function unfold(open) {
+  for (const id of folds) {
+    $(id).setAttribute('aria-expanded', id === open)
+    $(id + 'Links').hidden = id !== open
+  }
+}
+function fold(back) {
+  const id = unfolded()
+  unfold()
+  if (back) $(id).focus({preventScroll:true})
+}
+function item(kind, id, name, detail, props) {
+  const line = Object.assign(document.createElement(kind), id && { id }, props),
+    title = document.createElement('b')
+  title.textContent = name
+  line.append(title)
+  if (detail) line.append(Object.assign(document.createElement('small'), { textContent: detail }))
+  return line
+}
+const away = { target: '_blank', rel: 'noopener noreferrer' }
+// On a television the address is only text, to be typed on a phone.
+function fillShare(plain) {
+  const { ui } = window.flightLocale,
+    list = $('shareLinks')
+  if (plain) list.append(item('p', '', address))
+  else {
+    const copy = item('button', 'share-copy', ui.shareCopy, address)
+    copy.onclick = async () => (copy.firstChild.textContent = (await copyLink()) ? ui.shareCopied + ' ✓' : ui.shareCopy)
+    list.append(copy, ...shareLinks(window.flightLocale).map(({ name, mail, url }) =>
+      item('a', 'share-' + (mail ? 'mail' : name), name + (mail ? '' : ' ↗'), '', { href: url, ...(!mail && away) })))
+  }
+  $('share').onclick = async () => {
+    if (unfolded() === 'share') return unfold()
+    if (plain || !(await systemSheet(window.flightLocale))) unfold('share')
+  }
 }
 // On a television the addresses are only text. Elsewhere they are links to a new tab.
 function fillSupport(plain) {
   for (const { url, name, address } of supportPages) {
-    const line = document.createElement(plain ? 'p' : 'a')
-    if (!plain) Object.assign(line, { id: 'support-' + name.split(' ')[0], href: url, target: '_blank', rel: 'noopener noreferrer' })
-    const title = document.createElement('b'),
-      small = document.createElement('small')
-    title.textContent = name + (plain ? '' : ' ↗')
-    small.textContent = address
-    line.append(title, small)
-    $('supportLinks').append(line)
+    $('supportLinks').append(plain
+      ? item('p', '', name, address)
+      : item('a', 'support-' + name.split(' ')[0], name + ' ↗', address, { href: url, ...away }))
   }
-  $('support').onclick = () => unfold(!unfolded())
+  $('support').onclick = () => unfold(unfolded() !== 'support' && 'support')
   welcome.addEventListener('pointerdown', (e) => {
-    if (unfolded() && !$('supportBox').contains(e.target)) unfold(false)
+    if (unfolded() && !$(unfolded() + 'Box').contains(e.target)) unfold()
   })
 }
 let registration
@@ -99,7 +128,7 @@ const reload = () => update(registration)
 function press(id) {
   if (id === 'version') openNews()
   else if (id === 'update') reload()
-  else if (id === 'support' || links().includes(id)) $(id).click()
+  else if (folds.some((box) => $(box + 'Box').contains($(id)))) $(id).click()
   else start(modes[id] || 'fly')
 }
 function keys(e) {
@@ -114,7 +143,7 @@ function keys(e) {
   }
   if (unfolded() && (['Escape', 'GoBack', 'BrowserBack'].includes(e.key) || [461, 10009].includes(e.keyCode))) {
     e.preventDefault()
-    return unfold(false, true)
+    return fold(true)
   }
   if (e.target === $('guide')) return
   if (e.target === select || e.target === preset) {
@@ -215,6 +244,7 @@ function ready(code) {
     })
   })
   const tv = /Android|TV/i.test(navigator.userAgent) && !touch
+  fillShare(tv || window.VolRcNatif)
   fillSupport(tv || window.VolRcNatif)
   welcome.hidden = false
   $('fly').onclick = e => start(e.pointerType === 'touch' || touch ? 'touch' : 'fly')
@@ -279,7 +309,7 @@ function ready(code) {
       }
       if (awake && still > WAIT) return chosen()
     }
-    // Stillness never opens the support button nor a link.
+    // Stillness never opens these buttons nor a link.
     if (awake && beside()) {
       still = 0
       tip()

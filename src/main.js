@@ -3,6 +3,7 @@ import './older.js'
 import { notes, releases, releaseText } from './news.js'
 import { thanked } from './supporters.js'
 import { supportPages } from './support.js'
+import { address as gameAddress, copyLink, shareLinks, systemSheet } from './share.js'
 import { Workshop, savedModel } from './workshop.js'
 import { clamp, ready } from '../physics/flight.mjs'
 import { begin, actions, Session } from './session.js'
@@ -945,6 +946,7 @@ const freshAircraft = () => {
 function rows() {
   if (menu === 'guide') return [row(ui.back, '←', () => openAt('extras', labels.guide))]
   if (menu === 'install') return [row(ui.back, '←', () => openAt('extras', labels.install))]
+  if (menu === 'share') return [...shareRows(), row(ui.back, '←', () => openAt('extras', ui.share))]
   if (menu === 'news') return [row(ui.back, '←', () => openAt('main', releaseText(ui)))]
   if (menu === 'language') return displayRows()
   if (menu === 'data') return dataRows()
@@ -1285,6 +1287,9 @@ function rows() {
       ...(portable ? [row(ui.tuning.row, '›', startTuning)] : []),
       ...(!shell ? [row(labels.install, '›', () => open('install'))] : []),
       row(labels.guide, '›', () => open('guide')),
+      row(ui.share, '›', async () => {
+        if (!linked || !(await systemSheet(flightLocale))) open('share')
+      }),
       ...supportRows(),
       row(ui.credits, '›', () => open('credits')),
       row(ui.back, '←', () => openAt('main', extras())),
@@ -1380,15 +1385,31 @@ function reload() {
 // The pages of donations open beside the game. A television shows their addresses only, and never
 // leaves the game.
 const linked = !shell && !television
-let unopened = ''
+let unopened = '',
+  copied = false
+function visit(url, address) {
+  // The sticks of a transmitter do not allow a page to open a tab.
+  unopened = navigator.userActivation?.isActive === false ? address : ''
+  if (!unopened) window.open(url, '_blank', 'noopener,noreferrer')
+}
+// Where the system has no sheet of its own: the link, then the networks, in new tabs.
+const shareRows = () =>
+  linked
+    ? [
+        row(ui.shareCopy, copied ? '✓' : gameAddress, () =>
+          copyLink().then((done) => {
+            copied = done
+            unopened = done ? '' : gameAddress
+            if (menu === 'share') renderMenu()
+          })),
+        ...shareLinks(flightLocale).map(({ name, mail, url }) =>
+          row(name, mail ? '›' : '↗', () => (mail ? (location.href = url) : visit(url, gameAddress)))),
+      ]
+    : []
 const supportRows = () =>
   linked
     ? supportPages.map(({ url, address }) =>
-        row(ui.support, address + ' ↗', () => {
-          // The sticks of a transmitter do not allow a page to open a tab.
-          unopened = navigator.userActivation?.isActive === false ? address : ''
-          if (!unopened) window.open(url, '_blank', 'noopener,noreferrer')
-        }))
+        row(ui.support, address + ' ↗', () => visit(url, address)))
     : [row(ui.support, supportPages.map(({ name }) => name).join(' · ') + ' ›', () => open('credits'))]
 // A remote control and a finger have no letters.
 const letter = (key) => (television || sticks.on ? '›' : key)
@@ -1396,6 +1417,7 @@ const titles = {
   language: labels.language,
   install: labels.install,
   news: ui.news,
+  share: ui.share,
   guide: labels.guide,
   extras: labels.extras,
   first: afterText.first,
@@ -1604,6 +1626,11 @@ function renderMenu() {
       html += notes(ui, flightLocale.news, version).outerHTML
       foot = say('escapeHint')
     }
+    if (menu === 'share') {
+      // A television shows the address, to be typed on a phone.
+      if (!linked) html = '<p><strong>' + gameAddress + '</strong></p>' + html
+      foot = say('escapeHint')
+    }
     if (menu === 'guide') {
       html += firstFlight(labels, television).outerHTML
       foot = say('escapeHint')
@@ -1708,6 +1735,7 @@ function renderMenu() {
     $('navSkip').hidden = !(menu === 'bind' && sequence)
     set('navBack', menu === 'main' ? ui.closeMenu : ui.backButton)
   }
+  if (copied) foot = ui.shareCopied
   if (unopened) foot = ui.supportOpen + unopened
   // Every page says which stick answers.
   if (configured() && !sticks.on && !trial && !['diag', 'calibration', 'modes'].includes(menu) && !foot.includes(ui.choose))
@@ -1814,6 +1842,7 @@ function previousChannel() {
 function action(key) {
   dirty = true
   unopened = ''
+  copied = false
   // Anything that stops a flight stops the trial. Other keys wait for its end.
   if (tuning && !menu) {
     if (['Escape', 'Menu', 'KeyP'].includes(key)) {
@@ -1989,6 +2018,7 @@ function action(key) {
       else if (menu === 'guide') openAt('extras', labels.guide)
       else if (menu === 'install') openAt('extras', labels.install)
       else if (menu === 'news') openAt('main', releaseText(ui))
+      else if (menu === 'share') openAt('extras', ui.share)
       else if (menu === 'language') openAt('extras', labels.language)
       else if (menu === 'extras') openAt('main', extras())
       else if (menu === 'bind') open('bindings', index)

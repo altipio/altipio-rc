@@ -259,6 +259,12 @@
     },
     "preparingFinal": "Computing approach trim…",
     "credits": "Credits",
+    "share": "Share Altipio",
+    "shareShort": "Share",
+    "shareText": "Altipio RC: fly radio-controlled aircraft right in your browser. Free, no sign-up.",
+    "shareCopy": "Copy the link",
+    "shareCopied": "Link copied",
+    "shareMail": "Email",
     "support": "Support Altipio",
     "supportShort": "Support",
     "supportText": "The game is free and stays free. If you feel like helping it grow, donations are welcome.",
@@ -1075,6 +1081,9 @@
     "start": "Get started"
   },
   "news": {
+    "0.2.2": [
+      "A “Share” button, on the start screen and in the menu, sends the link of the game to your friends: from your phone, a social network or an email."
+    ],
     "0.2.1": [
       "The two Rafales no longer stall. Throttle closed and stick back, they raise the nose at very low speed and sink flat, like the real ones.",
       "60% expo on roll and pitch for both Rafales. “Aircraft expo”, in the radio and controls menu, changes it for each aircraft.",

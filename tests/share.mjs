@@ -1,0 +1,253 @@
+// The share button of the start screen and the line of the menu: phone, computer, television and
+// application, five languages, without network. SHOTS=folder keeps pictures.
+import { chromium } from 'playwright-core'
+import { once } from 'node:events'
+import assert from 'node:assert/strict'
+import { serve } from '../server.mjs'
+import { stepped, undrawn, picture } from './stepped.mjs'
+import { readCatalog } from '../catalog.mjs'
+import { codes } from '../src/i18n/languages.js'
+import { networks, site } from '../share.mjs'
+import { shareLinks } from '../src/share.js'
+
+const address = site.slice(8, -1),
+  shots = process.env.SHOTS
+const phone = { hasTouch: true, isMobile: true, userAgent: 'Android Mobile' }
+const sizes = {
+  portrait: { ...phone, viewport: { width: 390, height: 844 } },
+  landscape: { ...phone, viewport: { width: 844, height: 390 } },
+  small: { ...phone, viewport: { width: 320, height: 568 } },
+  computer: { viewport: { width: 1440, height: 900 } },
+  television: { viewport: { width: 1920, height: 1080 }, userAgent: 'Android TV' },
+}
+const server = serve(0)
+await once(server, 'listening')
+const origin = 'http://localhost:' + server.address().port
+const browsers = [],
+  errors = []
+// `sheet`: the system has a sharing sheet, that answers this way.
+async function open(browser, code, size, { sheet, app } = {}) {
+  const context = await browser.newContext({ locale: readCatalog(code).ui.locale, serviceWorkers: 'block', ...sizes[size] })
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin })
+  const asked = []
+  await context.route((url) => url.hostname !== 'localhost', (route) => {
+    asked.push(route.request().url())
+    return route.fulfill({ contentType: 'text/html', body: '<title>away</title>' })
+  })
+  const page = await context.newPage()
+  page.setDefaultTimeout(45000)
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.addInitScript(([sheet, app]) => {
+    window.sent = []
+    const share = sheet && (async (data) => {
+      window.sent.push(data)
+      if (sheet !== 'done') throw new DOMException('no', sheet)
+    })
+    Object.defineProperty(navigator, 'share', { value: share || undefined })
+    if (app) window.VolRcNatif = { quitter() {} }
+  }, [sheet, app])
+  return { context, page, asked, words: readCatalog(code) }
+}
+const welcome = async (t) => {
+  // Never the address on screen, even with a parameter.
+  await t.page.goto(origin + '/?ami=1')
+  await t.page.waitForFunction(() => document.activeElement?.id === 'fly')
+}
+const sent = (t) => t.page.evaluate(() => window.sent)
+const card = ({ words }) => ({ title: words.name || 'Altipio RC', text: words.ui.shareText, url: site })
+const pasted = (page) => page.evaluate(() => navigator.clipboard.readText())
+// Buttons apart from the title, list whole on the screen.
+const clear = (page) =>
+  page.evaluate(() => {
+    const box = (s) => document.querySelector(s).getBoundingClientRect(),
+      apart = (a, b) => a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top
+    const buttons = ['#guide', '#share', '#support'].map(box),
+      list = box('#shareLinks'),
+      wrong = []
+    buttons.forEach((a, i) => {
+      if (a.left < 0 || a.right > innerWidth || a.height < 38) wrong.push('button ' + i + ' ' + [a.left, a.right, a.height])
+      for (const s of ['h1', '.kicker', '#fly']) if (!apart(a, box(s))) wrong.push(i + ' on ' + s)
+      for (const b of buttons.slice(i + 1)) if (!apart(a, b)) wrong.push('buttons')
+    })
+    if (Math.abs(buttons[0].top - buttons[2].top) > 1) wrong.push('two lines')
+    if (list.height && (list.left < 0 || list.right > innerWidth || list.bottom > innerHeight)) wrong.push('list ' + [list.left, list.right, list.bottom])
+    if ([...document.querySelectorAll('#shareLinks > *')].some((e) => e.scrollWidth > e.clientWidth + 1)) wrong.push('cut')
+    return wrong
+  })
+const jobs = []
+for (const code of codes)
+  for (const size of Object.keys(sizes)) jobs.push(async (browser) => {
+    const t = await open(browser, code, size, { sheet: size === 'computer' ? 'done' : '' }),
+      { page, words: { ui } } = t,
+      touch = !!sizes[size].hasTouch,
+      where = code + ' ' + size,
+      shown = () => page.isVisible('#shareLinks')
+    await welcome(t)
+    assert(!(await shown()) && (await page.textContent('#share')).includes(ui.shareShort))
+    assert.deepEqual(await clear(page), [], where)
+    if (touch) await page.tap('#share')
+    else {
+      await page.keyboard.press('ArrowUp')
+      await page.keyboard.press('ArrowUp')
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'share')
+      await page.keyboard.press('Enter')
+    }
+    await page.waitForSelector('#shareLinks:visible')
+    assert.deepEqual(await clear(page), [], where + ' unfolded')
+    assert((await page.innerText('#shareLinks')).includes(address))
+    if (shots) await page.screenshot({ path: `${shots}/accueil-${code}-${size}.png` })
+    if (size === 'television') assert.equal(await page.locator('#shareLinks a, #shareLinks button').count(), 0)
+    else {
+      assert.deepEqual(await sent(t), [], 'no system sheet on a computer')
+      const links = shareLinks({ ui, name: 'Altipio RC' }, { url: site, list: networks })
+      assert.deepEqual(
+        await page.locator('#shareLinks a').evaluateAll((all) => all.map((a) => [a.getAttribute('href'), a.target, a.rel].join())),
+        links.map(({ url, mail }) => url + (mail ? ',,' : ',_blank,noopener noreferrer')),
+      )
+      // Copying needs no network.
+      await t.context.setOffline(true)
+      if (touch) await page.tap('#share-copy')
+      else {
+        await page.keyboard.press('ArrowDown')
+        await page.keyboard.press('Enter')
+      }
+      await page.waitForFunction((x) => document.querySelector('#share-copy b').textContent.includes(x), ui.shareCopied)
+      assert.equal(await pasted(page), site)
+      await t.context.setOffline(false)
+      // One list at a time.
+      if (touch) await page.tap('#support')
+      else await page.click('#support')
+      assert(!(await shown()) && (await page.isVisible('#supportLinks')))
+      if (touch) await page.tap('#share')
+      else await page.click('#share')
+      await page.waitForSelector('#shareLinks:visible')
+      if (code === 'fr') {
+        const [tab] = await Promise.all([t.context.waitForEvent('page'), touch ? page.locator('#share-Telegram').tap() : page.click('#share-Telegram')])
+        await tab.waitForLoadState()
+        assert.equal(tab.url(), links[3].url)
+        assert.equal(await tab.evaluate(() => window.opener), null)
+        assert.equal(await tab.evaluate(() => document.referrer), '')
+        await tab.close()
+        assert.equal(t.asked.splice(0).length, 1)
+      }
+    }
+    if (!touch) {
+      await page.keyboard.press('Escape')
+      assert(!(await shown()))
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'share')
+    }
+    assert.deepEqual(t.asked, [])
+    await t.context.close()
+  })
+// The sheet of a phone: sent, closed by the player, refused by the system.
+for (const [sheet, list] of [['done', false], ['AbortError', false], ['NotAllowedError', true]]) jobs.push(async (browser) => {
+  const t = await open(browser, 'fr', 'portrait', { sheet })
+  await welcome(t)
+  await t.page.tap('#share')
+  await t.page.waitForTimeout(200)
+  assert.deepEqual(await sent(t), [card(t)])
+  assert.equal(await t.page.isVisible('#shareLinks'), list, sheet)
+  assert.deepEqual(t.asked, [])
+  await t.context.close()
+})
+// The menu of the game.
+const game = async (t, app) => {
+  await t.page.addInitScript(undrawn)
+  await t.page.addInitScript(stepped)
+  await t.page.goto(origin + '/')
+  if (!app) {
+    await t.page.waitForFunction(() => document.activeElement?.id === 'fly')
+    await t.page.evaluate(() => document.getElementById('fly').click())
+  }
+  await t.page.waitForSelector('body:not(.boot)', { state: 'attached' })
+  const tick = () => t.page.evaluate(() => window.advance(2))
+  await tick()
+  const press = async (key) => {
+    await t.page.keyboard.press(key)
+    await tick()
+  }
+  const active = () => t.page.textContent('.row.active')
+  const to = async (name) => {
+    for (let i = 0; i < 30 && !(await active()).startsWith(name); i++) await press('ArrowDown')
+    assert((await active()).startsWith(name), name)
+  }
+  for (let i = 0; i < 3 && (await t.page.isVisible('#overlay')); i++) await press('Enter')
+  assert(!(await t.page.innerText('body')).includes(address), 'nothing in flight')
+  await press('Escape')
+  await to('◎ ' + t.words.page.extras)
+  await press('Enter')
+  await to(t.words.ui.share)
+  return { press, to, active, tick }
+}
+for (const code of codes)
+  for (const size of ['computer', 'television', 'portrait']) jobs.push(async (browser) => {
+    const t = await open(browser, code, size, { sheet: size === 'portrait' ? 'done' : '' }),
+      { page, words: { ui } } = t,
+      { press, to, active, tick } = await game(t)
+    if (size === 'portrait') {
+      // The first touch gives the page its layout for fingers.
+      await page.touchscreen.tap(195, 3)
+      await tick()
+      await page.locator('.row', { hasText: ui.share }).first().tap()
+      await tick()
+      assert.deepEqual(await sent(t), [card(t)])
+      assert.equal(await page.textContent('#title'), t.words.page.extras)
+      return t.context.close()
+    }
+    await press('Enter')
+    assert.equal(await page.textContent('#title'), ui.share)
+    assert((await page.textContent('#content')).includes(address))
+    if (shots) await picture(page, `${shots}/menu-${code}-${size}.jpg`)
+    const fits = await page.evaluate(() => [...document.querySelectorAll('#content .row')].every((n) => n.scrollWidth <= n.clientWidth + 1) && document.querySelector('article').getBoundingClientRect().bottom <= innerHeight)
+    assert(fits, code + ' ' + size)
+    if (size === 'television') {
+      assert.equal(await page.locator('[data-row]').count(), 1, 'only the way back')
+      await press('Enter')
+    } else {
+      assert((await active()).startsWith(ui.shareCopy))
+      await press('Enter')
+      await tick()
+      assert((await page.textContent('footer')).includes(ui.shareCopied))
+      assert.equal(await pasted(page), site)
+      await to('WhatsApp')
+      const [tab] = await Promise.all([t.context.waitForEvent('page'), press('Enter')])
+      await tab.waitForLoadState()
+      assert.equal(tab.url(), shareLinks({ ui, name: 'Altipio RC' }, { url: site, list: networks })[0].url)
+      assert.equal(await tab.evaluate(() => window.opener), null)
+      await tab.close()
+      t.asked.length = 0
+      await press('Escape')
+    }
+    assert.equal(await page.textContent('#title'), t.words.page.extras)
+    assert((await active()).startsWith(ui.share), 'back on the same line')
+    assert.deepEqual(t.asked, [])
+    await t.context.close()
+  })
+// The television application never leaves the game.
+jobs.push(async (browser) => {
+  const t = await open(browser, 'fr', 'television', { app: true, sheet: 'done' }),
+    { press } = await game(t, true)
+  await press('Enter')
+  assert((await t.page.textContent('#content')).includes(address))
+  assert.equal(await t.page.locator('[data-row]').count(), 1)
+  assert.deepEqual(await sent(t), [])
+  assert.deepEqual(t.asked, [])
+  assert.equal(t.context.pages().length, 1)
+  await t.context.close()
+})
+try {
+  await Promise.all([1, 2, 3, 4].map(async () => {
+    const browser = await chromium.launch({
+      ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
+      args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-background-networking', '--disable-component-update', '--disable-sync'],
+    })
+    browsers.push(browser)
+    while (jobs.length) await jobs.shift()(browser)
+  }))
+  assert.deepEqual(errors, [])
+  console.log('Share button, system sheet, networks, copy, television and five languages OK')
+} finally {
+  await Promise.all(browsers.map((browser) => browser.close()))
+  server.close()
+  server.closeAllConnections()
+}

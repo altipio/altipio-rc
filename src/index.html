@@ -56,7 +56,11 @@
  </div>
  <nav id="corner">
   <a id="guide" href="./?guide" data-text="guide"></a>
-  <div id="supportBox">
+  <div id="shareBox" class="fold">
+   <button id="share" aria-expanded="false" aria-controls="shareLinks"><svg viewBox="0 0 16 16" width=".95em" height=".95em" aria-hidden="true"><path d="M12 3 4 8l8 5" fill="none" stroke="currentColor" stroke-width="1.6"/><g fill="currentColor"><circle cx="12.5" cy="3" r="2.5"/><circle cx="3.5" cy="8" r="2.5"/><circle cx="12.5" cy="13" r="2.5"/></g></svg> <span data-text="shareShort"></span></button>
+   <div id="shareLinks" hidden></div>
+  </div>
+  <div id="supportBox" class="fold">
    <button id="support" aria-expanded="false" aria-controls="supportLinks"><span aria-hidden="true">♥</span> <span data-text="supportShort"></span></button>
    <div id="supportLinks" hidden></div>
   </div>

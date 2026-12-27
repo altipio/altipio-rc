@@ -259,6 +259,12 @@
     },
     "preparingFinal": "Calcolo del trim di atterraggio…",
     "credits": "Crediti",
+    "share": "Condividi Altipio",
+    "shareShort": "Condividi",
+    "shareText": "Altipio RC: pilota aerei radiocomandati nel tuo browser. Gratis, senza registrazione.",
+    "shareCopy": "Copia il link",
+    "shareCopied": "Link copiato",
+    "shareMail": "E-mail",
     "support": "Sostieni Altipio",
     "supportShort": "Sostieni",
     "supportText": "Il gioco è gratuito e lo resterà. Se ti va di aiutarlo a crescere, le donazioni sono benvenute.",
@@ -1075,6 +1081,9 @@
     "start": "Per iniziare"
   },
   "news": {
+    "0.2.2": [
+      "Il pulsante «Condividi», nella schermata iniziale e nel menu, manda il link del gioco agli amici: dal telefono, con un social o per e-mail."
+    ],
     "0.2.1": [
       "I due Rafale non stallano più. Senza gas e con lo stick tirato alzano il muso a bassissima velocità e scendono piatti, come quelli veri.",
       "60 % di expo su rollio e profondità per i due Rafale. «Expo dell’aereo», nel menu radio e comandi, lo cambia per ogni aereo.",
