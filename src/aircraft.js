@@ -167,11 +167,13 @@ export function aircraft(a) {
   plane.updateMatrixWorld(true)
   const moving = new Set([...rotors.flatMap((r) => [r.folded, r.rotor]), ...wings, ...gear.map((g) => g.leg), ...parts.map((p) => p.piece)])
   if (a.gear.retract) for (const g of gear) moving.add(g.swing)
+  if (a.style === 'oriole') moving.add(gear[0].swing)
   for (const node of moving) batch(node, moving)
   batch(plane, moving)
   plane.update = (s, elapsed) => {
     gear.forEach(({ leg, z, swing, fold }, i) => {
       leg.visible = s.damage[i] !== 2
+      if (!i && a.style === 'oriole') swing.rotation.y = -a.gear.steer * s.surfAngle.rud / a.json.rudder.control.travelDeg
       leg.position.y = z - s.wheels[i][2]
       if (fold) {
         swing.quaternion.identity().slerp(fold, 1 - s.gearDown)

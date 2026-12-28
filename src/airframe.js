@@ -13,6 +13,7 @@ const black = '#191d25',
 
 // Rounded tips: from which station, and how much of the chord disappears at the end.
 const looks = {
+  oriole: { round: 0.88, cut: 0.47, fin: 0.42, exponent: 0.73, rough: 0.65, canopy: [0.065, 0.276, 0.86, 0.72], spinner: '#f25a42', blade: '#122633', tip: '#ffca24', leg: '#233946' },
   foam: { round: 0.86, cut: 0.62, fin: 0.7, exponent: 0.85, rough: 0.82, canopy: [0.085, 0.3, 0.92, 0.6], spinner: '#ff6f4e', blade: '#2a2d33', tip: '#ff6f4e' },
   burst: { round: 0.95, cut: 0.3, fin: 0.8, exponent: 0.8, canopy: [0.24, 0.62, 0.86, 0.55], spinner: '#c8ff2e', blade: '#20222a', tip: '#c8ff2e', pants: '#7a2cff', leg: '#20222a' },
   fighter: { round: 0.62, cut: 0.8, fin: 0.45, exponent: 0.92, canopy: [0.33, 0.56, 0.62, 0.62], frames: '#4c6446', spinner: '#f0b429', blade: '#23262b', tip: '#f0b429', leg: '#c3c8c9' },
@@ -139,9 +140,9 @@ export function airframe(a) {
     const pow = (x) => sign(x) * abs(x) ** exponent
     for (const side of [-1, 1]) {
       const part = grid(plane, material, n, m, (u, v) => {
-        const { x, w, h, z } = ring(u),
+        const { x, y = 0, w, h, z } = ring(u),
           angle = v * PI
-        return [...at(x, side * pow(sin(angle)) * w, z - pow(cos(angle)) * h), ...uv(u, v, side)]
+        return [...at(x, y + side * pow(sin(angle)) * w, z - pow(cos(angle)) * h), ...uv(u, v, side)]
       })
       // The two halves share their normals along the seams.
       const normal = part.geometry.attributes.normal
@@ -209,7 +210,12 @@ export function airframe(a) {
         folded
       if (!i) {
         const s = hull(w.x)
-        tube(swing, metal, at(w.x - 0.05 * length * 0.6, 0, s.z - s.h * 0.7), [hub[0], hub[1] + r * 1.05, 0], 0.0035)
+        if (a.style === 'oriole') {
+          // Fixed bearing on the tail boom. The fork turns with the rudder.
+          pivot = [hub[0] + 0.005, hub[1] + r, 0]
+          tube(leg, metal, at(w.x - 0.005, 0, s.z), pivot, 0.0026)
+          tube(swing, look.leg, pivot, [hub[0], hub[1] + r * 1.05, 0], 0.003)
+        } else tube(swing, metal, at(w.x - 0.05 * length * 0.6, 0, s.z - s.h * 0.7), [hub[0], hub[1] + r * 1.05, 0], 0.0035)
         for (const side of [-1, 1]) tube(swing, metal, [hub[0], hub[1] + r * 1.05, side * r * 0.45], [hub[0], hub[1], side * r * 0.45], 0.0025)
         wheel(swing, hub, r, r * 0.34)
       } else {
@@ -341,6 +347,18 @@ export function airframe(a) {
 
   const { style } = a,
     { x: px, z: pz } = a.json.propulsion.axis
+  if (style === 'oriole') {
+    // Two swept supports leave daylight below the raised motor fairing.
+    const slope = a.prop.a[2] / a.prop.a[0], offset = a.prop.a[1] / a.prop.a[0]
+    for (const side of [-1, 1])
+      tube(plane, a.paint[1], at(px - 0.12, side * 0.035, 0.044), at(px - 0.04, 0.04 * offset + side * 0.009, pz - 0.01), 0.012, 0.008)
+    loft(paint, 14, 8, (u) => {
+      const dx = 0.117 - 0.111 * u
+      const r = 0.021 * sqrt(1 - (u - 0.62) ** 2 * 2.58)
+      return { x: px - dx, y: dx * offset, w: r, h: r, z: pz - dx * slope }
+    }, (u, v) => place('tail', 0.18 + u * 0.53, 1 - v), 0.9)
+    tube(plane, metal, at(px - 0.011, 0.011 * offset, pz - 0.011 * slope), at(px, 0, pz), 0.013, 0.011)
+  }
   if (style === 'foam') {
     // Motor pod on a pylon.
     loft(paint, 12, 8, (u) => ({ x: px - 0.105 + 0.1 * u, w: 0.0185 * sqrt(sin(PI * (0.06 + 0.8 * u))), h: 0.0185 * sqrt(sin(PI * (0.06 + 0.8 * u))), z: pz }), (u, v, side) => skinOf(0.24 + 0.05 * u, 0.9 - 0.05 * v, side), 1)

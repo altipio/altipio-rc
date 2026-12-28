@@ -65,6 +65,10 @@ Designed and built by Frédéric Vau, used with permission.
 - Small propellers. Inflow of the pair is integrated in shorter steps, because one step of 1 ms is longer than the crossing time of the air. A blade is assumed to break when it meets the ground with more than 0.32 J, as on the other aircraft, with a quarter of the propeller mass in the shock.
 - For the ear only, the second motor is played 0.7 % slower, which gives the beat of two motors.
 
+## Loriot
+
+Original school aircraft, geometry and paint. The club brief and specification sheet give a 1.55 m span, 0.948 m length, nominal 890 g flying mass and electric drive. A published flight study of a heavier example gives the 0.205 m root chord, approximately 0.274 m² of wing area and a high thrust line. We approximate the wing with an equivalent trapezoid and the existing cambered section. The 334 mm balance point assumes a nose datum. The club specifies two forward main wheels and a rudder-linked tailwheel. We estimate 49 g for the mains and 8 g for the tailwheel, giving 878 g all up. The 23 degree steering travel and 2.5 degree lateral thrust angle were selected in taxi and take-off trials. Component masses, gear geometry, control travel, thrust angle and drag await measurements. Flight figures on the card come from the simulation.
+
 ## Model flying terminology
 
 Language references consulted on 26 December 2026 for the English and German interface.

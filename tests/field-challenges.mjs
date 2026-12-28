@@ -74,4 +74,13 @@ const missed = new Challenge('alouette', 'precision', vinon)
 missed.landed({ landing: { x: mark, y: 6 } }, { x: mark, y: 6 })
 assert(missed.failed)
 assert.deepEqual(parse(collect(storage)).data.records, legacy)
+
+// The wheeled trainer and the hand-launched glider have independent scores.
+new Challenge('loriot', 'precision', vinon).end(2)
+new Challenge('loriot', 'precision').end(3)
+assert.equal(record('mesange', 'precision'), 4)
+assert.equal(record('mesange', 'precision', vinon), undefined)
+assert.equal(record('loriot', 'precision'), 3)
+assert.equal(record('loriot', 'precision', vinon), 2)
+
 console.log('Challenge area, records, old and new backups OK')

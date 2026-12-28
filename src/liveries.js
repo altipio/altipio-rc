@@ -128,6 +128,39 @@ const gaps = (p, color) => {
   p.line(color, 0.005, 0, 0.32, 1, 0.32)
 }
 const looks = {
+  // Warm upper panels and dark undersides with two white bars for orientation.
+  oriole: {
+    wing(p, { paint: [sun, ink, coral] }) {
+      p.fill(sun)
+      p.curve(ink, 0.18, 1, 0.55, 0.84, 0.7, 0.31, 0.8, 0, 1, 0, 1, 1)
+      p.poly('#fffbed', 0.49, 1, 0.79, 0, 0.83, 0, 0.6, 1)
+      p.poly(coral, 0.86, 1, 0.93, 0, 1, 0, 1, 1)
+      p.line('#533f294a', 0.008, 0.09, 0.77, 0.96, 0.77)
+    },
+    under(p, { paint: [sun, ink] }) {
+      p.fill(ink)
+      for (const x of [0.48, 0.68]) p.band('#fffbed', x, x + 0.105)
+      p.band(sun, 0.88, 1)
+    },
+    body(p, { paint: [sun, ink, coral] }) {
+      p.fill(sun)
+      p.curve(ink, 0, 0.58, 0.18, 0.78, 0.39, 0.53, 0.56, 0.14, 1, 0.3, 1, 1, 0, 1)
+      p.curve('#fffbed', 0, 0.63, 0.13, 0.84, 0.38, 0.67, 0.58, 0.2, 0.8, 0.26, 0.48, 0.36, 0.27, 0.92, 0, 0.86)
+      p.band(coral, 0.67, 0.703)
+      p.band('#fffbed', 0.71, 0.72)
+    },
+    tail(p, { paint: [sun, ink, coral] }) {
+      p.fill(sun)
+      p.poly(ink, 0.4, 1, 0.72, 0, 0.85, 0, 0.63, 1)
+      p.poly(coral, 0.7, 1, 0.9, 0, 1, 0, 1, 1)
+    },
+    fin(p, { paint: [sun, ink, coral], number }) {
+      p.fill(ink)
+      p.poly(sun, 0, 0.84, 1, 0.66, 1, 1, 0, 1)
+      p.poly(coral, 0, 0, 1, 0, 1, 0.14, 0, 0.23)
+      p.text('#fffbed', number, 0.49, 0.49, 0.35)
+    },
+  },
   // A blue tit: blue cap and wings, yellow belly, white cheek, black line through the eye.
   foam: {
     wing(p, a, right) {

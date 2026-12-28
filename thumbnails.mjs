@@ -1,3 +1,4 @@
+import { languages } from './src/i18n/languages.js'
 // Draws the small pictures of the hangar, one for each aircraft, into vignettes/.
 // Run it again after changing a shape or a livery: npm run thumbnails
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
@@ -58,6 +59,9 @@ window.draw = (json) => {
 }`
 const { outputFiles } = await build({
   stdin: { contents: code, resolveDir: fileURLToPath(new URL('src', import.meta.url)) },
+  plugins: [{ name: 'languages', setup(builder) {
+    builder.onLoad({ filter: /i18n[\\/]list\.js$/ }, () => ({ contents: 'export default ' + JSON.stringify(languages) }))
+  } }],
   bundle: true,
   write: false,
   format: 'iife',
@@ -73,7 +77,9 @@ try {
   })
   await page.addScriptTag({ content: outputFiles[0].text })
   mkdirSync('vignettes', { recursive: true })
+  const selected = process.argv.slice(2)
   for (const file of readdirSync('avions')) {
+    if (selected.length && !selected.includes(file.replace(/\.json$/, ''))) continue
     const model = JSON.parse(readFileSync('avions/' + file, 'utf8'))
     const data = Buffer.from(await page.evaluate((m) => window.draw(m), model), 'base64')
     writeFileSync('vignettes/avion-' + model.category + '.webp', data)

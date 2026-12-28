@@ -590,6 +590,7 @@
     "alouette": "Trainer",
     "fleche": "Acrobatico",
     "sillage": "Motoaliante",
+    "loriot": "Scuola con elica spingente",
     "mesange": "Aliante in espanso",
     "tourbillon": "Acrobatico 3D",
     "epervier": "Caccia",
@@ -908,6 +909,10 @@
     "alouette": [
       "Trainer con carrello triciclo",
       "Stabile e docile ai comandi. Lascia tempo per correggere."
+    ],
+    "loriot": [
+      "Addestratore con ruotino di coda",
+      "Il ruotino segue il timone. Dai gas dolcemente, mantieni la direzione e abbassa i flap per gradi in avvicinamento."
     ],
     "mesange": [
       "Motoaliante in espanso per iniziare",
