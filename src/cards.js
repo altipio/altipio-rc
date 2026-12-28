@@ -4,7 +4,7 @@
 export const cards = {
   mesange: { difficulty: 1, types: ['glider', 'calm'], stall: 6.2, top: 24.3, wind: 0, slope: 5, since: 11 },
   alouette: { difficulty: 1, types: ['calm'], stall: 7.9, top: 25.6, wind: 1.5 },
-  loriot: { difficulty: 1, types: ['calm'], stall: 6.9, top: 25.6, wind: 1 },
+  loriot: { difficulty: 1, types: ['calm'], stall: 6.9, top: 26.1, wind: 1 },
   sillage: { difficulty: 2, types: ['glider'], stall: 6.8, top: 25, wind: 1.5, slope: 6 },
   percheron: { difficulty: 2, types: ['calm'], stall: 9.4, top: 33.1, wind: 3, since: 11 },
   raie: { difficulty: 3, types: ['speed', 'aerobatic'], stall: 6.5, top: 37.8, wind: 2, slope: 6.5, since: 11 },

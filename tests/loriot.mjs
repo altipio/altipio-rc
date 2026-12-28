@@ -2,9 +2,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { analyse, polarPoint } from '../physics/analysis.js'
-import { create, ready, step, angles, dt, rad, restPitch, evaluate } from '../physics/flight.mjs'
+import { clamp, create, ready, step, angles, dt, rad, restPitch, evaluate } from '../physics/flight.mjs'
 import { Hands, handling } from '../physics/navigator.mjs'
 import { Simulation } from '../physics/sim.js'
+import { approach } from '../physics/approach.mjs'
 import { begin, Session } from '../src/session.js'
 
 const load = (name) => JSON.parse(readFileSync(new URL('../avions/' + name + '.json', import.meta.url)))
@@ -120,4 +121,55 @@ function pitch(power) {
   return (angles(s)[1] - start) / rad
 }
 assert(pitch(0.7) < 0 && pitch(0) > 0)
+
+// Hold the wings level, leaving pitch free. Check both the initial dip and the recovery.
+function fly(s, throttle, seconds, flaps = 0, charge = 0.8) {
+  const pitch = angles(s)[1], z = s.z
+  let low = 0, dip = 0, highest = -90, slow = Infinity
+  for (let i = 0; i < seconds / dt; i++) {
+    const roll = angles(s)[0]
+    s.charge = charge
+    step(s, {
+      throttle, flaps, elevator: 0,
+      aileron: clamp(-1.2 * roll - 0.12 * s.p, -0.6, 0.6),
+      rudder: clamp(s.beta, -0.4, 0.4),
+    })
+    const angle = angles(s)[1]
+    low = Math.min(low, z - s.z)
+    dip = Math.min(dip, (angle - pitch) / rad)
+    highest = Math.max(highest, angle / rad)
+    slow = Math.min(slow, s.speed)
+    assert(!s.ground && !s.broken)
+  }
+  return { low, dip, highest, slow, gain: z - s.z }
+}
+const cruise = create(model, { altitude: 25, speed: 12.7, pitchDeg: 1.4 })
+cruise.omega = 760
+fly(cruise, 0.52, 18)
+const levelRun = fly(cruise, 0.52, 10)
+console.log('Cruise, m/s', cruise.speed, levelRun.gain / 10)
+assert(Math.abs(levelRun.gain) < 1 && cruise.speed > 12 && cruise.speed < 14)
+const climb = fly(cruise, 1, 7)
+console.log('Full power from cruise', climb)
+assert(climb.dip < -1 && climb.dip > -6 && climb.low > -1 && climb.gain > 10 && climb.slow > 9)
+
+const glide = create(model, { altitude: 100, speed: 11.6 })
+fly(glide, 0, 20)
+const x = glide.x, y = glide.y
+const sink = -fly(glide, 0, 12).gain / 12
+const ratio = Math.hypot(glide.x - x, glide.y - y) / (sink * 12)
+console.log('Glide, m/s, sink, ratio', glide.speed, sink, ratio)
+assert(glide.speed > 10 && glide.speed < 13 && sink > 0 && sink < 1.9 && ratio > 6.5)
+
+// Use the actual Final start and its approach trim. Extend the flaps while descending.
+// Even an abrupt go-around must clear the runway without help from the elevator.
+for (const throttle of [0.75, 1]) {
+  const s = approach(model)
+  fly(s, 0, 2, 1, 1)
+  assert(s.surfAngle.flap > 29 * rad && s.trimActive)
+  const start = -s.z, up = fly(s, throttle, 9, 1, 1)
+  console.log('Go-around', throttle, start, up)
+  assert(start + up.low > 0.5 && up.gain > 12 && up.slow > 7 && up.highest < 85)
+  assert(!s.trimActive && s.surfAngle.flap > 29 * rad)
+}
 console.log('Loriot OK')

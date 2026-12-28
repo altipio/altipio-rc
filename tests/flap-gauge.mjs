@@ -81,6 +81,14 @@ async function run(code, place) {
   await tick(60)
   assert.equal(await angle(), null, tag + ' gauge still there')
   if (code === 'en') {
+    // Check both stops on the Loriot with its 1.8 s flap servo.
+    await open(12)
+    await press('KeyV')
+    await tick(40)
+    assert.equal(await angle(), 15, tag + ' Loriot half flaps')
+    await press('KeyV')
+    await tick(40)
+    assert.equal(await angle(), 30, tag + ' Loriot full flaps')
     // Sillage, still in the hand, shows them too. Fleche has none.
     await open(2)
     await press('KeyV')
