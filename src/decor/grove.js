@@ -155,7 +155,8 @@ function imprint(atlas, objects, { hangars, pole, blocks }) {
         c.fillRect(x + (dx * i) / 10 - width / 2 - 0.3, z + (dz * i) / 10 - 4.25, width + 0.6, 8.5)
       }
     }
-    if (blocks) for (const [x, up, z, w, h, d] of blocks) {
+    if (blocks) for (const [x, up, z, w, h, d, colour] of blocks) {
+      if (colour === 'wire') continue
       for (let i = 0; i <= 8; i++) {
         const y = up + h * (i / 8 - 0.5)
         c.fillRect(x - w / 2 + dx * y, z - d / 2 + dz * y, w, d)

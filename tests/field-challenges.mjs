@@ -40,7 +40,10 @@ assert(mapOf('pylons', vinon.course).includes('cy="' + pylons.y + '"'))
 assert(mapOf('thermal', vinon.course).includes('cy="' + thermal.y + '"'))
 assert(gate.half < vinon.runway.halfLength && gate.side <= vinon.runway.halfWidth)
 assert(thermal.y - thermal.radius > 0 && thermal.y + thermal.radius < area.far)
-assert(area.near > vinon.bounds.front && area.near > vinon.pole[1] + 2)
+// The collision search extends 3 m beyond the actual fixtures. Measure
+// clearance to the surfaces, including the posts and the wire itself.
+for (const [, , y, , , depth] of vinon.blocks) assert(area.near >= y + depth / 2 + 2)
+assert(area.near > vinon.pole[1] + 2)
 for (const { x, y, h } of vinon.trees)
   assert(x + h < area.left || x - h > area.right || y + h < area.near || y - h > area.far)
 for (const { x, y, w, d } of vinon.buildings) {

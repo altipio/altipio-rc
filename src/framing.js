@@ -1,5 +1,9 @@
 import { clamp, rad } from '../physics/flight.mjs'
 
+export function pilotY(field, setback = 7) {
+  return (field?.pilotSide ?? 1) * Math.max(field?.minSetback ?? 0, setback)
+}
+
 // Angular quantities in radians. A critically damped lens anticipates closing passes.
 export function framing() {
   let field = 0,

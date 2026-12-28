@@ -37,6 +37,8 @@ export const pole = [-16, -24, 4]
 export const hangars = []
 export const pilotX = -8
 export const pilotSide = -1
+export const minSetback = 8
+export const slab = { x: pilotX, y: -7.6, width: 0.65, depth: 0.45 }
 // Evergreen oaks in the two plantations, with a few muted brown crowns.
 // Each palette runs from the shaded interior to the tips in direct sun.
 export const foliage = [
@@ -92,15 +94,16 @@ for (const [x, colour] of [[-27, '#526785'], [-24, '#8e3932'], [-12, white], [-4
     for (const axle of [-1.35, 1.35]) block(x + side * 0.81, 0.25, -34.5 + axle, 0.23, 0.5, 0.52, '#26282b')
   }
 }
-// Low green posts and wire mesh beside the paved access path.
-export const fence = [-19.15, -25, -13, 0.75]
-for (let y = fence[1]; y <= fence[2]; y += 3)
-  block(fence[0], 0.42, y, 0.055, 0.84, 0.055, '#21553b')
-// Low rail separating the parking area, with an opening at the path.
-for (const start of [-33.5, -16.5]) {
-  for (let i = 0; i <= 5; i++) block(start + 3 * i, 0.5, -31, 0.08, 1, 0.08, steel)
-  block(start + 7.5, 0.94, -31, 15, 0.05, 0.05, white)
-}
+// Leave the taxiway clear. The fence runs from its eastern edge to the
+// shelter, with 1.5 m of grass between the posts and the runway edge.
+const post = 0.036
+const first = strips[1].x + strips[1].width / 2 + post / 2
+const last = 1.3
+const line = -runway.halfWidth - 1.5 - post / 2
+for (let i = 0; i <= 6; i++)
+  block(first + (last - first) * i / 6, 0.41, line, post, 0.82, post, '#214631')
+// One collision box for the entire mesh. The renderer draws individual wires.
+block((first + last) / 2, 0.3, line, last - first, 0.6, 0.004, 'wire')
 export const bounds = {
   left: Math.min(...blocks.map(([x,,, w]) => x - w / 2)) - 3,
   right: Math.max(...blocks.map(([x,,, w]) => x + w / 2)) + 3,

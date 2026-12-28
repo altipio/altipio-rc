@@ -15,6 +15,7 @@ import { cards } from './cards.js'
 import { clubAt, placeAt, placeSheet } from './places.js'
 import { Challenge, list, mapOf, available, picture as starsOf, written as score } from './challenges.js'
 import * as home from '../physics/fields/home.mjs'
+import { pilotY } from './framing.js'
 import { view } from './view.js'
 import { diagram, layoutPicture, cornerPicture, cornerArrows } from './assistant.js'
 import { trialPose } from './trial.js'
@@ -703,10 +704,12 @@ function finishSetup() {
 }
 let series = Object.keys(functions)
 function adjust(prop, min, max, inc = 1, fn = String, action = () => {}) {
+  // A field may require more clearance than the saved pilot setback.
+  const current = () => prop === 'setback' ? Math.max(min, settings[prop]) : settings[prop]
   return [
-    () => fn(settings[prop]),
+    () => fn(current()),
     (dir) => {
-      let next = +(settings[prop] + dir * inc).toFixed(3)
+      let next = +(current() + dir * inc).toFixed(3)
       settings[prop] = next > max ? min : next < min ? max : next
       action()
       save('settings', settings)
@@ -1235,7 +1238,7 @@ function rows() {
       ),
       option(
         ui.setback,
-        adjust('setback', 7, 15, 1, (x) => lengthValue(x, display.distance === 'm' ? 0 : 1)),
+        adjust('setback', state.field?.minSetback ?? 7, 15, 1, (x) => lengthValue(x, display.distance === 'm' ? 0 : 1)),
       ),
       option(
         ui.schoolDamage,
@@ -2491,7 +2494,7 @@ function hud({ distance, groundInFrame, marker, loupe, heading }, now) {
     const range = Math.ceil(Math.max(minimum, Math.abs(s.x) * 1.12, Math.abs(s.y) * 1.65) / 50) * 50
     const scale = 93 / range
     $('pilotDot').setAttribute('cx', s.field?.pilotX ?? 0)
-    $('pilotDot').setAttribute('cy', s.site ? s.site.stand : (s.field?.pilotSide ?? 1) * settings.setback)
+    $('pilotDot').setAttribute('cy', s.site ? s.site.stand : pilotY(s.field, settings.setback))
     $('pilotDot').setAttribute('r', 3 / scale)
     $('field').setAttribute('transform', 'scale(' + scale + ')')
     $('heading').setAttribute(

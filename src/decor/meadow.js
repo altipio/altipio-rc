@@ -355,6 +355,8 @@ function grass(scene, uniforms, site, { paved }) {
     const x = (rand() - 0.5) * (near ? 22 : 187)
     const z = side * (runway.halfWidth + 0.02 + (near ? rand() ** 1.3 * 12 : rand() ** 2 * 8))
     if (site.strips && paved(site, x, z)) continue
+    const slab = site.slab
+    if (slab && Math.abs(x - slab.x) < slab.width / 2 && Math.abs(z - slab.y) < slab.depth / 2) continue
     const h = (0.04 + rand() ** 2 * 0.106) * (Math.abs(z) < runway.halfWidth + 0.35 ? 0.64 : 1)
     const width = h * 1.56
     const yaw = rand() * Math.PI
