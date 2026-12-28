@@ -15,6 +15,9 @@ export const challenges = {
     "lift": "Porté par le vent",
     "summit": "Posé au sommet"
   },
+  "area": "Restez dans le cadre vert, côté opposé au public.",
+  "outside": "Vous êtes sorti de la zone de vol.",
+  "offRunway": "Posez-vous sur la grande piste.",
   "goals": {
     "precision": "En finale, un peu haut et décalé, touchez au plus près des deux repères blancs de la piste, sans rien casser.",
     "pass": "Montez au-dessus de {climb}, puis passez entre les fanions sous {gate}, le plus vite possible.",

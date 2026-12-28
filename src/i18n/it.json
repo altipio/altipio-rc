@@ -969,6 +969,9 @@
       "lift": "Ascendenza dinamica",
       "summit": "Atterraggio in cresta"
     },
+    "area": "Resta nel riquadro verde, lontano dal pubblico.",
+    "outside": "Hai lasciato la zona di volo.",
+    "offRunway": "Atterra sulla pista principale.",
     "goals": {
       "precision": "Sei un po’ alto e fuori asse in finale. Tocca terra il più vicino possibile alle due strisce bianche senza danneggiare il modello.",
       "pass": "Sali oltre {climb}, poi passa tra le bandierine sotto i {gate}. Vince il passaggio più veloce.",

@@ -1,10 +1,12 @@
 // The sheets of the club fields: facts from fields.json, written by the build, and words from
 // the catalogue. Every club gets the same page.
+import { clubs } from '../physics/fields/clubs.mjs'
 import { number, lengthIn, lengthValue, display } from './i18n/format.js'
 
 export const places = typeof FIELDS === 'undefined' ? [] : FIELDS
 // In the hangar the club fields come after the original field and the slope.
 export const placeAt = (site) => places[site - 2]
+export const clubAt = (site) => clubs.get(placeAt(site)?.id)
 const size = (x) => (display.distance === 'ft' || Number.isInteger(x) ? 0 : 1)
 export const runwayText = (text, { length, width, heading, surface }) =>
   number(lengthIn(length), size(length)) + ' × ' + lengthValue(width, size(width)) + ' · ' +

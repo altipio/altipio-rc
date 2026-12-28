@@ -12,10 +12,9 @@ import { BACK } from './rewind.js'
 import { Hangar } from './hangar.js'
 import { copySheet, dossier, formLink, mailLink, otherKind } from './contribute.js'
 import { cards } from './cards.js'
-import { placeAt, placeSheet } from './places.js'
-import { Challenge, list, mapOf, offers, picture as starsOf, written as score } from './challenges.js'
+import { clubAt, placeAt, placeSheet } from './places.js'
+import { Challenge, list, mapOf, available, picture as starsOf, written as score } from './challenges.js'
 import * as home from '../physics/fields/home.mjs'
-import * as vinon from '../physics/fields/vinon.mjs'
 import { view } from './view.js'
 import { diagram, layoutPicture, cornerPicture, cornerArrows } from './assistant.js'
 import { trialPose } from './trial.js'
@@ -464,7 +463,7 @@ function reset(auto = false, final = false) {
   $('count').hidden = true
   trail = []
   // Placed again, the aircraft tries the same challenge again.
-  if (auto || final || challenge?.plane !== settings.plane) challenge = null
+  if (auto || final || challenge?.plane !== settings.plane || challenge?.field !== clubAt(settings.site)) challenge = null
   challenge?.renew()
   celebrated = 0
   final ||= !!challenge?.final
@@ -486,7 +485,8 @@ function reset(auto = false, final = false) {
     final,
     aside: challenge?.aside,
     aloft: challenge?.aloft,
-    field: !tuning && settings.site === 2 ? 'vinon' : null,
+    field: tuning ? null : clubAt(settings.site)?.id,
+    contest: !!challenge,
     site: !tuning && away() ? 'slope' : null,
     unpowered: !!challenge?.rule.silent,
     advised: cards[originals[settings.plane].category]?.slope ?? 6,
@@ -516,7 +516,7 @@ function reset(auto = false, final = false) {
   $('status').classList.toggle('slope', !!state.site)
   climbing = 0
   coach = final || state.held ? 'done' : ''
-  $('course').innerHTML = challenge ? mapOf(challenge.kind) : ''
+  $('course').innerHTML = challenge ? mapOf(challenge.kind, challenge.course) : ''
   set('model', state.a.name)
   label()
 }
@@ -814,10 +814,11 @@ const placeRows = () => {
 const reading = () => menu === 'contribute' || menu === 'place'
 // The list shows the challenges of the chosen place.
 const slopeListed = (plane) => settings.site === 1 && !!originals[plane].launch
+const listed = (plane) => list(originals[plane].category, slopeListed(plane), clubAt(settings.site))
 function openChallenges(plane, main = false) {
   challenged = plane
   fromMain = main
-  const at = list(originals[plane].category, slopeListed(plane)).findIndex(({ kind }) => plane === challenge?.plane && kind === challenge.kind)
+  const at = listed(plane).findIndex(({ kind }) => plane === challenge?.plane && kind === challenge.kind)
   open('challenges', Math.max(0, at))
 }
 function startChallenge(kind) {
@@ -825,7 +826,7 @@ function startChallenge(kind) {
   settings.plane = challenged
   save('settings', settings)
   Hangar.used(category)
-  challenge = Object.assign(new Challenge(category, kind), { plane: challenged })
+  challenge = Object.assign(new Challenge(category, kind, clubAt(settings.site)), { plane: challenged })
   reset()
   open()
 }
@@ -1047,7 +1048,7 @@ function rows() {
     ]
   if (menu === 'challenges')
     return [
-      ...list(originals[challenged].category, slopeListed(challenged)).map(({ kind, best, stars }) =>
+      ...listed(challenged).map(({ kind, best, stars }) =>
         row(challengeText.names[kind], (best == null ? '' : '<small>' + score(kind, best) + '</small> ') + starsOf(stars), () => startChallenge(kind)),
       ),
       ...(challenge ? [row(challengeText.leave, '×', () => leaveChallenge(true))] : []),
@@ -1411,7 +1412,7 @@ function rows() {
       reset(false, true)
       open()
     }),
-    ...(offers[originals[settings.plane].category] ? [row(challengeText.title, '›', () => openChallenges(settings.plane, true))] : []),
+    ...(available(originals[settings.plane].category, slopeListed(settings.plane), clubAt(settings.site)).length ? [row(challengeText.title, '›', () => openChallenges(settings.plane, true))] : []),
     ...(state.a.controls.flaps && portable
       ? [
           option(ui.flapAction, [
@@ -1543,7 +1544,7 @@ function renderMenu() {
     ui.brand +
       (menu === 'main' ? ui.pauseTitle : menu === 'sheet' || menu === 'ratings' ? ui.book : menu === 'challenges' || menu === 'result' ? challengeText.caption : reading() ? labels.hangar : ui.settings),
   )
-  set('title', menu === 'place' ? placeAt(settings.site).name : menu === 'contribute' ? contributeText.pages[offered].title : menu === 'challenges' ? titles[menu] + ' · ' + originals[challenged].name : menu === 'result' || (menu === 'main' && challenge) ? challengeText.names[challenge.kind] : titles[menu])
+  set('title', menu === 'place' ? placeAt(settings.site).name : menu === 'contribute' ? contributeText.pages[offered].title : menu === 'challenges' ? titles[menu] + ' · ' + originals[challenged].name + (placeAt(settings.site) ? ' · ' + placeAt(settings.site).name : '') : menu === 'result' || (menu === 'main' && challenge) ? challengeText.names[challenge.kind] : titles[menu])
   $('overlay').classList.toggle('challenge', menu === 'challenges' || menu === 'result')
   $('overlay').classList.toggle('showroom', menu === 'main' || menu === 'conditions' || menu === 'workshop')
   $('overlay').classList.toggle('main', menu === 'main')
@@ -1773,7 +1774,7 @@ function renderMenu() {
       foot = median ? ui.compareHint : say(sheetPage === 2 ? 'landingHint' : 'missingHint')
     }
     if (menu === 'challenges' && sticks.on) foot = challengeText.touchHint
-    if (menu === 'challenges') html += challengeNote(list(originals[challenged].category, slopeListed(challenged))[index])
+    if (menu === 'challenges') html += challengeNote(listed(challenged)[index])
     if (menu === 'result') html = challengeResult() + html
     if (menu === 'ratings') foot = say('ratingsHint')
     if (menu === 'first') html += '<p>' + [afterText.easyText, afterText.realText][index] + '</p><p>' + afterText.firstText + '</p>'
@@ -1873,10 +1874,10 @@ addEventListener('scroll', showMore, true)
 function challengeNote(chosen) {
   if (!chosen) return ''
   const { kind, limits, best } = chosen
-  const { speed } = new Challenge(originals[challenged].category, kind).wind
+  const { speed } = new Challenge(originals[challenged].category, kind, clubAt(settings.site)).wind
   return (
     '<div class="goal"><img alt="" src="' + asset('avion-' + originals[challenged].category + '.webp') + '"><div><p>' +
-    challengeText.goals[kind] + '</p><p class="limits">' +
+    challengeText.goals[kind] + (clubAt(settings.site)?.course.area ? ' ' + challengeText.area : '') + '</p><p class="limits">' +
     limits.map((value, i) => '<span>' + starsOf(i + 1) + ' ' + score(kind, value).replace(/[.,]0+ /, ' ') + '</span>').join('') +
     '</p><p class="small">' + challengeText.conditions +
     (speed ? hangarText.windOf + speedValue(speed) : hangarText.calmAir) + '. ' +
@@ -2483,9 +2484,11 @@ function hud({ distance, groundInFrame, marker, loupe, heading }, now) {
   // took time from the flight on a television, and nobody reads faster.
   if (portable && now - written < 45 && !dirty) return
   written = now
-  $('map').hidden = !settings.map || distance < 22 || settings.camera === 3 || !!(film && loupe)
+  const area = challenge?.course.area
+  $('map').hidden = (!area && (!settings.map || distance < 22 || settings.camera === 3)) || !!(film && loupe)
   if (!$('map').hidden) {
-    const range = Math.ceil(Math.max(100, Math.abs(s.x) * 1.12, Math.abs(s.y) * 1.65) / 50) * 50
+    const minimum = area ? Math.max(-area.left, area.right, area.far * 1.3) : 100
+    const range = Math.ceil(Math.max(minimum, Math.abs(s.x) * 1.12, Math.abs(s.y) * 1.65) / 50) * 50
     const scale = 93 / range
     $('pilotDot').setAttribute('cx', s.field?.pilotX ?? 0)
     $('pilotDot').setAttribute('cy', s.site ? s.site.stand : (s.field?.pilotSide ?? 1) * settings.setback)
@@ -2665,9 +2668,9 @@ function show(elapsed) {
   Object.assign(look, settings, {
     turn: hangar ? turning : null,
     // Birds always soar in front of the crest.
-    course: challenge?.kind ?? (there ? 'lift' : null),
+    course: (hangar ? null : challenge?.kind) ?? (there ? 'lift' : null),
     place: there,
-    layout: hangar ? (hangar.place === 2 ? vinon : null) : state.field,
+    layout: hangar ? clubAt(hangar.place) ?? home : state.field,
     detail: level(),
     scale: automatic() && !tuning ? auto.scale : 1,
     loupe: loupeOn(),

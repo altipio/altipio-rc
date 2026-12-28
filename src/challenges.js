@@ -4,7 +4,7 @@ import { challenges as text, number as fmt, lengthIn, lengthValue, speedValue, d
 import { load, save } from './radio.js'
 import { cards } from './cards.js'
 import { angles } from '../physics/flight.mjs'
-import { course } from '../physics/field.mjs'
+import { course as home } from '../physics/field.mjs'
 import { course as slope, crest, mark } from '../physics/hill.mjs'
 
 const { abs, hypot, max, sign, PI, sin, cos } = Math
@@ -59,23 +59,39 @@ export function written(kind, value) {
   return fmt(value, digits) + ' s'
 }
 const log = () => load('records', {}) || {}
-export const record = (category, kind) => log()[category + '.' + kind]
+// Version 0.4.0 had no field tag. Keep those keys on the original field.
+const key = (category, kind, field) => (field ? field.id + '.' : '') + category + '.' + kind
+export const record = (category, kind, field) => log()[key(category, kind, field)]
+export function available(category, away, field) {
+  return Object.entries(allOf(category, away)).filter(([kind]) =>
+    !field || (kind === 'precision' ? field.course.final && field.course.mark != null : field.course[kind]))
+}
 // Those of the field, or those of the slope.
-export const list = (category, away = false) =>
-  Object.entries(allOf(category, away)).map(([kind, limits]) => {
-    const best = record(category, kind)
+export const list = (category, away = false, field) =>
+  available(category, away, field).map(([kind, limits]) => {
+    const best = record(category, kind, field)
     return { kind, limits, best, stars: stars(kind, limits, best) }
   })
 // Stars won and stars offered by one aircraft.
-export const total = (category) => {
-  const all = [...list(category), ...list(category, true)]
+export const total = (category, field) => {
+  const all = field ? list(category, false, field) : [...list(category), ...list(category, true)]
   return [all.reduce((sum, { stars }) => sum + stars, 0), 3 * all.length]
 }
 export const picture = (n) => '<span class="stars">' + '★'.repeat(n) + '<i>' + '★'.repeat(3 - n) + '</i></span>'
 
 // The same places on the small map, in metres.
-export function mapOf(kind) {
+export function mapOf(kind, course = home) {
+  if (!course.area) return markers(kind, course)
+  const { left, right, near, far } = course.area
+  const area = `<rect x="${left}" y="${near}" width="${right-left}" height="${far-near}" fill="#64dbb122" stroke="#81efcd" stroke-dasharray="4 3"/>`
+  return area + markers(kind, course)
+}
+function markers(kind, course) {
   const dot = (x, y, r, more = '') => '<circle class="place" cx="' + x + '" cy="' + y + '" r="' + r + '"' + more + '/>'
+  if (kind === 'pass' && course.area) {
+    const { half, flag } = course.pass
+    return dot(-half, flag, 3) + dot(half, flag, 3)
+  }
   if (kind === 'pylons') return dot(-course.pylons.half, course.pylons.y, 5) + dot(course.pylons.half, course.pylons.y, 5)
   if (kind === 'thermal') return dot(course.thermal.x, course.thermal.y, 0.6 * course.thermal.radius, ' fill-opacity=".45"')
   if (kind === 'precision') return dot(course.mark, 0, 5)
@@ -85,15 +101,16 @@ export function mapOf(kind) {
 }
 
 export class Challenge {
-  constructor(category, kind) {
+  constructor(category, kind, field) {
     Object.assign(this, { category, kind, limits: { ...offers[category], ...slopes[category] }[kind], rule: kinds[kind] })
     this.away = !!this.rule.slope
-    this.course = this.away ? slope : course
+    this.field = this.away ? undefined : field
+    this.course = this.away ? slope : field?.course ?? home
     const speed = this.rule.calm ? 0 : cards[category][this.away ? 'slope' : 'wind']
     // Always the same air, so that two results can be compared.
     this.wind = { speed, fromDeg: this.away ? 270 : 0, turbulence: speed ? 0.15 : 0, seed: 271, referenceHeight: 2 }
-    if (kind === 'thermal') this.wind.thermal = course.thermal
-    this.aloft = this.rule.start === 'aloft' ? course.release : null
+    if (kind === 'thermal') this.wind.thermal = this.course.thermal
+    this.aloft = this.rule.start === 'aloft' ? this.course.release : null
     this.final = this.rule.start === 'final'
     this.aside = this.final ? this.course.final : null
     this.renew()
@@ -109,12 +126,19 @@ export class Challenge {
     if (failed) return
     value = Math.round(value * 100) / 100
     this.value = value
-    this.before = record(this.category, this.kind)
+    this.before = record(this.category, this.kind, this.field)
     this.best = this.before == null || (this.rule.less ? value < this.before : value > this.before)
-    if (this.best) save('records', { ...log(), [this.category + '.' + this.kind]: value })
+    if (this.best) save('records', { ...log(), [key(this.category, this.kind, this.field)]: value })
   }
   get stars() {
     return stars(this.kind, this.limits, this.value)
+  }
+  outside({ x, y }) {
+    const area = this.course.area
+    return area && (x < area.left || x > area.right || y < area.near || y > area.far)
+  }
+  offRunway({ x, y }) {
+    return this.field && (abs(x) > this.field.runway.halfLength || abs(y) > this.field.runway.halfWidth)
   }
   // One entry of the flight log is complete: a landing or a crash.
   landed(result, s) {
@@ -123,7 +147,13 @@ export class Challenge {
     else if (!['precision', 'short', 'summit'].includes(this.kind)) this.end(null, text.early[this.kind])
     else if (Object.keys(result.damage || {}).length) this.end(null, text.damaged)
     else if (!result.landing) this.end(null, text.crashed)
-    else if (this.kind !== 'short') this.end(hypot(result.landing.long, result.landing.y))
+    else if (this.outside(s)) this.end(null, text.outside)
+    else if (this.offRunway(result.landing) || (this.kind === 'short' && this.offRunway(s)))
+      this.end(null, text.offRunway)
+    else if (this.kind !== 'short') {
+      const along = this.field ? result.landing.x - this.course.mark : result.landing.long
+      this.end(hypot(along, result.landing.y))
+    }
     // Contests for short take-offs add the two distances.
     else if (!this.step) this.end(null, text.early.short)
     else this.end((result.run || 0) + hypot(s.x - result.landing.x, s.y - result.landing.y))
@@ -131,6 +161,8 @@ export class Challenge {
   // Once for each picture of the flight.
   watch(s, result) {
     if (this.over || s.held) return
+    if (this.outside(s)) return this.end(null, text.outside)
+    if (s.ground && this.kind === 'short' && this.offRunway(s)) return this.end(null, text.offRunway)
     const last = this.last,
       h = -s.z - s.clearance
     const now = { t: s.time, x: s.x, y: s.y, h, roll: angles(s)[0] }
@@ -140,11 +172,11 @@ export class Challenge {
     this[this.rule.as || this.kind](s, now, last, result)
   }
   precision(s, { h }) {
-    const [x, y] = this.away ? [mark.x, mark.y] : [course.mark, 0]
+    const [x, y] = this.away ? [mark.x, mark.y] : [this.course.mark, 0]
     this.text = h < 0.3 ? text.live.flare : prompt('precision', { distance: lengthValue(hypot(s.x - x, s.y - y), 0) })
   }
   pass(s, { t, x, y, h }, last) {
-    const { half, top, side } = course.pass
+    const { half, top, side } = this.course.pass
     if (this.step === 0) {
       this.text = text.live.climb
       if (h > 10) this.step = 1
@@ -172,7 +204,7 @@ export class Challenge {
     }
   }
   pylons(s, { t, x, h }, last) {
-    const { half, top, lengths } = this.away ? slope.race : course.pylons
+    const { half, top, lengths } = this.away ? slope.race : this.course.pylons
     const beyond = abs(x) > half ? sign(x) : 0
     if (this.step === 0) {
       this.text = this.away ? text.live.marker : text.live.gate
@@ -203,7 +235,7 @@ export class Challenge {
   }
   thermal(s, { t, h }, last) {
     this.since ??= t
-    const left = (this.away ? slope.lift : course.release).seconds - (t - this.since)
+    const left = (this.away ? slope.lift : this.course.release).seconds - (t - this.since)
     if (last) this.climb += (1 - Math.exp(-(t - last.t) / 0.5)) * (-s.vz - this.climb)
     this.text = prompt('thermal', {
       climb: (this.climb < 0 ? '−' : '+') + fmt(lengthIn(abs(this.climb)), 1) + ' ' + display.distance + '/s',
@@ -217,7 +249,7 @@ export class Challenge {
     if (up) this.since ??= t
     const held = this.since == null ? 0 : t - this.since
     this.text = held > 0.3 ? prompt('hold', { time: fmt(held, 1) }) : text.live.hang
-    if (held >= course.hover) this.end(course.hover)
+    if (held >= this.course.hover) this.end(this.course.hover)
     else if (!up) {
       if (held >= 1) this.end(held)
       this.since = null

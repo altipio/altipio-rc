@@ -25,3 +25,15 @@ function forest() {
   return result
 }
 export const trees = forest()
+
+// Places and limits of the challenges.
+export const course = {
+  mark: runway.aim,
+  final: { back: 32, side: -12, high: 2 },
+  pass: { half: 30, top: 4, side: 6 },
+  pylons: { half: 75, y: -25, height: 9, top: 40, lengths: 4 },
+  // Rising air: up to `strength` in the middle, sinking slowly around it.
+  thermal: { x: 25, y: -52, radius: 26, strength: 2.6 },
+  release: { x: -45, y: -30, height: 40, seconds: 90 },
+  hover: 60,
+}

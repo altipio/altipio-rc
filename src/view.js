@@ -321,11 +321,11 @@ export function view(canvas, detail) {
       display.y = site ? 1.2 : 0
     }
     const kind = settings.course ?? null
-    if (kind !== course.kind) {
+    if (kind !== course.kind || (kind && moved)) {
       course.kind = kind
       if (course.kind) {
         if (course.group) removeCourse(course.group)
-        scene.add((course.group = courseOf(course.kind)))
+        scene.add((course.group = courseOf(course.kind, layout.course)))
         cold = true
       } else course.group.visible = false // still known to the graphics chip, for the next one
     }

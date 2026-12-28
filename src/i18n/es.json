@@ -969,6 +969,9 @@
       "lift": "Ascendencia de ladera",
       "summit": "Aterrizaje en la cima"
     },
+    "area": "Vuela dentro del marco verde, lejos del público.",
+    "outside": "Has salido de la zona de vuelo.",
+    "offRunway": "Aterriza en la pista principal.",
     "goals": {
       "precision": "Llegas a la final algo alto y desviado. Toma tierra lo más cerca posible de las dos marcas blancas sin dañar el modelo.",
       "pass": "Sube por encima de {climb}. Haz la pasada entre los banderines a menos de {gate}. Gana la más rápida.",

@@ -91,9 +91,9 @@ export class Hands {
   }
 }
 
-// Take-off or hand launch, one circuit to the right hand side of the field, landing. It can also
+// Take-off or hand launch, one circuit on the chosen side of the field, landing. It can also
 // start in the air, at a later phase.
-export function tour(model, power = handling(model), phase = 0) {
+export function tour(model, power = handling(model), phase = 0, side = -1) {
   const hands = new Hands(model, power),
     { Vs } = power
   // A powerful aircraft needs less stick for the same change.
@@ -113,7 +113,7 @@ export function tour(model, power = handling(model), phase = 0) {
     flown += dt
     if (phase === 0 && h > 1.2 && v > 1.25 * Vs) phase++
     if (phase === 1 && x > 48) phase++
-    if (phase === 2 && x < 48 && y < -28) phase++
+    if (phase === 2 && x < 48 && side * y > 28) phase++
     if (phase === 3 && x < -86) phase++
     if (phase === 4 && x > -86 && abs(wrap(psi)) < 0.4) phase++
     if (phase === 5 && h < 0.13 * Vs) phase++
@@ -123,10 +123,10 @@ export function tour(model, power = handling(model), phase = 0) {
       feed = 0
     if (phase === 2 || phase === 4) {
       const offset = x - (phase === 2 ? 48 : -86),
-        away = hypot(y + R, offset)
-      course = atan2(y + R, offset) - PI / 2 - atan((away - R) / (1.7 * over))
-      feed = -atan((over * over) / (R * g))
-    } else if (phase === 3) course = PI + atan((y + 2 * R) / (2.4 * over))
+        away = hypot(y - side * R, offset)
+      course = atan2(y - side * R, offset) + side * PI / 2 + side * atan((away - R) / (1.7 * over))
+      feed = side * atan((over * over) / (R * g))
+    } else if (phase === 3) course = PI + atan((y - side * 2 * R) / (2.4 * over))
     else course = -atan(y / (2.4 * over))
     const wind = s.wind.speed || 0,
       from = (s.wind.fromDeg || 0) * rad

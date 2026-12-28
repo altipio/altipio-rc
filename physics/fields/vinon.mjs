@@ -12,6 +12,22 @@ function strip(x, y, length, width, degrees) {
   const a = degrees * Math.PI / 180
   return { x, y, length, width, c: Math.cos(a), s: Math.sin(a) }
 }
+// The public, equipment and road are on the negative-y side. Keep the
+// circuit on the opposite side and stop short of the road to the east.
+export const id = 'vinon'
+export const course = {
+  area: { left: -195, right: 142, near: -4.5, far: 145 },
+  start: -40,
+  mark: -26,
+  final: { back: 32, side: 12, high: 2 },
+  pass: { half: 30, top: 4, side: 4.5, flag: 5.5 },
+  pylons: { half: 75, y: 54, height: 9, top: 40, lengths: 4 },
+  thermal: { x: 25, y: 56, radius: 26, strength: 2.6 },
+  release: { x: -45, y: 34, height: 40, seconds: 90 },
+  hover: 60,
+  rolls: true,
+  short: true,
+}
 export const strips = [
   strip(-18.5, 27.3, 69, 7.5, 46.5),
   strip(-18, -17.5, 25, 2, 90),

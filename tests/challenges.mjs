@@ -1,7 +1,7 @@
 // Every challenge is flown here by a program that only moves the sticks. It proves that each one
 // can be done, that one star is easy, and that the values shown are those of the flight.
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
 import { availableParallelism } from 'node:os'
 
@@ -12,7 +12,10 @@ const { begin, Session } = await import('../src/session.js')
 const { Hands, handling, tour } = await import('../physics/navigator.mjs')
 const { angles, clamp, g } = await import('../physics/flight.mjs')
 const { soar, usual } = await import('../physics/soarer.mjs')
-const { course } = await import('../physics/field.mjs')
+const vinon = await import('../physics/fields/vinon.mjs')
+const field = (isMainThread ? process.argv.includes('--vinon') : workerData.vinon) ? vinon : undefined
+const { course } = field ?? await import('../physics/fields/home.mjs')
+const side = Math.sign(course.pylons.y)
 const { abs, atan, atan2, hypot, sin, cos, sqrt, PI, min, max } = Math
 const wrap = (x) => atan2(sin(x), cos(x))
 const model = (name) => JSON.parse(readFileSync(new URL('../avions/' + name + '.json', import.meta.url)))
@@ -49,10 +52,10 @@ const pilots = {
     }
   },
   pass(m, h) {
-    const usual = tour(m, h),
+    const usual = tour(m, h, 0, side),
       hands = new Hands(m, h)
     let leg = 0,
-      drift = 0
+      drift = field && m.category === 'fleche' ? 4 : 0
     return (s) => {
       const c = usual(s),
         height = -s.z - s.clearance,
@@ -60,15 +63,15 @@ const pilots = {
       if (!leg && c.phase < 3) return c
       leg ||= 1
       if (leg === 1 && s.x < -135) leg = 2
-      if (leg === 2 && s.x > -135 && s.y > -20) leg = 3
-      const [heading, feed] = leg === 2 ? circle(s, -135, -R, R, -1) : [line(s, leg === 1 ? -2 * R : -drift, leg === 1 ? -1 : 1), 0]
+      if (leg === 2 && s.x > -135 && side * s.y < 20) leg = 3
+      const [heading, feed] = leg === 2 ? circle(s, -135, side * R, R, side) : [line(s, leg === 1 ? side * 2 * R : -drift, leg === 1 ? -1 : 1), 0]
       if (leg === 3) drift = clamp(drift + 0.0008 * s.y, -8, 8)
       const climb = clamp(1.2 * ((leg < 3 ? 16 : s.x < 32 ? 2.2 : 25) - height), -5, 5)
       return { ...hands.climb(s, steer(s, h, heading, feed, leg === 3 ? 0.5 : 1), climb), throttle: leg === 3 ? 1 : clamp(0.4 + 0.1 * (1.7 * h.Vs - s.speed), 0, 1) }
     }
   },
   pylons(m, h) {
-    const usual = tour(m, h),
+    const usual = tour(m, h, 0, side),
       hands = new Hands(m, h)
     let far = 0
     const { half, y } = course.pylons
@@ -79,12 +82,12 @@ const pilots = {
       const height = -s.z - s.clearance
       const R = clamp(s.speed ** 2 / (g * 2.6), 12, 40)
       const turn = half + 2
-      if (far === 1 && s.x < turn && s.y < y) far = 2
+      if (far === 1 && s.x < turn && side * (s.y - y) > 0) far = 2
       if (far === 2 && s.x < -turn) far = 3
-      if (far === 3 && s.x > -turn && s.y > y) far = 4
+      if (far === 3 && s.x > -turn && side * (s.y - y) < 0) far = 4
       if (far === 4 && s.x > turn) far = 1
-      const [heading, feed] = far === 1 ? circle(s, turn, y, R, -1) : far === 3 ? circle(s, -turn, y, R, -1) : [line(s, far === 2 ? y - R : y + R, far === 2 ? -1 : 1), 0]
-      return { ...hands.climb(s, steer(s, h, heading, feed, far % 2 ? 1.2 : 0.6), clamp(0.8 * (18 - height), -4, 5)), throttle: s.speed > 3.7 * h.Vs ? 0.5 : 1 }
+      const [heading, feed] = far === 1 ? circle(s, turn, y, R, side) : far === 3 ? circle(s, -turn, y, R, side) : [line(s, far === 2 ? y + side * R : y - side * R, far === 2 ? -1 : 1), 0]
+      return { ...hands.climb(s, steer(s, h, heading, feed, far % 2 ? 1.2 : 0.6), clamp(0.8 * (18 - height), -4, 5)), throttle: field && s.speed > 30 ? 0.24 : s.speed > 3.7 * h.Vs ? 0.5 : 1 }
     }
   },
   thermal(m, h) {
@@ -101,7 +104,7 @@ const pilots = {
     }
   },
   rolls(m, h) {
-    const usual = tour(m, h),
+    const usual = tour(m, h, 0, side),
       hands = new Hands(m, h)
     let phase = 0
     return (s) => {
@@ -110,20 +113,20 @@ const pilots = {
       if (phase === 0 && c.phase < 1) return c
       phase ||= 1
       const [, pitch] = angles(s)
-      if (phase === 1 && (height > 30 || abs(s.x) > 90)) phase = 2
+      if (phase === 1 && (height > 30 || abs(s.x) > (field ? 66 : 90))) phase = 2
       if (phase === 2 && pitch > 0.3 && s.speed > 1.7 * h.Vs) phase = 3
       if (phase === 1) return { ...hands.climb(s, steer(s, h, line(s, 0, 1), 0, 0.5), 0.35 * h.Vs), throttle: 1 }
       if (phase === 2) return { ...hands.sticks(s, 0, 0.35), throttle: 1 }
       return { aileron: 1, elevator: 0, rudder: 0, throttle: 0.7 }
     }
   },
-  short: (m, h) => tour(m, h),
+  short: (m, h) => tour(m, h, 0, side),
   // The slope: the pilot of the demonstration, told where to fly.
   race: (m, h) => soar(m, h, { seconds: 999, boost: 1.6, beat: { half: 50, y: -9, height: 2 } }),
   lift: (m, h) => soar(m, h, { seconds: 999, pace: 1.35, beat: { ...usual, y: -20, height: 90 } }),
   summit: (m, h) => soar(m, h, { phase: 3 }),
   hover(m, h) {
-    const usual = tour(m, h),
+    const usual = tour(m, h, 0, side),
       hands = new Hands(m, h)
     let leg = 0,
       gas = 0.4
@@ -155,13 +158,17 @@ const pilots = {
 // Fly at 60 pictures each second, as the page does.
 export function fly(category, kind, { log = false, pace = 1 / 60, alone = false } = {}) {
   const m = model(category),
-    challenge = new Challenge(category, kind)
-  const state = begin({ model: m, wind: challenge.wind, final: challenge.final, aside: challenge.aside, aloft: challenge.aloft, site: challenge.away ? 'slope' : null, unpowered: challenge.rule.silent, guarded: false, brake: m.propulsion.brake })
+    challenge = new Challenge(category, kind, field)
+  const state = begin({ model: m, field: field?.id, contest: true, wind: challenge.wind, final: challenge.final, aside: challenge.aside, aloft: challenge.aloft, site: challenge.away ? 'slope' : null, unpowered: challenge.rule.silent, guarded: false, brake: m.propulsion.brake })
+  const path = []
+  assert.equal(state.field?.id, field?.id)
   const session = new Session(state)
   session.pilot = alone ? () => ({ throttle: 0 }) : pilots[kind](m, handling(m))
   for (let t = 0, i = 0; t < 220 && !challenge.over; t += pace, i++) {
     let done
     const cmd = session.advance(pace, {}, (result) => (done = result))
+    if (process.env.TRACKS && !alone && i % 6 === 0)
+      path.push([state.x, state.y, -state.z].map(x => +x.toFixed(2)))
     challenge.watch(state, session.recorder.result)
     if (done && !done.goAround) challenge.landed(done, state)
     if (log && i % Math.round((+process.argv[4] || 0.5) / pace) === 0) {
@@ -170,31 +177,36 @@ export function fly(category, kind, { log = false, pace = 1 / 60, alone = false 
     }
     if (state.broken && !done) break
   }
-  return { category, kind, value: challenge.value, failed: challenge.failed, stars: challenge.stars, stored: record(category, kind) }
+  if (process.env.TRACKS && !alone)
+    writeFileSync(process.env.TRACKS + '/' + category + '-' + kind + '.json', JSON.stringify(path))
+  return { category, kind, value: challenge.value, failed: challenge.failed, stars: challenge.stars, x: state.x.toFixed(1), y: state.y.toFixed(1), stored: record(category, kind, field) }
 }
 if (!isMainThread) {
-  for (const [category, kind] of workerData) {
+  for (const [category, kind] of workerData.work) {
     // An aircraft left alone must not win what starts in the air.
     const alone = ['precision', 'thermal', 'summit'].includes(kind) ? fly(category, kind, { alone: true }) : null
     parentPort.postMessage({ ...fly(category, kind), alone })
   }
-} else if (process.argv[3]) console.log(fly(process.argv[2], process.argv[3], { log: true }))
+} else if (process.argv[3] && process.argv[2] !== '--vinon') console.log(fly(process.argv[2], process.argv[3], { log: true }))
 else {
-  const all = Object.keys(offers).map((c) => [c, { ...offers[c], ...slopes[c] }])
+  const all = Object.keys(offers).map((c) => [c, field ? offers[c] : { ...offers[c], ...slopes[c] }])
   const work = all.flatMap(([c, own]) => Object.keys(own).map((k) => [c, k]))
-  assert.equal(work.length, 40)
+  assert.equal(work.length, field ? 29 : 40)
   const limitsOf = Object.fromEntries(all)
   // Both places keep separate names, so that their records never mix.
   for (const c in slopes) for (const k in slopes[c]) assert(kinds[k].slope && !offers[c][k])
-  const n = min(5, availableParallelism())
+  const n = min(Number(process.env.FLIGHT_WORKERS || 5), availableParallelism())
   const results = (
     await Promise.all(
       Array.from({ length: n }, (_, i) => {
         const mine = work.filter((_, j) => j % n === i)
         return new Promise((resolve, reject) => {
           const out = [],
-            worker = new Worker(new URL(import.meta.url), { workerData: mine })
-          worker.on('message', (r) => out.push(r))
+            worker = new Worker(new URL(import.meta.url), { workerData: { work: mine, vinon: !!field } })
+          worker.on('message', (r) => {
+            out.push(r)
+            if (process.env.TRACE) console.log(r.category, r.kind, r.value, r.failed, r.x, r.y, r.stars)
+          })
           worker.on('error', reject)
           worker.on('exit', () => resolve(out))
         })

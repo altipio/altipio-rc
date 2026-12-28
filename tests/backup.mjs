@@ -50,6 +50,7 @@ try {
     const map = Object.fromEntries(
       ['aileron', 'elevator', 'throttle', 'rudder'].map((n, index) => [n, { index, low: -1, high: 1, center: 0 }]),
     )
+    localStorage.setItem('volrc.records', JSON.stringify({ 'alouette.pass': 81, 'vinon.alouette.pass': 96 }))
     localStorage.setItem('volrc.radio.test', JSON.stringify({ mode: 1, type: 'rc', map }))
     localStorage.setItem('volrc.display', JSON.stringify({language:'fr',distance:'m',speed:'km/h'}))
     localStorage.setItem('volrc.workshop.Alouette', JSON.stringify({ span: 5 }))

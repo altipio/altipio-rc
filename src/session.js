@@ -1,4 +1,5 @@
-import * as vinon from '../physics/fields/vinon.mjs'
+import { clubs } from '../physics/fields/clubs.mjs'
+import { runway } from '../physics/fields/home.mjs'
 // One flight, from its first state to its log entry. The page and the flight worker
 // both run this code, so the location of the calculation cannot change a flight.
 import { create, ready, release, step, dt } from '../physics/flight.mjs'
@@ -13,7 +14,7 @@ import { Memory } from './rewind.js'
 
 // Air of the demonstration on the slope: enough for each aircraft to stay up.
 const breeze = (speed) => ({ speed, fromDeg: 270, turbulence: 0.15, seed: 3, referenceHeight: 2 })
-export function begin({ model, solution, demo, habits, final, aside, aloft, wind, brake, guarded, steady, site, field, unpowered, advised }) {
+export function begin({ model, solution, demo, habits, final, aside, aloft, wind, brake, guarded, steady, site, field, unpowered, advised, contest }) {
   if (solution) prepareApproach(model, solution)
   let s
   if (final) {
@@ -47,7 +48,12 @@ export function begin({ model, solution, demo, habits, final, aside, aloft, wind
     if (demo) s.wind = { speed: 0, fromDeg: 0, turbulence: 0 }
     else if (!s.a.prop.folding) s.brake = brake
   }
-  if (!site && field === 'vinon') s.field = vinon
+  const layout = !site && clubs.get(field)
+  if (layout) {
+    s.field = layout
+    if (contest && final) s.x += layout.course.mark - runway.aim
+    else if (contest && !aloft) s.x = layout.course.start
+  }
   s.protectedGear = guarded
   s.steady = !!steady
   // On the slope the motor may stay silent after the throw.

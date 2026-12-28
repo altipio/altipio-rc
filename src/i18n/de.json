@@ -969,6 +969,9 @@
       "lift": "Hangaufwind",
       "summit": "Landung auf dem Plateau"
     },
+    "area": "Bleib im grünen Rahmen, vom Publikum abgewandt.",
+    "outside": "Du hast den Flugbereich verlassen.",
+    "offRunway": "Lande auf der Hauptbahn.",
     "goals": {
       "precision": "Du bist im Endanflug etwas zu hoch und seitlich versetzt. Setze dicht an den beiden weißen Markierungen auf. Das Modell muss heil bleiben.",
       "pass": "Steige über {climb}. Fliege dann unter {gate} möglichst schnell zwischen den Fahnen über die Piste.",

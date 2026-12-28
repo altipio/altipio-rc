@@ -1,7 +1,7 @@
 // What a challenge adds to the field: two pylons, two pennants, or birds in the rising air.
 import * as T from 'three'
-import { tube, dispose } from './decor/shapes.js'
-import { course } from '../physics/field.mjs'
+import { mesh, tube, dispose } from './decor/shapes.js'
+import { laid } from './decor/meadow.js'
 import { course as slope, crest } from '../physics/hill.mjs'
 
 const red = 0xd8392b,
@@ -15,10 +15,16 @@ function pennant(group, material, x, y, height, size) {
   flag.position.set(x, height, y)
   group.add(flag)
 }
-export function courseOf(kind) {
+export function courseOf(kind, course) {
   const group = new T.Group()
   const colors = [paint(red), paint(white)]
-  if (kind === 'pylons') {
+  if (kind === 'precision' && course.area) {
+    const paint = laid(new T.MeshBasicMaterial({ color: white }))
+    for (const side of [-1, 1]) {
+      const strip = new T.PlaneGeometry(0.9, 2.4).rotateX(-Math.PI / 2)
+      mesh(group, strip, paint, course.mark, 0, side * 2.35).renderOrder = -3
+    }
+  } else if (kind === 'pylons') {
     const { half, y, height } = course.pylons
     for (const x of [-half, half]) {
       const bands = 6
@@ -27,10 +33,10 @@ export function courseOf(kind) {
       pennant(group, colors[0], x, y, height, 1.5)
     }
   } else if (kind === 'pass') {
-    const { half, top, side } = course.pass
+    const { half, top, side, flag = -side - 1 } = course.pass
     for (const x of [-half, half]) {
-      tube(group, colors[1], [x, 0, -side - 1], [x, top, -side - 1], 0.045, 0.035, 8)
-      pennant(group, colors[0], x, -side - 1, top, 0.8)
+      tube(group, colors[1], [x, 0, flag], [x, top, flag], 0.045, 0.035, 8)
+      pennant(group, colors[0], x, flag, top, 0.8)
     }
   } else if (kind === 'race') {
     for (const x of [-slope.race.half, slope.race.half]) {
@@ -77,7 +83,7 @@ export function courseOf(kind) {
     group.userData.update(0)
   }
   group.traverse((o) => {
-    if (o.isMesh) o.castShadow = kind !== 'thermal' && kind !== 'lift'
+    if (o.isMesh) o.castShadow = kind !== 'precision' && kind !== 'thermal' && kind !== 'lift'
   })
   return group
 }

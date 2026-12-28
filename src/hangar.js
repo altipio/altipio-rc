@@ -3,9 +3,9 @@ import { buildAircraft } from '../physics/aircraft.js'
 import { asset } from './device.js'
 import { load, save } from './radio.js'
 import { cards, levelOf } from './cards.js'
-import { offers, total } from './challenges.js'
+import { available, total } from './challenges.js'
 import { kinds } from './contribute.js'
-import { places, placeAt } from './places.js'
+import { clubAt, places, placeAt } from './places.js'
 
 const types = Object.keys(text.types)
 const rows = ['level', 'type', 'list', 'actions', 'place']
@@ -83,7 +83,7 @@ export class Hangar {
   }
   actions() {
     if (this.adding) return kinds
-    return ['fly', 'advised', ...(offers[this.originals[this.index]?.category] ? ['challenge'] : []), 'demo', 'workshop', ...(placeAt(this.selectedPlace()) ? ['about'] : [])]
+    return ['fly', 'advised', ...(available(this.originals[this.index]?.category, this.away(), clubAt(this.selectedPlace())).length ? ['challenge'] : []), 'demo', 'workshop', ...(placeAt(this.selectedPlace()) ? ['about'] : [])]
   }
   // Come back to one aircraft, with one of its actions ready.
   offer(kind) {
@@ -254,7 +254,7 @@ export class Hangar {
       { name, category, designer, contributed } = this.originals[i],
       { difficulty } = this.card(i)
     const [kind, character] = characters[category] || ['', ''],
-      [won, all] = total(category)
+      [won, all] = total(category, clubAt(this.selectedPlace()))
     const badge = (type, label) => '<em class="' + type + '">' + label + '</em>'
     who.innerHTML =
       '<strong>' + name + '</strong><span>' + kind + '</span>' +

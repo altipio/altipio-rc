@@ -969,6 +969,9 @@
       "lift": "Ridge lift",
       "summit": "Top landing"
     },
+    "area": "Stay inside the green box, away from spectators.",
+    "outside": "You left the flying area.",
+    "offRunway": "Land on the main runway.",
     "goals": {
       "precision": "You’re high and off the centreline on final. Touch down as close as you can to the two white bars without damaging the model.",
       "pass": "Climb above {climb}, then fly between the flags along the runway below {gate}. Fastest pass wins.",
