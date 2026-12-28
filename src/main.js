@@ -10,6 +10,7 @@ import { begin, actions, Session } from './session.js'
 import { Remote } from './remote.js'
 import { BACK } from './rewind.js'
 import { Hangar } from './hangar.js'
+import { copySheet, dossier, formLink, mailLink, otherKind } from './contribute.js'
 import { cards } from './cards.js'
 import { Challenge, list, mapOf, offers, picture as starsOf, written as score } from './challenges.js'
 import { view } from './view.js'
@@ -29,6 +30,7 @@ import {
   lengthValue, speedValue, lengthIn, speedIn, number,
   workshopText,
   hangar as hangarText,
+  contribute as contributeText,
   challenges as challengeText,
   slope as slopeText,
   categories,
@@ -719,6 +721,7 @@ function fromHangar(what) {
     save('settings', settings)
   }
   if (!what) return renderMenu()
+  if (what === 'aircraft' || what === 'field') return openContribution(what)
   if (what === 'challenge') return openChallenges(hangar.index)
   settings.plane = hangar.index
   const there = hangar.away(),
@@ -731,6 +734,42 @@ function fromHangar(what) {
   open(what === 'workshop' ? 'workshop' : '')
   if (what === 'advised') notify(hangarText.adviceUsed, 3)
   else if (what === 'fly' && there) notify(slopeText.welcome, 6)
+}
+// What to provide for an aircraft or a club field, between the square of the hangar and a form.
+let offered = 'aircraft'
+function openContribution(kind) {
+  offered = kind
+  copied = false
+  unopened = ''
+  open('contribute')
+}
+function closeContribution() {
+  openHangar(hangarFrom)
+  hangar.offer(offered)
+  renderMenu()
+}
+// `part` is the section of the page above the row.
+const contributionRows = () => {
+  const { form, mail, copy, pages } = contributeText,
+    form_ = formLink(offered),
+    write = mailLink(contributeText, offered),
+    other = otherKind(offered),
+    inside = (part, list) => list.map((item) => ({ ...item, part }))
+  return [
+    ...inside(1, linked
+      ? [
+          row(form, '↗', () => visit(form_, form_.replace(/^https:\/\//, ''))),
+          ...(write ? [row(mail, '›', () => (location.href = write))] : []),
+          row(copy, copied ? '✓' : '', () =>
+            copySheet(contributeText, offered).then((done) => {
+              copied = done
+              if (menu === 'contribute') renderMenu()
+            })),
+        ]
+      : []),
+    ...inside(2, linked ? supportRows() : []),
+    ...inside(3, [row(pages[other].title, '›', () => openContribution(other)), row(ui.back, '←', closeContribution)]),
+  ]
 }
 // The list shows the challenges of the chosen place.
 const slopeListed = (plane) => !!settings.site && !!originals[plane].launch
@@ -944,6 +983,7 @@ const freshAircraft = () => {
   return n ? '<small>' + n + ' ' + hangarText.freshCount[+(n > 1)] + '</small> ' : ''
 }
 function rows() {
+  if (menu === 'contribute') return contributionRows()
   if (menu === 'guide') return [row(ui.back, '←', () => openAt('extras', labels.guide))]
   if (menu === 'install') return [row(ui.back, '←', () => openAt('extras', labels.install))]
   if (menu === 'share') return [...shareRows(), row(ui.back, '←', () => openAt('extras', ui.share))]
@@ -1457,14 +1497,15 @@ function renderMenu() {
   set(
     'caption',
     ui.brand +
-      (menu === 'main' ? ui.pauseTitle : menu === 'sheet' || menu === 'ratings' ? ui.book : menu === 'challenges' || menu === 'result' ? challengeText.caption : ui.settings),
+      (menu === 'main' ? ui.pauseTitle : menu === 'sheet' || menu === 'ratings' ? ui.book : menu === 'challenges' || menu === 'result' ? challengeText.caption : menu === 'contribute' ? labels.hangar : ui.settings),
   )
-  set('title', menu === 'challenges' ? titles[menu] + ' · ' + originals[challenged].name : menu === 'result' || (menu === 'main' && challenge) ? challengeText.names[challenge.kind] : titles[menu])
+  set('title', menu === 'contribute' ? contributeText.pages[offered].title : menu === 'challenges' ? titles[menu] + ' · ' + originals[challenged].name : menu === 'result' || (menu === 'main' && challenge) ? challengeText.names[challenge.kind] : titles[menu])
   $('overlay').classList.toggle('challenge', menu === 'challenges' || menu === 'result')
   $('overlay').classList.toggle('showroom', menu === 'main' || menu === 'conditions' || menu === 'workshop')
   $('overlay').classList.toggle('main', menu === 'main')
   $('overlay').classList.toggle('workbench', menu === 'workshop')
   $('overlay').classList.toggle('aircraft', menu === 'hangar')
+  $('overlay').classList.toggle('adding', !!hangar?.adding)
   $('overlay').classList.toggle('trial', !!trial)
   $('overlay').classList.toggle('wide', menu === 'diag' || menu === 'tuning')
   const a = workshop?.preview.a ?? state.a
@@ -1474,7 +1515,7 @@ function renderMenu() {
     (categories[a.json.category] || ui.rc) +
       '   /   ' +
       lengthValue(a.wing.span, 2) + '   /   ' +
-      Math.round(1000 * a.mass) +
+      number(1000 * a.mass) +
       ui.grams,
   )
   $('overlay').classList.toggle('logbook', menu === 'sheet')
@@ -1640,6 +1681,16 @@ function renderMenu() {
       if (!linked) html = '<p><strong>' + gameAddress + '</strong></p>' + html
       foot = say('escapeHint')
     }
+    if (menu === 'contribute') {
+      // The text, with the rows of each section under it.
+      const items = rows()
+      html = [...dossier(contributeText, offered, linked ? '' : gameAddress + '/?contribute=' + offered), '']
+        .map((part, i) => (part && part.outerHTML) +
+          (i === 2 && !linked ? supportPages.map(({ address }) => '<p>' + address + '</p>').join('') : '') +
+          lines.filter((_, k) => items[k].part === i).join(''))
+        .join('')
+      foot = sticks.on ? '' : contributeText[television || remoteUsed ? 'pageRemoteKeys' : 'pageKeys']
+    }
     if (menu === 'guide') {
       html += firstFlight(labels, television).outerHTML
       foot = say('escapeHint')
@@ -1733,7 +1784,8 @@ function renderMenu() {
   if (sticks.on && shown.split(' ')[0] !== menu) $('content').scrollTop = 0
   // The last row brings the text below it.
   if (!sticks.on && menu !== 'credits' && $('content').lastElementChild?.tagName === 'P' && index === rows().length - 1 && shown !== place) $('content').scrollTop = 1e5
-  if (!sticks.on || shown !== place)
+  // This page is read from its top, its rows come after the text.
+  if ((!sticks.on || shown !== place) && (menu !== 'contribute' || shown.split(' ')[0] === menu))
     document.querySelector('.row.active')?.scrollIntoView({ block: 'nearest' })
   shown = place
   showMore()
@@ -1744,7 +1796,7 @@ function renderMenu() {
     $('navSkip').hidden = !(menu === 'bind' && sequence)
     set('navBack', menu === 'main' ? ui.closeMenu : ui.backButton)
   }
-  if (copied) foot = ui.shareCopied
+  if (copied) foot = menu === 'contribute' ? contributeText.copied : ui.shareCopied
   if (unopened) foot = ui.supportOpen + unopened
   // Every page says which stick answers.
   if (configured() && !sticks.on && !trial && !['diag', 'calibration', 'modes'].includes(menu) && !foot.includes(ui.choose))
@@ -1988,6 +2040,10 @@ function action(key) {
         closeHangar()
         return
       }
+      if (menu === 'contribute') {
+        closeContribution()
+        return
+      }
       if (menu === 'result') {
         leaveChallenge()
         return
@@ -2048,6 +2104,34 @@ function action(key) {
       return
     }
     const item = items[index]
+    // The arrows read the text, and choose among the rows that are on screen.
+    if (menu === 'contribute' && ['ArrowDown', 'ArrowUp', 'Enter'].includes(key)) {
+      const area = television || sticks.on ? $('content') : document.querySelector('article'),
+        lines = [...document.querySelectorAll('.row')],
+        { top, bottom } = area.getBoundingClientRect(),
+        seen = (i) => {
+          const box = lines[i]?.getBoundingClientRect()
+          return box && box.top >= top - 1 && box.bottom <= bottom + 1
+        },
+        next = index + (key === 'ArrowDown' ? 1 : -1)
+      if (key !== 'Enter' && !(seen(index) && seen(next))) {
+        const before = area.scrollTop
+        area.scrollBy(0, key === 'ArrowDown' ? 110 : -110)
+        // The nearest row on screen is the chosen one.
+        const visible = lines.map((_, i) => i).filter(seen)
+        if (visible.length && !visible.includes(index)) index = key === 'ArrowDown' ? visible[0] : visible.at(-1)
+        else if (seen(index) && seen(next) && area.scrollTop === before) index = next
+        document.querySelector('.row.active')?.classList.remove('active')
+        lines[index].classList.add('active')
+        shown = menu + ' ' + index
+        return
+      }
+      // A row out of sight is shown before it can be pressed.
+      if (key === 'Enter' && !seen(index)) {
+        lines[index].scrollIntoView({ block: 'center' })
+        return
+      }
+    }
     if (key === 'ArrowDown' || key === 'ArrowUp') {
       let order = items.map((_, i) => i)
       const logos = order.filter((i) => items[i].icon)

@@ -11,6 +11,9 @@ import { handling } from './physics/navigator.mjs'
 import { build } from 'esbuild'
 import { chmodSync, mkdirSync, copyFileSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 const output = process.env.BUILD_DIR || 'dist'
+// The pages only receive the list of the languages, not the code that reads the folder.
+const plugins = [{ name: 'languages', setup: (build) => build.onLoad({ filter: /i18n[\\/]list\.js$/ }, () =>
+  ({ contents: 'export default ' + JSON.stringify(languages) })) }]
 const notices = ['LICENSE', 'NOTICE']
 // A television keeps its first WebView for years when its store no longer updates it.
 const target = 'chrome87'
@@ -26,10 +29,10 @@ const data = JSON.stringify(fleet).replaceAll('<', '\\u003c')
 const approaches = JSON.stringify(fleet.map((model) => prepareApproach(model)))
 const habits = JSON.stringify(fleet.map((model, i) => (i ? handling(model) : null)))
 const released = readReleases(readCatalog('fr').news)
-const { funding } = JSON.parse(readFileSync('package.json', 'utf8'))
-const define = { RELEASES: JSON.stringify(released), SUPPORT_PAGES: JSON.stringify(funding), SHARING: JSON.stringify({ site, networks, copyIcon }) }
+const { funding, bugs, contact = '' } = JSON.parse(readFileSync('package.json', 'utf8'))
+const define = { RELEASES: JSON.stringify(released), SUPPORT_PAGES: JSON.stringify(funding), SHARING: JSON.stringify({ site, networks, copyIcon }), CONTRIBUTE: JSON.stringify({ issues: bugs, contact }) }
 const support = { SUPPORTERS: JSON.stringify(readSupporters()) }
-const boot = await build({ entryPoints:['src/start.js'], define, bundle:true, minify:true, write:false, target })
+const boot = await build({ entryPoints:['src/start.js'], define, plugins, bundle:true, minify:true, write:false, target })
 const template = readFileSync('src/index.html', 'utf8')
   .replaceAll('__NAME__', name)
   .replaceAll('__SITE__', site)
@@ -42,6 +45,7 @@ copyFileSync('src/style.css', output + '/style.css')
 await build({
   entryPoints: ['src/main.js'],
   define: { ...define, ...support, SITE_BUILD: 'true' },
+  plugins,
   bundle: true,
   minify: true,
   target,
@@ -54,6 +58,7 @@ if (!readFileSync('notices/three.txt').equals(readFileSync('node_modules/three/L
 copyFileSync('node_modules/three/LICENSE', output + '/THREE-LICENSE.txt')
 await build({
   entryPoints: ['src/analysis-worker.js'],
+  plugins,
   bundle: true,
   minify: true,
   target,
@@ -61,6 +66,7 @@ await build({
 })
 await build({
   entryPoints: ['src/flight-worker.js'],
+  plugins,
   bundle: true,
   minify: true,
   target,
@@ -86,9 +92,10 @@ const manifest = {
   ],
 }
 const localized = []
+const english = complete(readCatalog('en'))
 for (const code of codes) {
   const issues = []
-  const data = complete(readCatalog(code), undefined, issues)
+  const data = complete(readCatalog(code), code === 'fr' ? undefined : english, issues)
   if (issues.length) console.warn(code, issues)
   const json = JSON.stringify({name,...data}).replaceAll('{name}', name).replaceAll('{slug}', slug)
   writeFileSync(output + '/' + code + '.js', 'window.flightLocale=' + json + '\n')

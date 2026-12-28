@@ -1,4 +1,8 @@
 {
+  "language": {
+    "label": "Deutsch",
+    "dir": "ltr"
+  },
   "ui": {
     "touchScreen": "Touchscreen",
     "stickTravel": "Knüppelweg",
@@ -1112,5 +1116,75 @@
       "USB-Sender, Fernbedienung, Touch, Werkstatt und Spielen ohne Netz.",
       "Fünf Sprachen und Sicherung Ihrer Einstellungen."
     ]
+  },
+  "contribute": {
+    "mark": "Beitrag",
+    "tile": "Deins?",
+    "tileTitle": "Dein Modell hier?",
+    "tileKind": "Modell oder Vereinsplatz",
+    "tileText": "Schlag ein Modell vor, das du kennst, oder den Platz deines Vereins. Die Seite nennt, was wir brauchen.",
+    "keys": "← → Modell · ↓ Modell oder Platz · Enter: Modell vorschlagen · Esc: zurück",
+    "remoteKeys": "← → Modell · ↓ Modell oder Platz · OK: Modell vorschlagen",
+    "pageKeys": "↑ ↓ lesen und wählen · Enter: öffnen · Esc: zurück",
+    "pageRemoteKeys": "↑ ↓ lesen und wählen · OK: öffnen · Zurück: schließen",
+    "required": "Unbedingt nötig",
+    "useful": "Hilfreich, falls vorhanden",
+    "rights": "Rechte und Privatsphäre",
+    "delay": "Dauer",
+    "delayText": "Wir versprechen keinen Termin. Das Projekt entsteht in der Freizeit: Rechne mit Wochen, manchmal Monaten. Vollständige Angaben beschleunigen die Arbeit. Manche Wünsche lassen sich nicht umsetzen.",
+    "send": "Einsenden",
+    "sendText": "Das Formular braucht ein GitHub-Konto, und alles, was du dort schreibst, ist öffentlich. Ohne Konto kopierst du das Datenblatt und füllst es aus: Jemand aus deinem Verein kann es für dich einsenden. Für Fotos und Videos gib einen Freigabelink an.",
+    "form": "Formular ausfüllen",
+    "mail": "Dem Projekt schreiben",
+    "copy": "Datenblatt kopieren",
+    "copied": "Datenblatt kopiert",
+    "onPhone": "Zum Einsenden öffne diese Seite auf einem Handy oder Computer:",
+    "supportText": "Unterstützung hilft, Zeit dafür zu finden. Sie kauft nichts: Sie garantiert weder Fertigstellung noch Termin noch Vorrang.",
+    "pages": {
+      "aircraft": {
+        "title": "Modell vorschlagen",
+        "intro": "Ein gut dokumentiertes Flugmodell kann in den Hangar kommen. Es wird neu gezeichnet und nach deinen Messwerten abgestimmt.",
+        "required": [
+          "Name und Herkunft des Modells: Bausatz, Plan oder Eigenbau",
+          "Fotos von vorn, von der Seite, von oben und unten, aus großem Abstand und gerade",
+          "Spannweite und Länge",
+          "Abflugmasse mit Akku oder Kraftstoff",
+          "Motor (Kv und Leistung) oder Turbine (Schub)",
+          "Propeller: Durchmesser, Steigung und Blattzahl",
+          "Akku: Zellenzahl und Kapazität",
+          "Schwerpunkt und der Punkt, von dem aus gemessen wird"
+        ],
+        "useful": [
+          "Ruderausschläge, Expo und Mischer",
+          "Flugvideo mit Ton: Start, Überflug, Kurven, Langsamflug, Landung",
+          "Anleitung des Herstellers: lieber die Adresse als die Datei",
+          "Flügeltiefen, Profil, Pfeilung und V-Form",
+          "Im Flug gemessene Geschwindigkeit und Stromstärke",
+          "Fotos von Rudern, Fahrwerk und Lackierung"
+        ],
+        "rights": "Sende nur eigene Bilder oder solche, deren Urheber einverstanden ist. Sie dienen als Vorlage und kommen nicht ins Spiel. Das neu gezeichnete Modell erscheint unter der MIT-Lizenz: Jeder darf es weiterverwenden. Verdecke Gesichter, Kennzeichen und Adressen. Dein Name erscheint nur mit deiner schriftlichen Zustimmung.",
+        "support": "Unterstütze die Umsetzung dieses Modells in Altipio"
+      },
+      "field": {
+        "title": "Flugplatz vorschlagen",
+        "intro": "Euer Vereinsplatz kann zur Landschaft im Spiel werden. Wir bauen ihn gemeinsam, aus deinen Bildern und freien Luftbildern.",
+        "required": [
+          "Ungefähre Lage: Ort oder Flurname, keine Privatadresse",
+          "Piste: Richtung, Länge, Breite und Belag",
+          "Standort von Piloten und Zuschauern, Flugbereiche und Sperrzonen",
+          "Fotos in Augenhöhe vom Pilotenplatz, eines je Richtung, rundherum",
+          "Zustimmung des Vereins, seinen Platz zu zeigen, und der gewünschte Name"
+        ],
+        "useful": [
+          "Langsames Video, eine volle Drehung auf der Stelle",
+          "Höhe und Entfernung von Bäumen, Hecken und Gebäuden",
+          "Gelände rund um den Platz und übliche Winde",
+          "Fotos von Hütte, Windsack und Zäunen",
+          "Eigene Luftbilder, falls der Flug erlaubt war"
+        ],
+        "rights": "Keine Bildschirmfotos von Google Maps, Google Earth oder Street View: Ihre Bedingungen verbieten, daraus eine Landschaft zu bauen. In Frankreich beginnen wir mit den Luftbildern des IGN unter der Licence Ouverte. Sende nur eigene Bilder, ohne Gesichter, Kennzeichen oder Adressen. Die Landschaft wird neu gezeichnet und erscheint unter der MIT-Lizenz. Der Vereinsname erscheint nur mit schriftlicher Zustimmung.",
+        "support": "Unterstütze die Umsetzung dieses Platzes in Altipio"
+      }
+    }
   }
 }

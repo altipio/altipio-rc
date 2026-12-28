@@ -1,6 +1,7 @@
 {
   "name": "Rafale 4S",
   "designer": "Frédéric Vau",
+  "contributed": true,
   "category": "rafale4s",
   "loadFactor": 35,
   "expo": 0.6,

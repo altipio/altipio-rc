@@ -6,4 +6,6 @@ import { ui, phaseNames, page, reportText } from './messages.js'
 import { news } from './news.js'
 import { categories } from './types.js'
 import { workshopText } from './workshop.js'
-export default { ui, phaseNames, page, reportText, categories, workshopText, hangar, characters, challenges, slope, after, news }
+import { language } from './language.js'
+import { contribute } from './contribute.js'
+export default { language, ui, phaseNames, page, reportText, categories, workshopText, hangar, characters, challenges, slope, after, news, contribute }

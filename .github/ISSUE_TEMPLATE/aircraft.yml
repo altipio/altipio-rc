@@ -1,0 +1,93 @@
+name: "Aircraft / Avion"
+description: "Suggest an aircraft for the hangar. / Proposer un avion pour le hangar."
+title: "Aircraft: "
+body:
+  - type: markdown
+    attributes:
+      value: "This form is public. No private address, phone number, face or number plate. No date is promised, and support does not guarantee delivery.\n\nCe formulaire est public. Ni adresse privée, ni téléphone, ni visage, ni plaque. Aucune date n’est promise, et un soutien ne garantit pas la livraison."
+  - type: input
+    id: model
+    attributes:
+      label: "Model and origin / Modèle et origine"
+      placeholder: "Kit, plan, own design / Kit, plan, dessin personnel"
+    validations:
+      required: true
+  - type: textarea
+    id: photos
+    attributes:
+      label: "Photos: front, side, top, bottom / Photos : face, profil, dessus, dessous"
+      description: "Drop images here, or give a sharing link. Remove the location stored in the photos. / Déposez les images ici, ou donnez un lien de partage. Retirez la position enregistrée dans les photos."
+    validations:
+      required: true
+  - type: input
+    id: size
+    attributes:
+      label: "Wingspan and length / Envergure et longueur"
+      placeholder: "1200 mm, 950 mm"
+    validations:
+      required: true
+  - type: input
+    id: mass
+    attributes:
+      label: "Flying weight / Masse en ordre de vol"
+      placeholder: "1150 g"
+    validations:
+      required: true
+  - type: input
+    id: motor
+    attributes:
+      label: "Motor or turbine / Moteur ou turbine"
+      placeholder: "Kv, W / N"
+    validations:
+      required: true
+  - type: input
+    id: propeller
+    attributes:
+      label: "Propeller / Hélice"
+      placeholder: "10 × 5, 2 blades / 2 pales"
+    validations:
+      required: false
+  - type: input
+    id: battery
+    attributes:
+      label: "Battery or fuel / Batterie ou carburant"
+      placeholder: "3S 2200 mAh"
+    validations:
+      required: true
+  - type: input
+    id: balance
+    attributes:
+      label: "Centre of gravity / Centrage"
+      placeholder: "65 mm from the leading edge at the root / du bord d’attaque à l’emplanture"
+    validations:
+      required: true
+  - type: textarea
+    id: controls
+    attributes:
+      label: "Throws, expo, mixes / Débattements, exponentiel, mixages"
+      description: "mm or degrees / mm ou degrés"
+    validations:
+      required: false
+  - type: textarea
+    id: flight
+    attributes:
+      label: "Flight video and measurements / Vidéo de vol et mesures"
+      description: "Sharing link, with sound if possible / Lien de partage, avec le son si possible"
+    validations:
+      required: false
+  - type: textarea
+    id: manual
+    attributes:
+      label: "Address of the manual, wing details / Adresse de la notice, détails de l’aile"
+      description: "A link, not the file / Un lien, pas le fichier"
+    validations:
+      required: false
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: "Rights / Droits"
+      options:
+        - label: "The images are mine, or their author agrees. / Les images sont à moi, ou leur auteur est d’accord."
+          required: true
+        - label: "The redrawn model may be published under the MIT license. / Le modèle redessiné peut être publié sous licence MIT."
+          required: true

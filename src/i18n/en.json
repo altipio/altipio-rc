@@ -1,4 +1,8 @@
 {
+  "language": {
+    "label": "English",
+    "dir": "ltr"
+  },
   "ui": {
     "touchScreen": "Touchscreen",
     "stickTravel": "Stick travel",
@@ -1112,5 +1116,75 @@
       "USB transmitter, TV remote, touch, workshop and offline play.",
       "Five languages and a backup of your settings."
     ]
+  },
+  "contribute": {
+    "mark": "Contribution",
+    "tile": "Yours?",
+    "tileTitle": "Your model here?",
+    "tileKind": "Aircraft or club field",
+    "tileText": "Suggest an aircraft you know, or the field of your club. The page lists what we need.",
+    "keys": "← → aircraft · ↓ aircraft or field · Enter: suggest an aircraft · Esc: back",
+    "remoteKeys": "← → aircraft · ↓ aircraft or field · OK: suggest an aircraft",
+    "pageKeys": "↑ ↓ read and choose · Enter: open · Esc: back",
+    "pageRemoteKeys": "↑ ↓ read and choose · OK: open · Back: close",
+    "required": "Required",
+    "useful": "Useful if you have it",
+    "rights": "Rights and privacy",
+    "delay": "Timing",
+    "delayText": "No date is promised. The project moves forward in spare time: expect weeks, sometimes months. Complete information speeds things up. Some requests will not be possible.",
+    "send": "Send it",
+    "sendText": "The form needs a GitHub account, and everything you write there is public. Without an account, copy the sheet and fill it in: somebody from your club can send it for you. For photos and videos, give a sharing link.",
+    "form": "Fill in the form",
+    "mail": "Write to the project",
+    "copy": "Copy the sheet to fill in",
+    "copied": "Sheet copied",
+    "onPhone": "To send it, open this page on a phone or a computer:",
+    "supportText": "Support helps us spend time on it. It does not buy anything: it guarantees neither delivery, nor a date, nor priority.",
+    "pages": {
+      "aircraft": {
+        "title": "Suggest an aircraft",
+        "intro": "A well-documented flying model can join the hangar. It is redrawn, then tuned to your measurements.",
+        "required": [
+          "Name of the model and where it comes from: kit, plan or your own design",
+          "Photos from the front, side, top and bottom, taken from far away and square on",
+          "Wingspan and length",
+          "Flying weight, with battery or fuel",
+          "Motor (Kv and power) or turbine (thrust)",
+          "Propeller: diameter, pitch and number of blades",
+          "Battery: cell count and capacity",
+          "Centre of gravity, and the point it is measured from"
+        ],
+        "useful": [
+          "Control throws, expo and mixes",
+          "Flight video with sound: take-off, flypast, turns, slow flight, landing",
+          "Manufacturer’s manual: give its address rather than the file",
+          "Wing chords, airfoil, sweep and dihedral",
+          "Speed and current measured in flight",
+          "Photos of the control surfaces, landing gear and colour scheme"
+        ],
+        "rights": "Send only your own images, or those of an author who agrees. They are a reference and do not go into the game. The redrawn model is published under the MIT license: anyone may reuse it. Hide faces, number plates and addresses. Your name appears only with your written consent.",
+        "support": "Support the creation of this model in Altipio"
+      },
+      "field": {
+        "title": "Suggest a flying field",
+        "intro": "Your club field can become a scenery. We build it together, from your images and open aerial views.",
+        "required": [
+          "Approximate position: town or locality, no private address",
+          "Runway: heading, length, width and surface",
+          "Where pilots and spectators stand, flying areas and no-fly areas",
+          "Eye-level photos from the pilot’s position, one per direction, all the way round",
+          "Agreement of the club to show its field, and the name to display"
+        ],
+        "useful": [
+          "Slow video, one full turn on the spot",
+          "Height and distance of trees, hedges and buildings",
+          "Terrain around the field and usual winds",
+          "Photos of the shelter, the windsock and the fences",
+          "Aerial views you took yourself, if the flight was allowed"
+        ],
+        "rights": "No screenshots of Google Maps, Google Earth or Street View: their terms forbid making a scenery from them. In France we start from the aerial photos of IGN, under the Licence Ouverte. Send only your own images, without faces, number plates or addresses. The scenery is redrawn and published under the MIT license. The name of the club appears only with its written consent.",
+        "support": "Support the creation of this field in Altipio"
+      }
+    }
   }
 }

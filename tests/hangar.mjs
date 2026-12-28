@@ -39,7 +39,7 @@ async function open(options, settings = {}) {
     advance,
     text,
     name: () => text('.who strong'),
-    shown: () => page.locator('.plane:visible b').allTextContents(),
+    shown: () => page.locator('.plane:not(.add):visible b').allTextContents(),
     closed: () => page.evaluate(() => document.getElementById('overlay').hidden),
     stored: (key) => page.evaluate((k) => JSON.parse(localStorage.getItem('volrc.' + k)), key),
     async press(...keys) {
@@ -101,6 +101,8 @@ try {
       assert((await t.text('.character')).length > 30)
       await t.tidy()
       await t.press('ArrowRight')
+      // The square to offer an aircraft stands between the last one and the first.
+      if (await t.page.locator('.plane.add.on').count()) await t.press('ArrowRight')
     }
     assert.equal(await t.name(), second)
     await t.press('ArrowLeft', 'ArrowLeft')
@@ -114,8 +116,8 @@ try {
     assert.equal(await t.text('#title'), 'Le hangar')
     await t.press('ArrowUp', 'ArrowLeft', 'ArrowLeft', 'ArrowDown')
     assert.deepEqual(await t.shown(), ['Épervier', 'Tourbillon', 'Rafale 4S', 'Étincelle', 'Rafale 6S'])
-    // Fly the last but one of them.
-    await t.press('ArrowLeft', 'ArrowLeft')
+    // Fly the last but one of them, past the square.
+    await t.press('ArrowLeft', 'ArrowLeft', 'ArrowLeft')
     const chosen = await t.name()
     await t.press('Enter')
     assert(await t.closed())
@@ -163,7 +165,7 @@ try {
     await t.tidy()
     await picture(t.page, 'captures/hangar-tele.jpg')
     // Every card fits, whatever the length of its text.
-    for (let i = 0; i < files.length; i++) {
+    for (let i = 0; i <= files.length; i++) {
       await t.press('ArrowRight')
       await t.tidy()
     }

@@ -1,4 +1,5 @@
 import { showGuide } from './guide.js'
+import { kinds, showContribution } from './contribute.js'
 import { notes, releaseText, update, watchUpdate } from './news.js'
 import { supportPages } from './support.js'
 import { address, copyDrawing, copyLink, downward, shareLinks, systemSheet } from './share.js'
@@ -10,7 +11,7 @@ const params = new URLSearchParams(location.search)
 const requested = params.get('lang')
 if (codes.includes(requested)) {
   display.code = requested
-  if (!params.has('guide')) {
+  if (!params.has('guide') && !params.has('contribute')) {
     params.delete('lang')
     history.replaceState(history.state, '', location.pathname + (params.size ? '?' + params : '') + location.hash)
   }
@@ -198,6 +199,10 @@ function ready(code) {
   if (!window.VolRcNatif && navigator.serviceWorker && window.isSecureContext)
     window.flightRegistration = navigator.serviceWorker.register('./sw.js?lang=' + code, {scope: './', updateViaCache: 'none'}).catch(() => {})
   if (params.has('guide')) return showGuide(page, name, code)
+  if (params.has('contribute')) {
+    const kind = params.get('contribute')
+    return showContribution(window.flightLocale, kinds.includes(kind) ? kind : kinds[0], code, supportPages)
+  }
   $('guide').href = './?guide&lang=' + code
   const hash = location.hash
   if (hash === '#demo') return start('demo')

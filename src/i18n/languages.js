@@ -1,10 +1,5 @@
-export const languages = {
-  fr: { label: 'Français', dir: 'ltr' },
-  en: { label: 'English', dir: 'ltr' },
-  de: { label: 'Deutsch', dir: 'ltr' },
-  es: { label: 'Español', dir: 'ltr' },
-  it: { label: 'Italiano', dir: 'ltr' },
-}
+import languages from './list.js'
+export { languages }
 export const codes = Object.keys(languages)
 export function resolveLanguage(manual, preferred) {
   if (codes.includes(manual)) return manual

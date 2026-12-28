@@ -1,0 +1,60 @@
+name: "Club field / Terrain de club"
+description: "Suggest the field of your club. / Proposer le terrain de votre club."
+title: "Field: "
+body:
+  - type: markdown
+    attributes:
+      value: "This form is public. No private address, phone number, face or number plate. No date is promised, and support does not guarantee delivery.\n\nCe formulaire est public. Ni adresse privée, ni téléphone, ni visage, ni plaque. Aucune date n’est promise, et un soutien ne garantit pas la livraison."
+  - type: input
+    id: place
+    attributes:
+      label: "Approximate position / Position approximative"
+      placeholder: "Town or locality / Commune ou lieu-dit"
+    validations:
+      required: true
+  - type: input
+    id: runway
+    attributes:
+      label: "Runway: heading, length, width, surface / Piste : orientation, longueur, largeur, surface"
+      placeholder: "09/27, 100 × 10 m, grass / herbe"
+    validations:
+      required: true
+  - type: textarea
+    id: zones
+    attributes:
+      label: "Pilots, spectators, flying and no-fly areas / Pilotes, public, zones de vol et interdites"
+      description: "A sketch is fine. / Un croquis suffit."
+    validations:
+      required: true
+  - type: textarea
+    id: photos
+    attributes:
+      label: "Eye-level photos, all the way round / Photos à hauteur d’yeux, tout autour"
+      description: "Drop images here, or give a sharing link. Remove the location stored in the photos. / Déposez les images ici, ou donnez un lien de partage. Retirez la position enregistrée dans les photos."
+    validations:
+      required: true
+  - type: textarea
+    id: video
+    attributes:
+      label: "Slow video, one full turn / Vidéo lente, un tour complet"
+      description: "Sharing link / Lien de partage"
+    validations:
+      required: false
+  - type: textarea
+    id: surroundings
+    attributes:
+      label: "Trees, buildings, relief, winds / Arbres, bâtiments, relief, vents"
+      description: "Height and distance / Hauteur et distance"
+    validations:
+      required: false
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: "Rights / Droits"
+      options:
+        - label: "The club agrees to show its field. / Le club est d’accord pour montrer son terrain."
+          required: true
+        - label: "The images are mine, or their author agrees. None comes from Google Maps, Google Earth or Street View. / Les images sont à moi, ou leur auteur est d’accord. Aucune ne vient de Google Maps, Google Earth ou Street View."
+          required: true
+        - label: "The redrawn scenery may be published under the MIT license. / Le décor redessiné peut être publié sous licence MIT."
+          required: true

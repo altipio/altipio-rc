@@ -29,15 +29,15 @@ export async function systemSheet({ ui, name }) {
     return ['AbortError', 'InvalidStateError'].includes(e.name)
   }
 }
-export async function copyLink() {
+export async function copyLink(text = site) {
   try {
-    await navigator.clipboard.writeText(site)
+    await navigator.clipboard.writeText(text)
     return true
   } catch {
     // Older browsers, and pages without HTTPS.
     const back = document.activeElement,
       box = document.createElement('textarea')
-    box.value = site
+    box.value = text
     box.readOnly = true
     box.style.cssText = 'position:fixed;top:0;opacity:0'
     document.body.append(box)

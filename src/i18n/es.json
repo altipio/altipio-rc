@@ -1,4 +1,8 @@
 {
+  "language": {
+    "label": "Español",
+    "dir": "ltr"
+  },
   "ui": {
     "touchScreen": "Pantalla táctil",
     "stickTravel": "Recorrido de los sticks",
@@ -1112,5 +1116,75 @@
       "Emisora USB, mando de TV, pantalla táctil, taller y juego sin conexión.",
       "Cinco idiomas y copia de seguridad de sus ajustes."
     ]
+  },
+  "contribute": {
+    "mark": "Contribución",
+    "tile": "¿El tuyo?",
+    "tileTitle": "¿Tu modelo aquí?",
+    "tileKind": "Avión o campo de tu club",
+    "tileText": "Propón un avión que conozcas o el campo de tu club. La página dice qué hace falta.",
+    "keys": "← → avión · ↓ avión o campo · Intro: proponer un avión · Esc: volver",
+    "remoteKeys": "← → avión · ↓ avión o campo · OK: proponer un avión",
+    "pageKeys": "↑ ↓ leer y elegir · Intro: abrir · Esc: volver",
+    "pageRemoteKeys": "↑ ↓ leer y elegir · OK: abrir · Atrás: cerrar",
+    "required": "Imprescindible",
+    "useful": "Útil si lo tienes",
+    "rights": "Derechos y privacidad",
+    "delay": "Plazo",
+    "delayText": "No prometemos fecha. El proyecto avanza en ratos libres: cuenta con semanas, a veces meses. Con datos completos va más rápido. Algunas peticiones no se podrán hacer.",
+    "send": "Enviar",
+    "sendText": "El formulario requiere una cuenta de GitHub, y todo lo que escribas allí es público. Sin cuenta, copia la ficha y rellénala: alguien de tu club puede enviarla por ti. Para fotos y vídeos, da un enlace para compartir.",
+    "form": "Rellenar el formulario",
+    "mail": "Escribir al proyecto",
+    "copy": "Copiar la ficha",
+    "copied": "Ficha copiada",
+    "onPhone": "Para enviarlo, abre esta página en un teléfono o un ordenador:",
+    "supportText": "Tu apoyo ayuda a dedicarle tiempo. No compra nada: no garantiza la entrega, ni una fecha, ni prioridad.",
+    "pages": {
+      "aircraft": {
+        "title": "Proponer un avión",
+        "intro": "Un modelo bien documentado puede entrar en el hangar. Se vuelve a dibujar y se ajusta con tus medidas.",
+        "required": [
+          "Nombre del modelo y su origen: kit, plano o diseño propio",
+          "Fotos de frente, de perfil, desde arriba y desde abajo, tomadas de lejos y bien rectas",
+          "Envergadura y longitud",
+          "Peso en orden de vuelo, con batería o combustible",
+          "Motor (Kv y potencia) o turbina (empuje)",
+          "Hélice: diámetro, paso y número de palas",
+          "Batería: número de elementos y capacidad",
+          "Centro de gravedad y el punto desde el que se mide"
+        ],
+        "useful": [
+          "Recorridos, exponencial y mezclas",
+          "Vídeo de vuelo con sonido: despegue, pasada, virajes, vuelo lento, aterrizaje",
+          "Manual del fabricante: mejor su dirección que el archivo",
+          "Cuerdas del ala, perfil, flecha y diedro",
+          "Velocidad e intensidad medidas en vuelo",
+          "Fotos de los mandos, el tren y la decoración"
+        ],
+        "rights": "Envía solo tus propias imágenes, o las de un autor que esté de acuerdo. Sirven de referencia y no entran en el juego. El modelo redibujado se publica con licencia MIT: cualquiera puede reutilizarlo. Oculta caras, matrículas y direcciones. Tu nombre aparece solo con tu acuerdo escrito.",
+        "support": "Apoya la creación de este modelo en Altipio"
+      },
+      "field": {
+        "title": "Proponer un campo",
+        "intro": "El campo de tu club puede convertirse en un escenario. Lo construimos juntos, con tus imágenes y vistas aéreas libres.",
+        "required": [
+          "Posición aproximada: municipio o paraje, sin dirección privada",
+          "Pista: orientación, longitud, anchura y superficie",
+          "Lugar de pilotos y público, zonas de vuelo y zonas prohibidas",
+          "Fotos a la altura de los ojos desde el puesto del piloto, una por dirección, todo alrededor",
+          "Acuerdo del club para mostrar su campo, y el nombre que se verá"
+        ],
+        "useful": [
+          "Vídeo lento, una vuelta completa en el sitio",
+          "Altura y distancia de árboles, setos y edificios",
+          "Relieve alrededor del campo y vientos habituales",
+          "Fotos de la caseta, la manga de viento y las vallas",
+          "Vistas aéreas tuyas, si el vuelo estaba autorizado"
+        ],
+        "rights": "Nada de capturas de Google Maps, Google Earth o Street View: sus condiciones prohíben crear un escenario con ellas. En Francia partimos de las fotos aéreas del IGN, con Licence Ouverte. Envía solo tus propias imágenes, sin caras, matrículas ni direcciones. El escenario se redibuja y se publica con licencia MIT. El nombre del club aparece solo con su acuerdo escrito.",
+        "support": "Apoya la creación de este campo en Altipio"
+      }
+    }
   }
 }

@@ -1,7 +1,7 @@
 import french from './fr/catalog.js'
 // Node checks exercise the original French interface. The browser build omits it.
 const source = typeof SITE_BUILD !== 'undefined' ? window.flightLocale : globalThis.flightLocale || french
-export const { ui, phaseNames, page, reportText, categories, workshopText, hangar, characters, challenges, slope, after } = source
+export const { ui, phaseNames, page, reportText, categories, workshopText, hangar, characters, challenges, slope, after, contribute } = source
 export const display = source.display || { distance: 'm', speed: 'm/s' }
 export const brand = source.name || 'RC'
 const formats = new Map()

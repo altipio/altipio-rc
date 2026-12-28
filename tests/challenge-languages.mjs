@@ -56,6 +56,8 @@ async function check(code) {
   const seen = new Set()
   const fleet = await p.evaluate(()=>JSON.parse(document.getElementById('fleet').textContent))
   for(let i=0;i<fleet.length;i++) {
+    // Past the square that offers another aircraft.
+    if(await p.locator('.plane.add.on').count()) await key('ArrowRight')
     const model = await p.textContent('.who strong')
     const { category } = fleet.find(a=>a.name===model)
     for (const table of [offers, slopes]) {

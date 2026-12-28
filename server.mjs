@@ -1,6 +1,7 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
-import { extname } from 'node:path'
+import { extname, join, resolve } from 'node:path'
+const folder = resolve(import.meta.dirname, process.env.BUILD_DIR || 'dist')
 export function serve(port = Number(process.env.PORT || 4173), prefix = '/') {
   const server = createServer(async (req, res) => {
     if (!req.url.startsWith(prefix)) return res.writeHead(404).end()
@@ -17,7 +18,7 @@ export function serve(port = Number(process.env.PORT || 4173), prefix = '/') {
     }[extname(file)]
     try {
       if (!mime || !/^[a-zA-Z0-9._-]+$/.test(file)) throw Error()
-      const data = await readFile(new URL('./dist/' + file, import.meta.url))
+      const data = await readFile(join(folder, file))
       res.writeHead(200, { 'Content-Type': mime + (mime.startsWith('image/') ? '' : '; charset=utf-8') })
       res.end(data)
     } catch {

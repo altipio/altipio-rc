@@ -9,12 +9,32 @@ Run the site from a loopback server with Node 22.19 or newer, `npm ci`, `npm run
 3. The build discovers JSON files and prepares stock approaches. Add the category, handling notes and a short description to the French reference and every catalogue. Set the skill level, types, suggested wind and measured speeds in `src/hangar.js`. Run `npm run thumbnails` with Chrome, review the WebP files and update `docs/screens.json` with the SHA-256 digests of the approved images. Preserve existing model order and identifiers when updating the fleet. If a new control is needed, include keyboard, transmitter and touch paths. Keep older settings readable.
 4. Add a flight test with a reset, input signs, a stable segment and landing or hand launch. Run `npm test` and inspect the aircraft in K, on the ground, at full deflection and on final. Record assumptions in SOURCES.md. Simulated values are estimates.
 
+An aircraft given by somebody outside the project carries `"contributed": true` in its file. The hangar then shows a neutral mark, without a name. The optional `designer` field shows a name: fill it in only with the written consent of that person.
+
+## Suggest an aircraft or a club field
+
+The square after the last aircraft of the hangar opens the list of what to provide, also at `?contribute=aircraft` and `?contribute=field`. The forms are in `.github/ISSUE_TEMPLATE/`, and their address comes from `bugs` in `package.json`. To offer an email as well, add a `contact` field there with an address of the project, never of a person. Without it the line does not show. Support never buys a model, a date or a priority.
+
+Pictures are references: nothing sent by a contributor goes into the repository. For a field, use only sources that allow it:
+
+| Source | Use here |
+| --- | --- |
+| Photos and videos of the contributor, with the agreement of the club | Yes, as a reference |
+| IGN BD ORTHO (France), Licence Ouverte 2.0 | Yes. Name IGN and the date of the data in SOURCES.md |
+| Copernicus Sentinel-2 | Yes, with its notice. 10 m per pixel: landscape only, not a runway |
+| OpenStreetMap, ODbL | To check a position. Do not copy its data: a derived database keeps its license |
+| Google Maps, Google Earth, Street View | No, not even as a tracing reference |
+
 ## Add a language
 
-1. Register a BCP 47 code, endonym and writing direction in `src/i18n/languages.js`. Copy `en.json` into that directory under the new code. Set `ui.locale` to an appropriate locale and translate the whole file. French source modules in `fr/` define the key set.
-2. Preserve placeholder names, spaces at joins, HTML structure and array positions. Use the terms pilots actually say for throttle, elevator, ailerons, flaps and rudder. Keep airframe names unchanged. The simulator formats values in `format.js`. Leave solver data, exported JSON and CSV in the original units. The installation description uses `page.description`.
-3. Run `npm run languages`. Missing or extra leaves, empty strings and changed placeholders fail the check. The build fills missing leaves from French. The interface uses the document language and direction. Keep physical stick geometry left-to-right, try the actual font and review line breaks and plural forms with a speaker.
-4. Build and run `node tests/displays.mjs CODE`. Review the TV, landscape phone and portrait selector, then switch languages, close the tab and reopen offline. Include the locale in the test report.
+One file adds a language. Nothing else has to be edited.
+
+1. Copy `src/i18n/en.json` to `src/i18n/CODE.json`, with a BCP 47 code such as `pt` or `pt-BR`. Fill in `language` first: `label` is the name of the language in the language itself, `dir` is `ltr` or `rtl`. Set `ui.locale` to a full locale such as `pt-PT`: numbers and dates follow it.
+2. Translate the values, never the keys. Keep the placeholders in braces, the spaces at the start and end of a text, the HTML tags and the order of the lists. Leave the names of the aircraft. Where a list holds two forms, the first is for one, the second for several: languages with more forms need a change in the code first, please say so.
+3. Run `npm run languages`. A missing or extra key, an empty text or a changed placeholder fails. In a build, a missing text appears in English.
+4. Run `npm run build` and `npm start`, then choose the language on the start screen. Texts may be a third longer than in English. `node tests/displays.mjs CODE` looks for words that do not fit. A speaker who flies models should read the result.
+
+French is the reference for the keys, in `src/i18n/fr/`. `npm run pseudo` adds two invented languages, one longer and one written from right to left, and fails on a text written in the code instead of a catalogue. Sticks and gauges keep their real sides in every language. The home page is a separate project with the same rule: one entry in its `site/language.js`.
 
 ### Model flying terminology
 
@@ -48,7 +68,7 @@ Names in the credits come from `supporters.json`. Its `supporters` list holds `{
 
 `until` is the last day the name is shown, on the player's own calendar. For somebody who still supports the project, write a date two months or more ahead and move it at the next release. After a last donation, set it two months after that donation. Remove past entries when you edit the file. An imaginary crew, `crew` in each catalogue, fills the page meanwhile, and one of them leaves for each real name. Its characters come from the aircraft and never go into `supporters.json`, nor does any invented name.
 
-The `thanks` list is for help other than money, without an end date: `{ "name": "…", "kind": "project" }` for free software the game really uses, as named in NOTICE or SOURCES.md, `"kind": "tester"` for a person who tried the game and agreed to be named, and `"kind": "designer"` for a person who designed and built a real aircraft of the hangar and agreed to be named. The `designer` of the aircraft file holds the same name, shown on its card in the hangar.
+The `thanks` list is for help other than money, without an end date: `{ "name": "…", "kind": "project" }` for free software the game really uses, as named in NOTICE or SOURCES.md, `"kind": "tester"` for a person who tried the game and agreed to be named, and `"kind": "designer"` for a person who designed and built a real aircraft of the hangar and agreed in writing to be named. The `designer` of the aircraft file holds the same name, shown on its card in the hangar.
 
 The build stops on a wrong date, an empty name or the same name twice, ignoring case and spaces. The addresses of the donation pages are the `funding` list in `package.json`, the only place where they are written. A new site also needs its name in `src/support.js`.
 

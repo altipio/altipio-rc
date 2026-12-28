@@ -45,6 +45,8 @@
     "scenery": "node tests/scenery.mjs",
     "screens": "node tests/static.mjs && node tests/browser.mjs && node tests/assistant.mjs && node tests/book.mjs && node tests/workshop-browser.mjs && node tests/views.mjs && node tests/decor.mjs",
     "languages": "node tests/languages.mjs",
+    "pseudo": "node tests/pseudo.mjs",
+    "contribute": "node tests/contribute.mjs",
     "release": "node tests/version.mjs",
     "credits": "node tests/credits.mjs",
     "share": "node tests/share.mjs",

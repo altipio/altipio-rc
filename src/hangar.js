@@ -1,15 +1,20 @@
-import { hangar as text, characters, after, number as fmt, lengthValue, speedIn, speedValue } from './i18n/index.js'
+import { hangar as text, contribute, characters, after, number as fmt, lengthValue, speedIn, speedValue } from './i18n/index.js'
 import { buildAircraft } from '../physics/aircraft.js'
 import { asset } from './device.js'
 import { load, save } from './radio.js'
 import { cards, levelOf } from './cards.js'
 import { offers, total } from './challenges.js'
+import { kinds } from './contribute.js'
 
 const types = Object.keys(text.types)
 const rows = ['level', 'type', 'list', 'actions', 'place']
 
 const isNew = (log, category) => !log.first && !!cards[category]?.since && !log[category]
 const isStart = (log, category) => !!log.first && category === 'alouette' && !log[category]
+
+// Somebody outside the project gave this aircraft. The drawing is explained by its label.
+const gift = () =>
+  '<svg class="gift" viewBox="0 0 16 16" role="img" aria-label="' + contribute.mark + '"><path fill="currentColor" d="M8 1.2a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zM1.5 15a6.5 6.5 0 0 1 13 0z"/></svg>'
 
 // The page itself: which aircraft are shown, which one is chosen, where the arrows act.
 // It knows nothing about the flight. `run` receives the chosen action.
@@ -25,6 +30,8 @@ export class Hangar {
     this.row = 'list'
     this.action = 0
     this.index = current
+    // The square after the last aircraft, to offer another one. It keeps the chosen aircraft.
+    this.adding = false
     this.order = Object.keys(cards)
       .map((id) => originals.findIndex((m) => m.category === id))
       .filter((i) => i >= 0)
@@ -58,18 +65,28 @@ export class Hangar {
       return (!this.level || levelOf(card) === this.level) && (!this.type || card.types.includes(types[this.type]))
     })
     if (this.list.length && !this.list.includes(this.index)) this.index = this.list[0]
+    this.adding = false
   }
   move(dir) {
-    const n = this.list.length
-    if (n) this.index = this.list[(this.list.indexOf(this.index) + dir + n) % n]
+    const n = this.list.length,
+      at = (this.adding || !n ? n : this.list.indexOf(this.index)) + dir,
+      next = (at + n + 1) % (n + 1)
+    this.adding = next === n
+    if (!this.adding) this.index = this.list[next]
   }
   modified(i) {
     return JSON.stringify(this.planes[i]) !== JSON.stringify(this.originals[i])
   }
   actions() {
+    if (this.adding) return kinds
     return ['fly', 'advised', ...(offers[this.originals[this.index]?.category] ? ['challenge'] : []), 'demo', 'workshop']
   }
   // Come back to one aircraft, with one of its actions ready.
+  offer(kind) {
+    this.adding = true
+    this.row = 'actions'
+    this.action = kinds.indexOf(kind)
+  }
   show(index, action) {
     this.index = index
     this.row = 'actions'
@@ -77,13 +94,14 @@ export class Hangar {
   }
   // Keys, remote control and sticks all arrive here as the same words. Returns what to do.
   key(key) {
-    const step = { ArrowLeft: -1, ArrowRight: 1 }[key]
+    // Written from right to left, the next aircraft stands on the left.
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[key] * (document.documentElement.dir === 'rtl' ? -1 : 1)
     if (key === 'ArrowUp' || key === 'ArrowDown') {
       const at = rows.indexOf(this.row) + (key === 'ArrowUp' ? -1 : 1)
       this.row = rows[Math.min(rows.length - 1, Math.max(0, at))]
       if (this.row === 'actions') this.action = 0
-      if (this.row === 'actions' && !this.list.length) this.row = 'list'
-      if (this.row === 'place' && !this.originals[this.index].launch) this.row = 'actions'
+      if (this.row === 'actions' && !this.list.length && !this.adding) this.row = 'list'
+      if (this.row === 'place' && (this.adding || !this.originals[this.index].launch)) this.row = 'actions'
     } else if (step) {
       if (this.row === 'list') this.move(step)
       else if (this.row === 'place') this.place = 1 - this.place
@@ -95,7 +113,7 @@ export class Hangar {
       }
     } else if (key === 'Enter') {
       if (this.row === 'actions') return this.actions()[this.action]
-      if (this.row === 'list') return this.list.length ? 'fly' : null
+      if (this.row === 'list') return this.adding ? kinds[0] : this.list.length ? 'fly' : null
       this.row = this.row === 'place' ? 'actions' : 'list'
     }
     return null
@@ -105,7 +123,11 @@ export class Hangar {
     const [, what, value] = code.split('-')
     if (what === 'pick') {
       this.row = 'list'
+      this.adding = false
       this.index = Number(value)
+    } else if (what === 'add') {
+      this.row = 'list'
+      this.adding = true
     } else if (what === 'place') this.place = Number(value)
     else if (what === 'step') this.move(Number(value) || -1)
     else if (what === 'level' || what === 'type') {
@@ -157,13 +179,14 @@ export class Hangar {
         '<div class="line">' +
         this.order
           .map((i) => {
-            const { name, category, designer } = this.originals[i]
+            const { name, category, contributed } = this.originals[i]
             return (
               '<div class="plane" data-code="hangar-pick-' + i + '"><img alt="" width="200" height="120" src="' +
-              asset('avion-' + category + '.webp') + '"><b>' + name + '</b><i class="mark"></i></div>'
+              asset('avion-' + category + '.webp') + '"><b>' + name + '</b><i class="mark"></i>' + (contributed ? gift() : '') + '</div>'
             )
           })
           .join('') +
+        '<div class="plane add" role="button" aria-label="' + contribute.pages.aircraft.title + '" data-code="hangar-add"><svg viewBox="0 0 200 120" aria-hidden="true"><path d="M100 32v56M72 60h56" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg><b>' + contribute.tile + '</b></div>' +
         '</div></div>'
     }
     for (const chips of node.querySelectorAll('.chips')) {
@@ -171,7 +194,7 @@ export class Hangar {
       chips.classList.toggle('active', this.row === name)
       chips.querySelectorAll('span').forEach((chip, i) => chip.classList.toggle('on', this[name] === i))
     }
-    node.querySelector('[data-chips="place"]').hidden = !this.list.length || !this.originals[this.index].launch
+    node.querySelector('[data-chips="place"]').hidden = this.adding || !this.list.length || !this.originals[this.index].launch
     const line = node.querySelector('.line')
     line.classList.toggle('active', this.row === 'list')
     this.order.forEach((i, k) => {
@@ -181,12 +204,13 @@ export class Hangar {
         start = isStart(this.log, category),
         changed = this.modified(i)
       plane.hidden = !this.list.includes(i)
-      plane.classList.toggle('on', i === this.index)
+      plane.classList.toggle('on', !this.adding && i === this.index)
       const mark = plane.querySelector('.mark')
       mark.className = 'mark' + (changed ? ' changed' : fresh || start ? ' fresh' : category === latest ? ' latest' : '')
       mark.textContent = changed ? text.modified : start ? after.start : fresh ? text.fresh : category === latest ? text.latest : ''
     })
-    const empty = !this.list.length
+    line.lastElementChild.classList.toggle('on', this.adding)
+    const empty = !this.list.length && !this.adding
     node.querySelector('.hangar').classList.toggle('empty', empty)
     const who = node.querySelector('.who'),
       card = node.querySelector('.card')
@@ -195,8 +219,24 @@ export class Hangar {
       card.innerHTML = ''
       return
     }
+    const buttons = (label) =>
+      '<div class="actions' + (this.row === 'actions' ? ' active' : '') + '">' +
+      this.actions()
+        .map((id, k) => '<span data-code="hangar-' + id + '" class="' + id + (this.row === 'actions' && this.action === k ? ' on' : '') + '">' + label(id) + '</span>')
+        .join('') +
+      '</div>'
+    if (this.adding) {
+      who.innerHTML = '<strong>' + contribute.tileTitle + '</strong><span>' + contribute.tileKind + '</span>'
+      card.innerHTML = '<p class="character">' + contribute.tileText + '</p>' + buttons((id) => contribute.pages[id].title)
+    } else this.present(who, card, latest, buttons)
+    // Keep the chosen aircraft in view on a narrow screen, without moving the page.
+    const chosen = line.querySelector('.on')
+    if (chosen && line.scrollWidth > line.clientWidth)
+      line.scrollLeft = chosen.offsetLeft - (line.clientWidth - chosen.offsetWidth) / 2
+  }
+  present(who, card, latest, buttons) {
     const i = this.index,
-      { name, category, designer } = this.originals[i],
+      { name, category, designer, contributed } = this.originals[i],
       { difficulty } = this.card(i)
     const [kind, character] = characters[category] || ['', ''],
       [won, all] = total(category)
@@ -204,6 +244,7 @@ export class Hangar {
     who.innerHTML =
       '<strong>' + name + '</strong><span>' + kind + '</span>' +
       (designer ? '<small>' + text.designer + ' · ' + designer + '</small>' : '') +
+      (contributed ? badge('contributed', contribute.mark) : '') +
       (this.modified(i) ? badge('changed', text.modifiedText) : '') +
       (isNew(this.log, category) ? badge('fresh', text.fresh) : '') +
       (isStart(this.log, category) ? badge('fresh', after.start) : '') +
@@ -215,18 +256,11 @@ export class Hangar {
       this.facts().map(([k, v]) => '<div><small>' + k + '</small><b>' + v + '</b></div>').join('') +
       '</div><div class="fact"><small>' + text.difficulty + '</small><b class="dots">' +
       [1, 2, 3, 4, 5].map((n) => '<i' + (n <= difficulty ? ' class="on"' : '') + '></i>').join('') +
-      '</b></div><div class="fact"><small>' + text.advice + '</small><b>' + this.advice() + '</b></div>' +
-      '<div class="actions' + (this.row === 'actions' ? ' active' : '') + '">' +
-      this.actions()
-        .map((id, k) => '<span data-code="hangar-' + id + '" class="' + id + (this.row === 'actions' && this.action === k ? ' on' : '') + '">' + text[id] + '</span>')
-        .join('') +
-      '</div>'
-    // Keep the chosen aircraft in view on a narrow screen, without moving the page.
-    const chosen = line.querySelector('.on')
-    if (chosen && line.scrollWidth > line.clientWidth)
-      line.scrollLeft = chosen.offsetLeft - (line.clientWidth - chosen.offsetWidth) / 2
+      '</b></div><div class="fact"><small>' + text.advice + '</small><b>' + this.advice() + '</b></div>' + buttons((id) => text[id])
   }
   hint(kind) {
+    if (this.adding && kind === 'touch') return ''
+    if (this.adding && this.row === 'list') return contribute[kind === 'remote' ? 'remoteKeys' : 'keys']
     const suffix = { list: '', level: 'Filter', type: 'Filter', actions: 'Actions', place: 'Place' }[this.row],
       more = this.row === 'actions' && this.originals[this.index].launch ? text.keysPlaceBelow : ''
     return kind === 'touch' ? text.touchKeys : kind === 'remote' ? text['remoteKeys' + suffix] + more : text['keys' + suffix] + more
