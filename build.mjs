@@ -23,7 +23,7 @@ mkdirSync(output, { recursive: true })
 const models = readdirSync('avions')
   .filter((file) => file.endsWith('.json'))
   .sort()
-const known = ['alouette', 'fleche', 'sillage', 'epervier', 'etincelle', 'mesange', 'percheron', 'raie', 'ritournelle', 'tourbillon']
+const known = ['alouette', 'fleche', 'sillage', 'epervier', 'etincelle', 'mesange', 'percheron', 'raie', 'ritournelle', 'tourbillon', 'rafale4s', 'rafale6s']
 const order = new Set([...known.map((name) => name + '.json'), ...models])
 const fleet = Array.from(order, (file) => JSON.parse(readFileSync('avions/' + file, 'utf8')))
 const data = JSON.stringify(fleet).replaceAll('<', '\\u003c')

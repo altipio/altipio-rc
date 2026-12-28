@@ -590,6 +590,7 @@
     "alouette": "Entrenador",
     "fleche": "Acrobático",
     "sillage": "Motovelero",
+    "loriot": "Entrenador con hélice trasera",
     "mesange": "Velero de espuma",
     "tourbillon": "Acrobático 3D",
     "epervier": "Caza",
@@ -907,6 +908,10 @@
     "alouette": [
       "Entrenador con tren triciclo",
       "Estable y de reacciones suaves. Te da tiempo a corregir."
+    ],
+    "loriot": [
+      "Entrenador de ala alta con flaps",
+      "Al dar gas, el morro baja. Acelera con suavidad y baja los flaps por etapas en la aproximación."
     ],
     "mesange": [
       "Motovelero de espuma de iniciación",

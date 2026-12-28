@@ -31,6 +31,7 @@ const opening = { pass: 'climb', pylons: 'gate', hover: 'hang', rolls: 'roll', s
 export const offers = {
   mesange: { thermal: [35, 55, 80], precision: [20, 10, 4] },
   alouette: { precision: [20, 10, 4], short: [65, 48, 36], pass: [55, 75, 90] },
+  loriot: { precision: [20, 10, 4], short: [65, 48, 36], pass: [55, 75, 90] },
   sillage: { thermal: [40, 65, 95], precision: [20, 10, 4], pass: [60, 80, 95] },
   percheron: { short: [45, 34, 25], precision: [20, 10, 4], pass: [70, 95, 115] },
   raie: { pylons: [48, 38, 30], rolls: [5, 3, 2.1], pass: [80, 110, 132] },

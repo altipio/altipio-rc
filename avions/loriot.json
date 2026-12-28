@@ -1,0 +1,94 @@
+{
+  "name": "Loriot",
+  "category": "loriot",
+  "loadFactor": 10,
+  "wing": {
+    "profile": "clarky",
+    "strips": 8,
+    "span": 1.55,
+    "rootChord": 0.205,
+    "tipChord": 0.148,
+    "sweepDeg": 0.5,
+    "dihedralDeg": 5,
+    "incidenceDeg": 1.1,
+    "twistDeg": -2.5,
+    "position": { "x": 0.269, "z": 0.055 },
+    "ailerons": { "start": 0.54, "end": 0.96, "chord": 0.23, "upDeg": 20, "downDeg": 13 },
+    "flaps": { "start": 0.09, "end": 0.54, "chord": 0.23, "angleDeg": 30, "seconds": 1.8 }
+  },
+  "tail": {
+    "profile": "sd8020",
+    "span": 0.455,
+    "rootChord": 0.126,
+    "tipChord": 0.081,
+    "sweepDeg": 6,
+    "dihedralDeg": 0,
+    "incidenceDeg": -1.3,
+    "position": { "x": 0.812, "z": 0.019 },
+    "control": { "chord": 0.34, "upDeg": 22, "downDeg": 17 }
+  },
+  "rudder": {
+    "profile": "sd8020",
+    "height": 0.167,
+    "rootChord": 0.163,
+    "tipChord": 0.086,
+    "sweepDeg": 17,
+    "position": { "x": 0.785, "z": 0.005 },
+    "control": { "chord": 0.4, "travelDeg": 26 }
+  },
+  "fuselage": {
+    "frontalCd": 0.2,
+    "axisHeight": 0,
+    "sections": [
+      { "x": 0, "width": 0.016, "height": 0.018, "z": -0.003 },
+      { "x": 0.032, "width": 0.062, "height": 0.067, "z": -0.006 },
+      { "x": 0.105, "width": 0.086, "height": 0.091, "z": -0.004 },
+      { "x": 0.252, "width": 0.092, "height": 0.112, "z": 0.002 },
+      { "x": 0.34, "width": 0.081, "height": 0.115, "z": 0.003 },
+      { "x": 0.422, "width": 0.061, "height": 0.089, "z": 0.004 },
+      { "x": 0.488, "width": 0.043, "height": 0.051, "z": 0.001 },
+      { "x": 0.595, "width": 0.032, "height": 0.037, "z": -0.002 },
+      { "x": 0.837, "width": 0.028, "height": 0.033, "z": 0.009 },
+      { "x": 0.948, "width": 0.012, "height": 0.014, "z": 0.012 }
+    ]
+  },
+  "parasiteArea": 0.0022,
+  "masses": {
+    "wingDensity": 0.8,
+    "tailDensity": 0.47,
+    "cgPercent": 31,
+    "elements": [
+      { "name": "fuselage", "mass": 0.222, "x": 0.35, "z": 0, "size": [0.83, 0.08, 0.09] },
+      { "name": "motor", "mass": 0.047, "x": 0.472, "z": 0.14 },
+      { "name": "propeller", "mass": 0.009, "x": 0.511, "z": 0.146 },
+      { "name": "esc", "mass": 0.022, "x": 0.31, "z": 0.009 },
+      { "name": "battery", "mass": 0.185, "x": 0.15, "z": -0.02, "size": [0.106, 0.034, 0.026] },
+      { "name": "electronics", "mass": 0.085, "x": 0.338, "z": 0.018, "size": [0.18, 0.52, 0.024] },
+      { "name": "gear", "mass": 0.069, "x": 0.288, "z": -0.092, "size": [0.27, 0.25, 0.09] }
+    ]
+  },
+  "propulsion": {
+    "axis": { "x": 0.511, "z": 0.146, "downDeg": 9, "rightDeg": 0 },
+    "motor": { "kv": 1400, "resistance": 0.105, "idleAmps": 1.1, "poles": 14, "inertia": 0.000006 },
+    "escResistance": 0.008,
+    "brake": false,
+    "propeller": { "diameter": 0.2032, "pitch": 0.1016, "blades": 2, "mass": 0.009 },
+    "battery": { "elements": 3, "capacityAh": 2.2, "resistance": 0.035 },
+    "limitAmps": 20,
+    "ratedAmps": 20
+  },
+  "trims": { "elevator": 0.075, "aileron": 0.015, "rudderMix": 0.32 },
+  "servos": { "degreesPerSecond": 360 },
+  "gear": {
+    "wire": 0.0035,
+    "arm": 0.1,
+    "tire": 6200,
+    "damping": 9,
+    "wheels": [
+      { "x": 0.108, "z": -0.118, "radius": 0.024, "steerDeg": 18 },
+      { "x": 0.368, "y": 0.126, "z": -0.112, "radius": 0.028 },
+      { "x": 0.368, "y": -0.126, "z": -0.112, "radius": 0.028 }
+    ]
+  },
+  "appearance": { "number": "27", "paint": ["#ffca24", "#123746", "#f25a42"], "style": "oriole" }
+}

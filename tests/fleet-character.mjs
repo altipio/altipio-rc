@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { cards } from '../src/cards.js'
 
-const added = ['mesange', 'tourbillon', 'epervier', 'raie', 'etincelle', 'ritournelle', 'percheron']
+const added = ['mesange', 'loriot', 'tourbillon', 'epervier', 'raie', 'etincelle', 'ritournelle', 'percheron']
 
 export default function check(fleet) {
   const f = fleet,

@@ -186,7 +186,7 @@ function measure(name) {
 if (!isMainThread) parentPort.postMessage(measure(workerData))
 else {
   const chosen = process.argv.slice(2)
-  const names = chosen.length ? chosen : ['mesange', 'tourbillon', 'epervier', 'raie', 'etincelle', 'ritournelle', 'percheron', 'alouette', 'fleche', 'sillage', 'rafale4s', 'rafale6s']
+  const names = chosen.length ? chosen : ['mesange', 'tourbillon', 'epervier', 'raie', 'etincelle', 'ritournelle', 'percheron', 'alouette', 'fleche', 'sillage', 'rafale4s', 'rafale6s', 'loriot']
   assert(readdirSync(new URL('../avions', import.meta.url)).length === names.length || chosen.length)
   const queue = [...names],
     fleet = {}

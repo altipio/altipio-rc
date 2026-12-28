@@ -590,6 +590,7 @@
     "alouette": "Trainer",
     "fleche": "Kunstflug",
     "sillage": "Motorsegler",
+    "loriot": "Schulflugzeug mit Druckpropeller",
     "mesange": "Elektrosegler",
     "tourbillon": "3D-Kunstflug",
     "epervier": "Warbird",
@@ -907,6 +908,10 @@
     "alouette": [
       "Trainer mit Bugrad",
       "Fliegt stabil und reagiert gutmütig auf Ruderausschläge."
+    ],
+    "loriot": [
+      "Schulterdecker mit Landeklappen",
+      "Beim Gasgeben senkt sich die Nase. Gib sanft Gas und fahre die Klappen im Anflug stufenweise aus."
     ],
     "mesange": [
       "Schaumsegler mit Motor",

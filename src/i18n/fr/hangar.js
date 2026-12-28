@@ -65,6 +65,7 @@ export const hangar = {
 // every one of these sentences.
 export const characters = {
   alouette: ['Avion-école à train tricycle', 'Stable et lente à réagir : elle fait ce qu’on lui demande, sans surprise.'],
+  loriot: ['Avion-école à aile haute et volets', 'Le nez baisse quand vous remettez les gaz. Accélérez doucement et sortez les volets par crans en approche.'],
   mesange: ['Motoplaneur de début en mousse', 'La plus lente de toutes : moteur coupé, elle plane et laisse le temps de réfléchir.'],
   sillage: ['Grand motoplaneur', 'Le meilleur plané du hangar : coupez les gaz, il va encore très loin.'],
   percheron: ['Gros remorqueur', 'Grand, lourd, presque insensible aux rafales : il ne se presse pas, à vous d’anticiper.'],

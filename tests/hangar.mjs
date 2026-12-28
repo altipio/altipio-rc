@@ -169,7 +169,7 @@ try {
       await t.press('ArrowRight')
       await t.tidy()
     }
-    await t.press('ArrowRight', 'ArrowRight', 'ArrowDown', 'ArrowRight', 'Enter')
+    await t.press('ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowDown', 'ArrowRight', 'Enter')
     assert(await t.closed())
     // The advised conditions of this aircraft.
     const { wind } = await t.stored('settings')
@@ -228,7 +228,7 @@ try {
     assert.equal(await t.text('#title'), 'Le hangar')
     await t.tidy()
     await tap('[data-code="hangar-step-1"]')
-    assert.equal(await t.name(), 'Sillage')
+    assert.equal(await t.name(), 'Loriot')
     await tap('[data-code="hangar-type-3"]')
     assert.deepEqual(await t.shown(), ['Raie', 'Flèche', 'Ritournelle', 'Tourbillon', 'Rafale 4S', 'Rafale 6S'])
     await tap('.plane:visible >> nth=2')

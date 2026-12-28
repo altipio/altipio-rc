@@ -2,6 +2,7 @@ export const categories = {
   alouette: 'École',
   fleche: 'Voltige',
   sillage: 'Motoplaneur',
+  loriot: 'École à hélice arrière',
   mesange: 'Motoplaneur de début',
   tourbillon: 'Voltige 3D',
   epervier: 'Chasseur ancien',

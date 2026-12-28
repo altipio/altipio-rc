@@ -191,7 +191,7 @@ if (!isMainThread) {
 else {
   const all = Object.keys(offers).map((c) => [c, field ? offers[c] : { ...offers[c], ...slopes[c] }])
   const work = all.flatMap(([c, own]) => Object.keys(own).map((k) => [c, k]))
-  assert.equal(work.length, field ? 29 : 40)
+  assert.equal(work.length, field ? 32 : 43)
   const limitsOf = Object.fromEntries(all)
   // Both places keep separate names, so that their records never mix.
   for (const c in slopes) for (const k in slopes[c]) assert(kinds[k].slope && !offers[c][k])
