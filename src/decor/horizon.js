@@ -29,11 +29,19 @@ export function panorama(scene, uniforms, layout, tools) {
   const material = new T.ShaderMaterial({
     uniforms: { panorama: map, sun: uniforms.sun },
     side: T.DoubleSide,
+    blending: T.CustomBlending,
+    blendSrc: T.SrcAlphaFactor,
+    blendDst: T.OneMinusSrcAlphaFactor,
     vertexShader: `
       varying vec2 coord;
+      varying float opacity;
       attribute float compression;
       void main(){
         coord=uv;
+        // The two lower bands separate in flat country as the camera rises.
+        // Feather only the low edge, leaving the skyline and hills intact.
+        float low=1.-smoothstep(0.,24.,abs(position.y-1.7));
+        opacity=1.-step(.667,uv.y)*low*smoothstep(12.,105.,cameraPosition.y);
         vec3 p=(position-cameraPosition)*compression;
         gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*p,1.);
       }`,
@@ -41,26 +49,38 @@ export function panorama(scene, uniforms, layout, tools) {
       uniform sampler2D panorama;
       uniform vec3 sun;
       varying vec2 coord;
+      varying float opacity;
       void main(){
         vec4 c=texture2D(panorama,coord);
         if(c.a<.45)discard;
-        gl_FragColor=vec4(c.rgb*(.43+.64*min(1.,sun.y*1.65)),1.);
+        gl_FragColor=vec4(c.rgb*(.43+.64*min(1.,sun.y*1.65)),opacity);
         #include <colorspace_fragment>
       }`,
   })
   const pos = [], uv = [], indices = [], scale = []
   const segments = 512
-  for (const [layer, radius] of [1550, 4900, 62000].entries()) {
+  // Preserve the measured skyline. Below it, distribute the agricultural
+  // foreground over the angles revealed in flight instead of extruding
+  // the last row of the atlas into vertical lines.
+  const base = [[-.18, 158], [-.11, 156], [-.015, 112.64]]
+  // Paint the nearest band last so it can blend over the valley.
+  for (const [layer, radius] of [[1, 4900], [2, 62000], [0, 2110]]) {
+    const rows = [...base]
+    if (layer === 0) rows.push([0, 93.44], [.015, 74.24])
+    rows.push([.069, 5.12])
     for (let i = 0; i <= segments; i++) {
       const t = i / segments
       const angle = (360 * t - layout.heading) * Math.PI / 180
       const k = pos.length / 3
-      for (const [slope, row] of [[-.28, 156.16], [-.049, 156.16], [.069, 5.12]]) {
+      for (const [slope, row] of rows) {
         pos.push(layout.pilotX + radius * Math.cos(angle), 1.7 + slope * radius, -7 + radius * Math.sin(angle))
         uv.push(t, 1 - (layer * 160 + row) / 480)
         scale.push((1340 + layer * 180) / radius)
       }
-      if (i) for (const j of [k, k+1]) indices.push(j-3, j, j+1, j-3, j+1, j-2)
+      if (i) for (let j = k; j < k + rows.length - 1; j++) {
+        const previous = j - rows.length
+        indices.push(previous, j, j + 1, previous, j + 1, previous + 1)
+      }
     }
   }
   const geometry = new T.BufferGeometry()

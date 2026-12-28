@@ -5,7 +5,7 @@ import { palette, random } from './light.js'
 const { sin, cos, PI } = Math
 // Paint eight independent trees into a transparent atlas at startup. The
 // lighting encoded in the pigments runs from the shaded core to new growth.
-function canopy() {
+function canopy(foliage) {
   const rand = random(216)
   const map = texture(2048, 1024, (c) => {
     function stem(x, y, u, v, w, color) {
@@ -39,7 +39,7 @@ function canopy() {
           '#886645',
         )
       }
-      if (i < 4) {
+      if (i < 4 && !foliage) {
         const dark = ['#122d29', '#193629', '#1f3a2f', '#203931']
         const mid = ['#29503a', '#36563d', '#3f6446', '#445c37']
         const light = ['#698746', '#628658', '#779258', '#8a964f']
@@ -70,7 +70,9 @@ function canopy() {
           }
         }
       } else {
-        const colors = [
+        // The upper row can hold low, spreading crowns in place of pines.
+        const dense = i < 4
+        const colors = foliage?.[i % 4] ?? [
           ['#233d27', '#425f2b', '#768736', '#b2b953'],
           ['#1a392c', '#2e5837', '#5c803d', '#97ac49'],
           ['#3d3f27', '#766029', '#bc812a', '#eab642'],
@@ -91,8 +93,8 @@ function canopy() {
         for (let j = 0; j < 22; j++) {
           const a = j * 2.4,
             r = Math.sqrt(rand())
-          const x = cos(a) * r * (i === 7 ? 83 : 130),
-            y = 202 + sin(a) * r * 127
+          const x = cos(a) * r * (dense ? 152 : i === 7 ? 83 : 130),
+            y = dense ? 252 + sin(a) * r * 168 : 202 + sin(a) * r * 127
           stem(0, 365 + rand() * 58, x * 0.55, y + 44, 4 + rand() * 5, '#493928')
           for (let k = 0; k < 5; k++) {
             const u = x + rand() * 67 - 34,
@@ -100,6 +102,11 @@ function canopy() {
             stem(x * 0.55, y + 44, u, v, 3, '#493928')
             clusters.push([u, v, 24 + rand() * 25])
           }
+        }
+        if (dense) {
+          // A shaded skirt joins adjacent trees down to the ground.
+          for (let j = -3; j <= 3; j++)
+            clusters.push([j * 47, 402 - 5 * j * j + rand() * 18, 69 + rand() * 14])
         }
         clusters.sort((a, b) => b[1] - a[1])
         for (const args of clusters) crown(...args)
@@ -170,9 +177,14 @@ function imprint(atlas, objects, { hangars, pole, blocks }) {
 }
 
 export function grove(scene, uniforms, site) {
-  const atlas = canopy(),
+  const atlas = canopy(site.foliage),
     rand = random(1343)
-  const objects = site.trees.map((t) => ({ ...t, tile: (t.pine ? 0 : 4) + Math.floor(rand() * 4) }))
+  const objects = site.trees.map((t) => {
+    const variant = rand() * 4
+    // Keep the third (brown) variant to about one in eight.
+    const tile = site.foliage && variant >= 2 && variant < 2.5 ? 0 : Math.floor(variant)
+    return { ...t, tile: (t.pine || t.dense ? 0 : 4) + tile }
+  })
   const solid = objects.length
   // Beyond the collision forest, build uneven belts at the foot of the hills.
   for (let i = 0; i < (site.parcels ? 0 : 2600); i++) {
@@ -192,7 +204,7 @@ export function grove(scene, uniforms, site) {
     const base = pos.length / 3,
       tone = 0.76 + rand() * 0.45
     // A bendable vertical grid. The base is fixed at the collision point.
-    const steps = x * x + y * y < 220 ** 2 ? 5 : 1
+    const steps = x * x + y * y < 220 ** 2 ? (site.foliage ? 2 : 5) : 1
     for (let i = 0; i <= steps; i++) {
       for (const side of [-0.5, 0.5]) {
         pos.push(x, z + (h * i) / steps, y)

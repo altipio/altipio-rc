@@ -37,20 +37,28 @@ export const pole = [-16, -24, 4]
 export const hangars = []
 export const pilotX = -8
 export const pilotSide = -1
+// Evergreen oaks in the two plantations, with a few muted brown crowns.
+// Each palette runs from the shaded interior to the tips in direct sun.
+export const foliage = [
+  ['#081510', '#0e211b', '#192f25', '#35493a'],
+  ['#0e1914', '#17261d', '#24392b', '#415442'],
+  ['#191814', '#352922', '#4b3830', '#71584b'],
+  ['#0b1717', '#122421', '#1d3129', '#35473c'],
+]
 export const trees = []
 // Rows run roughly perpendicular to the northern road. Keep gaps in the western orchard.
-function orchard(u, v, rows, spacing, step, height) {
+function orchard(u, v, rows, spacing, step, height, dense = false) {
   for (let i = 0; i < rows; i++) {
     for (let j = 0; j < 420 / step; j++) {
       if (i === 3 && rows > 6 && j % 4) continue
       const [x, y] = plan(u + spacing * i + j * step * 0.34, v + spacing * i * 0.34 - j * step)
       const h = height * (1 + 0.17 * Math.sin(i * 84 + j * 7))
-      trees.push({ x, y, h, pine: false })
+      trees.push({ x, y, h, pine: false, dense })
     }
   }
 }
 orchard(192, 335, 11, 16, 16, 5.4)
-orchard(896, 583, 5, 18, 19, 9.2)
+orchard(896, 583, 5, 18, 19, 9.2, true)
 
 // Shared drawing and collision boxes [x, elevation, y, width, height, depth, colour].
 export const blocks = []
