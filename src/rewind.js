@@ -1,7 +1,7 @@
 // Memory of the last seconds of a flight. The whole state is copied, so a flight taken back
 // goes on exactly as if nothing had happened since.
 // The definition of the aircraft and the site never change during a flight.
-const fixed = ['a', 'site']
+const fixed = ['a', 'site', 'field']
 function copy(value, seen, list) {
   if (!value || typeof value !== 'object' || seen.has(value)) return
   seen.add(value)

@@ -1,4 +1,4 @@
-import { runway, collision } from './field.mjs'
+import { paved, collision } from './field.mjs'
 import { propKey } from './power.js'
 const { abs, sin, cos, atan2, max, min, hypot, tanh } = Math
 const rad = Math.PI / 180
@@ -175,7 +175,7 @@ export function contacts(s, add, dt) {
     const [x, y, z] = s.wheels[i]
     const Xw = s.x + m[0] * x + m[1] * y + m[2] * z,
       Yw = s.y + m[3] * x + m[4] * y + m[5] * z
-    const grass = !!s.site || abs(Yw) > runway.halfWidth || abs(Xw) > runway.halfLength
+    const grass = !!s.site || !paved(s.field, Xw, Yw)
     const rough = grass ? 0.0025 * sin(Xw * 5 + Yw * 2) * sin(Yw * 7 - Xw * 3) : 0
     const depth = s.z + m[6] * x + m[7] * y + m[8] * z + rough
     s.gap = min(s.gap, -depth)

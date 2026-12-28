@@ -77,3 +77,8 @@ Language references consulted on 26 December 2026 for the English and German int
 ## Phone support
 
 The touch sticks use [Pointer Events in WebKit](https://webkit.org/blog/9674/new-webkit-features-in-safari-13/). The [iPhone controller guide](https://support.apple.com/guide/iphone/connect-a-game-controller-iph9d38dd45f/ios) describes compatible game controllers. The simulator uses the browser Gamepad API and has no direct USB driver. A USB joystick mode on a transmitter does not establish iPhone compatibility. We do not support USB RC transmitters on iPhone. See [WebKit's hardware access policy](https://webkit.org/tracking-prevention/) and [adding a site to the Home Screen](https://support.apple.com/guide/iphone/bookmark-a-website-iph42ab2f3a7/ios). The automated mobile checks emulate touch in Chrome. They do not validate physical iPhone performance.
+
+## Vinon experimental field
+
+- © IGN, BD ORTHO®, Licence Ouverte 2.0. Supplied north-up 500 m extract centred at 43.7432° N, 5.7914° E, 1200 px, acquisition date unknown. Runway edges, road, parcels and orchard rows measured from this extract.
+- Supplied undated drone views inform the open shelter, tables and approximate heights. The flat ground, pilot station, rail and distant hills are estimates. All scenery is generated from geometry and colours. No source images are distributed.

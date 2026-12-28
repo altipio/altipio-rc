@@ -711,6 +711,7 @@
     "privacy": "Altipio no recoge datos ni te rastrea. Los ajustes y récords se guardan en este dispositivo."
   },
   "reportText": {
+    "obstacle": "obstáculo",
     "tree": "árbol",
     "windsock": "manga de viento",
     "wing": "ala",
@@ -880,7 +881,8 @@
     "place": "Zona de vuelo",
     "places": [
       "Campo",
-      "Ladera"
+      "Ladera",
+      "Vinon (prueba)"
     ],
     "keysPlaceBelow": " · ↓ Zona",
     "keysPlace": "← → Cambiar de zona · Intro o ↑ para las acciones",
@@ -1027,6 +1029,7 @@
   "after": {
     "crash": "Impacto",
     "causes": {
+      "obstacle": "Choque con un obstáculo",
       "roof": "Impacto en vuelo invertido",
       "side": "Impacto con mucha inclinación",
       "stall": "Entrada en pérdida por falta de velocidad",
@@ -1037,6 +1040,7 @@
       "hangar": "Choque con el hangar"
     },
     "advice": {
+      "obstacle": "Mantén la distancia con las instalaciones del club.",
       "roof": "Nivela las alas antes de tirar de la palanca.",
       "side": "Nivela las alas antes de tirar de la palanca.",
       "stall": "Afloja la profundidad y luego da motor.",

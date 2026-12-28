@@ -711,6 +711,7 @@
     "privacy": "Altipio collects no data and does not track you. Settings and records stay on this device."
   },
   "reportText": {
+    "obstacle": "obstacle",
     "tree": "tree",
     "windsock": "windsock",
     "wing": "wing",
@@ -880,7 +881,8 @@
     "place": "Site",
     "places": [
       "Field",
-      "Slope"
+      "Slope",
+      "Vinon (trial)"
     ],
     "keysPlaceBelow": " · ↓ Site",
     "keysPlace": "← → Change site · Enter or ↑ for actions",
@@ -1027,6 +1029,7 @@
   "after": {
     "crash": "Crash",
     "causes": {
+      "obstacle": "Hit an obstacle",
       "roof": "Hit the ground inverted",
       "side": "Hit the ground in a steep bank",
       "stall": "Stalled at low airspeed",
@@ -1037,6 +1040,7 @@
       "hangar": "Hit the hangar"
     },
     "advice": {
+      "obstacle": "Keep clear of the club facilities.",
       "roof": "Level the wings before pulling up.",
       "side": "Level the wings before pulling up.",
       "stall": "Ease off the elevator, then add power.",

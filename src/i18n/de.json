@@ -711,6 +711,7 @@
     "privacy": "Altipio erhebt keine Daten und nutzt kein Tracking. Einstellungen und Rekorde bleiben auf diesem Gerät."
   },
   "reportText": {
+    "obstacle": "Hindernis",
     "tree": "Baum",
     "windsock": "Windsack",
     "wing": "Flügel",
@@ -880,7 +881,8 @@
     "place": "Fluggelände",
     "places": [
       "Flugplatz",
-      "Hang"
+      "Hang",
+      "Vinon (Test)"
     ],
     "keysPlaceBelow": " · ↓ Gelände",
     "keysPlace": "← → Gelände wechseln · Eingabe oder ↑ zu den Aktionen",
@@ -1027,6 +1029,7 @@
   "after": {
     "crash": "Absturz",
     "causes": {
+      "obstacle": "Hindernis getroffen",
       "roof": "In Rückenlage aufgeschlagen",
       "side": "In starker Schräglage aufgeschlagen",
       "stall": "Strömungsabriss bei zu wenig Fahrt",
@@ -1037,6 +1040,7 @@
       "hangar": "Hangar getroffen"
     },
     "advice": {
+      "obstacle": "Halte Abstand zu den Vereinseinrichtungen.",
       "roof": "Erst die Flächen waagerecht legen, dann ziehen.",
       "side": "Erst die Flächen waagerecht legen, dann ziehen.",
       "stall": "Höhenruder nachlassen, dann Gas geben.",

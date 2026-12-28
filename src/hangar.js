@@ -53,8 +53,11 @@ export class Hangar {
     log[category] = Date.now()
     save('hangar', log)
   }
+  selectedPlace() {
+    return this.place === 1 && !this.away() ? 0 : this.place
+  }
   away(i = this.index) {
-    return !!(this.place && this.originals[i].launch)
+    return !!(this.place === 1 && this.originals[i].launch)
   }
   card(i = this.index) {
     return cards[this.originals[i].category] || { difficulty: 3, types: [], wind: 1.5 }
@@ -101,11 +104,14 @@ export class Hangar {
       this.row = rows[Math.min(rows.length - 1, Math.max(0, at))]
       if (this.row === 'actions') this.action = 0
       if (this.row === 'actions' && !this.list.length && !this.adding) this.row = 'list'
-      if (this.row === 'place' && (this.adding || !this.originals[this.index].launch)) this.row = 'actions'
+      if (this.row === 'place' && (this.adding || !this.list.length)) this.row = 'actions'
     } else if (step) {
       if (this.row === 'list') this.move(step)
-      else if (this.row === 'place') this.place = 1 - this.place
-      else if (this.row === 'actions') this.action = (this.action + step + this.actions().length) % this.actions().length
+      else if (this.row === 'place') {
+        const choices = this.originals[this.index].launch ? [0, 1, 2] : [0, 2]
+        const i = choices.indexOf(this.selectedPlace())
+        this.place = choices[(i + step + choices.length) % choices.length]
+      } else if (this.row === 'actions') this.action = (this.action + step + this.actions().length) % this.actions().length
       else {
         const n = this.row === 'level' ? text.levels.length : types.length
         this[this.row] = (this[this.row] + step + n) % n
@@ -192,9 +198,13 @@ export class Hangar {
     for (const chips of node.querySelectorAll('.chips')) {
       const name = chips.dataset.chips
       chips.classList.toggle('active', this.row === name)
-      chips.querySelectorAll('span').forEach((chip, i) => chip.classList.toggle('on', this[name] === i))
+      const selected = name === 'place' ? this.selectedPlace() : this[name]
+      chips.querySelectorAll('span').forEach((chip, i) => {
+        chip.classList.toggle('on', selected === i)
+        if (name === 'place' && i === 1) chip.hidden = !this.originals[this.index].launch
+      })
     }
-    node.querySelector('[data-chips="place"]').hidden = this.adding || !this.list.length || !this.originals[this.index].launch
+    node.querySelector('[data-chips="place"]').hidden = this.adding || !this.list.length
     const line = node.querySelector('.line')
     line.classList.toggle('active', this.row === 'list')
     this.order.forEach((i, k) => {
@@ -262,7 +272,7 @@ export class Hangar {
     if (this.adding && kind === 'touch') return ''
     if (this.adding && this.row === 'list') return contribute[kind === 'remote' ? 'remoteKeys' : 'keys']
     const suffix = { list: '', level: 'Filter', type: 'Filter', actions: 'Actions', place: 'Place' }[this.row],
-      more = this.row === 'actions' && this.originals[this.index].launch ? text.keysPlaceBelow : ''
+      more = this.row === 'actions' && !this.adding ? text.keysPlaceBelow : ''
     return kind === 'touch' ? text.touchKeys : kind === 'remote' ? text['remoteKeys' + suffix] + more : text['keys' + suffix] + more
   }
 }

@@ -1,0 +1,103 @@
+// Metres along the main runway towards the east, then across it towards the south.
+export const heading = 112.6
+const angle = (heading - 90) * Math.PI / 180
+const cos = Math.cos(angle), sin = Math.sin(angle)
+export function plan(u, v) {
+  const east = (u - 596.5) / 2.4, south = (v - 645) / 2.4
+  return [(east * cos + south * sin), (south * cos - east * sin)]
+}
+export const runway = { halfLength: 57.7, halfWidth: 5.2, aim: -35 }
+function strip(x, y, length, width, degrees) {
+  const a = degrees * Math.PI / 180
+  return { x, y, length, width, c: Math.cos(a), s: Math.sin(a) }
+}
+export const strips = [
+  strip(-18.5, 27.3, 69, 7.5, 46.5),
+  strip(-18, -17.5, 25, 2, 90),
+  strip(-15, -29, 28, 3.8, 0),
+]
+export const pole = [-16, -24, 4]
+export const hangars = []
+export const pilotX = -8
+export const pilotSide = -1
+export const trees = []
+// Rows run roughly perpendicular to the northern road. Keep gaps in the western orchard.
+function orchard(u, v, rows, spacing, step, height) {
+  for (let i = 0; i < rows; i++) {
+    for (let j = 0; j < 420 / step; j++) {
+      if (i === 3 && rows > 6 && j % 4) continue
+      const [x, y] = plan(u + spacing * i + j * step * 0.34, v + spacing * i * 0.34 - j * step)
+      const h = height * (1 + 0.17 * Math.sin(i * 84 + j * 7))
+      trees.push({ x, y, h, pine: false })
+    }
+  }
+}
+orchard(192, 335, 11, 16, 16, 5.4)
+orchard(896, 583, 5, 18, 19, 9.2)
+
+// Shared drawing and collision boxes [x, elevation, y, width, height, depth, colour].
+export const blocks = []
+const steel = '#525f63', white = '#edece5', stone = '#bdb6a6'
+function block(x, up, y, w, h, d, colour) {
+  blocks.push([x, up, y, w, h, d, colour])
+}
+// Open shelter, corrugated roof, back wall and half-height partition.
+block(1.3, 2.68, -26.7, 4.8, 0.14, 6, white)
+for (let i = 0; i < 20; i++) block(-1 + 0.24 * i, 2.77, -26.7, 0.056, 0.05, 6, '#d7dce0')
+for (const x of [-0.9, 3.5]) {
+  for (const y of [-29.5, -23.9]) block(x, 1.3, y, 0.11, 2.6, 0.11, steel)
+  block(x, 2.54, -26.7, 0.12, 0.15, 5.8, steel)
+}
+block(1.3, 1.3, -29.5, 4.4, 2.6, 0.12, '#d1c5a5')
+block(-0.9, 0.45, -26.7, 0.1, 0.9, 5.5, white)
+function table(x, y, across = false) {
+  block(x, 0.85, y, across ? 1 : 2.4, 0.14, across ? 2.4 : 1, stone)
+  for (const k of [-0.84, 0.84])
+    block(x + (across ? 0 : k), 0.39, y + (across ? k : 0), across ? 0.85 : 0.2, 0.78, across ? 0.2 : 0.85, '#978e7a')
+}
+for (const x of [-28, -25.4, -22.8, -20.2, -13.2, -10.6, -8, -5.4]) table(x, -26.7)
+for (const [x, y] of [[5, -35], [12, -39], [10, -33], [15, -35]]) table(x, y, x === 5 || x === 15)
+// A few parked cars from the drone views. Keep the entrance clear.
+for (const [x, colour] of [[-27, '#526785'], [-24, '#8e3932'], [-12, white], [-4, '#afbdc5']]) {
+  block(x, 0.62, -34.5, 1.82, 0.76, 4.25, colour)
+  block(x, 1.2, -34.7, 1.62, 0.42, 2.64, '#35434b')
+  block(x, 1.46, -34.7, 1.6, 0.1, 2.5, colour)
+  for (const side of [-1, 1]) {
+    block(x + side * 0.6, 0.8, -32.35, 0.4, 0.14, 0.06, '#f4eccd')
+    for (const axle of [-1.35, 1.35]) block(x + side * 0.81, 0.25, -34.5 + axle, 0.23, 0.5, 0.52, '#26282b')
+  }
+}
+// Low rail separating the parking area, with an opening at the path.
+for (const start of [-33.5, -16.5]) {
+  for (let i = 0; i <= 5; i++) block(start + 3 * i, 0.5, -31, 0.08, 1, 0.08, steel)
+  block(start + 7.5, 0.94, -31, 15, 0.05, 0.05, white)
+}
+export const bounds = {
+  left: Math.min(...blocks.map(([x,,, w]) => x - w / 2)) - 3,
+  right: Math.max(...blocks.map(([x,,, w]) => x + w / 2)) + 3,
+  back: Math.min(...blocks.map(([,, y,,, d]) => y - d / 2)) - 3,
+  front: Math.max(...blocks.map(([,, y,,, d]) => y + d / 2)) + 3,
+}
+
+// Control points on the 1200 px, north-up reference. Only the surveyed
+// geometry is used to paint the landscape, including the unpaved parking.
+export const parcels = [
+  ['#ac9468', [[-800,-600],[385,-600],[67,330],[-800,40]]],
+  ['#888352', [[385,-600],[740,-600],[364,435],[67,330]]],
+  ['#526537', [[740,-600],[1340,-600],[874,600],[364,435]]],
+  ['#807c4a', [[1340,-600],[1580,-600],[980,632],[874,600]]],
+  ['#627143', [[1580,-600],[2000,-600],[2000,980],[980,632]]],
+  ['#898354', [[-800,40],[450,460],[-95,2000],[-800,2000]]],
+  ['#ae965f', [[980,632],[2000,980],[2000,2000],[860,2000]]],
+  ['#a8a16b', [[406,613],[433,533],[453,500],[627,551],[753,592],[791,647],[782,705],[742,752],[670,777],[555,812],[509,802],[474,703],[443,662]]],
+  ['#c5b794', [[548,547],[623,576],[630,559],[555,529]]],
+  ['#b2a689', [[552,562],[630,595],[634,577],[558,547]]],
+]
+export const roads = [
+  [7, [[-800,32],[443,463],[920,623],[980,632],[2000,975]]],
+  [5, [[985,636],[1580,-1000]]],
+  [8, [[978,630],[963,678],[910,1110],[810,2000]]],
+  [6, [[953,739],[1140,834],[1600,1080]]],
+  [3.5, [[628,527],[619,540],[600,544],[587,557]]],
+]
+export const relief = { height: 0.21, distance: 1.28 }

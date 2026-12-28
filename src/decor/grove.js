@@ -113,7 +113,7 @@ function canopy() {
 
 // World-space shadow mask. Only regenerate on an hour change, using the
 // very same silhouettes as the visible trees and the hangars' roof edges.
-function imprint(atlas, objects, { hangars, pole }) {
+function imprint(atlas, objects, { hangars, pole, blocks }) {
   const n = 2048
   const shade = texture(n, n, () => {}),
     picture = atlas.image
@@ -148,6 +148,12 @@ function imprint(atlas, objects, { hangars, pole }) {
         c.fillRect(x + (dx * i) / 10 - width / 2 - 0.3, z + (dz * i) / 10 - 4.25, width + 0.6, 8.5)
       }
     }
+    if (blocks) for (const [x, up, z, w, h, d] of blocks) {
+      for (let i = 0; i <= 8; i++) {
+        const y = up + h * (i / 8 - 0.5)
+        c.fillRect(x - w / 2 + dx * y, z - d / 2 + dz * y, w, d)
+      }
+    }
     c.strokeStyle = '#303137'
     c.lineWidth = 0.21
     c.beginPath()
@@ -169,7 +175,7 @@ export function grove(scene, uniforms, site) {
   const objects = site.trees.map((t) => ({ ...t, tile: (t.pine ? 0 : 4) + Math.floor(rand() * 4) }))
   const solid = objects.length
   // Beyond the collision forest, build uneven belts at the foot of the hills.
-  for (let i = 0; i < 2600; i++) {
+  for (let i = 0; i < (site.parcels ? 0 : 2600); i++) {
     const a = 2 * PI * rand(),
       r = 221 + rand() * 80
     const h = (6 + rand() * 13) * (0.86 + 0.12 * cos(13 * a) + 0.14 * sin(23 * a))
@@ -197,6 +203,7 @@ export function grove(scene, uniforms, site) {
       if (i < steps) indices.push(k, k + 1, k + 2, k + 2, k + 1, k + 3)
     }
   })
+  if (solid === objects.length) near = indices.length
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
   g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))

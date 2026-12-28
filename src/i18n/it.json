@@ -711,6 +711,7 @@
     "privacy": "Altipio non raccoglie dati e non ti traccia. Impostazioni e record restano sul dispositivo."
   },
   "reportText": {
+    "obstacle": "ostacolo",
     "tree": "albero",
     "windsock": "manica a vento",
     "wing": "ala",
@@ -880,7 +881,8 @@
     "place": "Zona di volo",
     "places": [
       "Campo",
-      "Pendio"
+      "Pendio",
+      "Vinon (prova)"
     ],
     "keysPlaceBelow": " · ↓ Zona",
     "keysPlace": "← → Cambia zona · Invio o ↑ per le azioni",
@@ -1027,6 +1029,7 @@
   "after": {
     "crash": "Impatto",
     "causes": {
+      "obstacle": "Urto contro un ostacolo",
       "roof": "Impatto in volo rovescio",
       "side": "Impatto con forte inclinazione",
       "stall": "Stallo per velocità insufficiente",
@@ -1037,6 +1040,7 @@
       "hangar": "Urto contro l’hangar"
     },
     "advice": {
+      "obstacle": "Mantieni le distanze dalle strutture del club.",
       "roof": "Rimetti le ali in piano prima di cabrare.",
       "side": "Rimetti le ali in piano prima di cabrare.",
       "stall": "Rilascia il comando a cabrare, poi dai motore.",

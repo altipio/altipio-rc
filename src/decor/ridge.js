@@ -38,7 +38,7 @@ function terrain(seed) {
     )
   }
 }
-export function ridge(scene, uniforms) {
+export function ridge(scene, uniforms, { height: rise = 1, distance = 1 } = {}) {
   const points = [],
     color = []
   const n = 512
@@ -70,7 +70,7 @@ export function ridge(scene, uniforms) {
         const peak = peaks(local) * f + g * faces(t + g * 0.037)
         const elevation = (base + height * (0.73 + 0.77 * peak)) * valley
         const y = -6 + f * elevation + height * (0.11 * f + 0.22 * Math.sin(f * Math.PI)) * channel
-        points.push(x, y, z)
+        points.push(x * distance, y * rise, z * distance)
         color.push(offset, f, channel)
       }
     }

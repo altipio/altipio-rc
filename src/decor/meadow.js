@@ -1,3 +1,5 @@
+import { farmland } from './farmland.js'
+import { paved } from '../../physics/field.mjs'
 import * as T from 'three'
 import { mesh, texture, sectors, scalable } from './shapes.js'
 import { palette, random } from './light.js'
@@ -83,13 +85,20 @@ export const laid = (material, order, object) => {
   if (object) object.renderOrder = order
   return object || material
 }
-export function meadow(scene, u, shade, runway) {
+export function meadow(scene, u, shade, site) {
+  const { runway, strips } = site
+  const landscape = strips ? farmland(site) : null
   const tarmac = pavement(),
     sward = stubble()
   const mat = new T.ShaderMaterial({
-    defines: { DETAIL: 2 },
+    defines: { DETAIL: 2, ...(strips && { STRIPS: strips.length }) },
     uniforms: {
       ...u,
+      ...(strips && {
+        landscape: { value: landscape },
+        stripBox: { value: strips.map(p => new T.Vector4(p.x, p.y, p.length / 2, p.width / 2)) },
+        axis: { value: strips.map(p => new T.Vector2(p.c, p.s)) },
+      }),
       stripSize: { value: new T.Vector2(runway.halfLength, runway.halfWidth) },
       shadowAtlas: { value: shade },
       tarmac: { value: tarmac },
@@ -116,7 +125,42 @@ export function meadow(scene, u, shade, runway) {
     #if DETAIL<2
     varying vec4 fog;
     #endif
-    #if DETAIL<1
+    #ifdef STRIPS
+    uniform sampler2D landscape;
+    uniform vec4 stripBox[STRIPS];
+    uniform vec2 axis[STRIPS];
+    void main(){
+      vec2 p=location.xz;
+      vec2 d=abs(p)-stripSize;
+      float border=max(d.x,d.y);
+      for(int i=0;i<STRIPS;i++){
+        vec2 v=p-stripBox[i].xy;
+        vec2 b=abs(vec2(dot(v,axis[i]), dot(v,vec2(-axis[i].y,axis[i].x))))-stripBox[i].zw;
+        border=min(border,max(b.x,b.y));
+      }
+      vec3 large=texture2D(noise,p*.006).rgb;
+      vec3 small=texture2D(noise,p*.055+large.rg*.3).rgb;
+      vec3 land=texture2D(landscape,.5+vec2(p.x,-p.y)/800.).rgb;
+      land*=.51+.55*large.r+.48*small.g;
+      #if DETAIL>0
+      float close=1.-smoothstep(10.,45.,length(p-cameraPosition.xz));
+      land*=mix(1.,.55+texture2D(sward,p*.23).r*2.7,close);
+      #endif
+      float edge=border+.19*(small.b-.5);
+      float aa=max(.04,.55*fwidth(border));
+      land=mix(land,vec3(.59,.51,.34),.6*(1.-smoothstep(.0,1.1,abs(edge)))*small.r);
+      vec3 road=texture2D(tarmac,p*vec2(.05,.1)+.5).rgb*vec3(1.33,1.28,1.38)*(.84+.31*small.r);
+      vec3 albedo=mix(road,land,smoothstep(-aa,aa,edge));
+      float shadow=texture2D(shadowAtlas,.5+vec2(p.x,-p.y)/512.).r;
+      shadow=mix(shadow,1.,smoothstep(223.,255.,max(abs(p.x),abs(p.y))));
+      vec3 shade=skyLight*.59+beam*sun.y*.89*(.12+.88*shadow);
+      #if DETAIL>1
+      vec4 fog=mist(location-cameraPosition);
+      #endif
+      gl_FragColor=vec4(mix(albedo*shade,fog.rgb,fog.a),1.);
+      #include <colorspace_fragment>
+    }
+    #elif DETAIL<1
     // Three readings and no choice: the same work for every pixel.
     void main(){
       vec2 p=location.xz;
@@ -200,7 +244,7 @@ export function meadow(scene, u, shade, runway) {
   )
   shadow.receiveShadow = true
   shadow.renderOrder = -1
-  const blades = grass(scene, u, runway)
+  const blades = grass(scene, u, site)
   const sizes = [scalable(tarmac), scalable(sward)]
   let limit = 12
   const update = (p, frustum, camera) => {
@@ -221,7 +265,8 @@ export function meadow(scene, u, shade, runway) {
   }
   return { update, detail, shadow, tufts: blades.material }
 }
-function grass(scene, uniforms, runway) {
+function grass(scene, uniforms, site) {
+  const { runway } = site
   const rand = random(63193)
   const tufts = texture(512, 128, (c) => {
     for (let i = 0; i < 4; i++) {
@@ -245,9 +290,10 @@ function grass(scene, uniforms, runway) {
     index = [[], []]
   for (let i = 0; i < 10300; i++) {
     const near = rand() < 0.52,
-      side = near ? 1 : rand() > 0.5 ? 1 : -1
+      side = near ? (site.pilotSide ?? 1) : rand() > 0.5 ? 1 : -1
     const x = (rand() - 0.5) * (near ? 22 : 187)
     const z = side * (runway.halfWidth + 0.02 + (near ? rand() ** 1.3 * 12 : rand() ** 2 * 8))
+    if (site.strips && paved(site, x, z)) continue
     const h = (0.04 + rand() ** 2 * 0.106) * (Math.abs(z) < runway.halfWidth + 0.35 ? 0.64 : 1)
     const width = h * 1.56
     const yaw = rand() * Math.PI

@@ -68,13 +68,15 @@ function markings(scene, u, { halfLength: L, halfWidth: W, aim }) {
   }
 }
 
-function fixtures(scene, { hangars, pole, runway }) {
+function fixtures(scene, { hangars, pole, runway, blocks }) {
   const group = new T.Group()
   scene.add(group)
   const chalk = '#fffbec',
     orange = '#ff5323',
     charcoal = '#34434a'
-  for (const s of [-1, 1]) {
+  if (blocks) {
+    for (const [x, up, z, w, h, d, colour] of blocks) box(group, colour, x, up, z, w, h, d)
+  } else for (const s of [-1, 1]) {
     for (let i = -5; i <= 5; i++) {
       const x = i * 17,
         z = s * (runway.halfWidth + 0.45)
@@ -139,25 +141,30 @@ function fixtures(scene, { hangars, pole, runway }) {
 export function field(scene, site) {
   const light = daylight(scene),
     { uniforms } = light
-  const shared = scene.children.length
-  const world = grove(scene, uniforms, site)
-  const grass = meadow(scene, uniforms, world.shade, site.runway)
-  const paint = markings(scene, uniforms, site.runway)
-  const mountains = ridge(scene, uniforms)
+  function build(layout) {
+    const start = scene.children.length
+    const world = grove(scene, uniforms, layout)
+    const grass = meadow(scene, uniforms, world.shade, layout)
+    const paint = layout.strips ? null : markings(scene, uniforms, layout.runway)
+    const mountains = ridge(scene, uniforms, layout.relief)
+    const sock = fixtures(scene, layout)
+    const objects = scene.children.slice(start)
+    return { world, grass, mountains, sock, objects, parts: [world, grass, paint, mountains].filter(Boolean) }
+  }
+  const home = build(site)
+  const fields = new Map([[site, home]])
+  let current = home
   const frustum = new T.Frustum(),
     clip = new T.Matrix4()
-  const sock = fixtures(scene, site)
-  const parts = [light, world, grass, paint, mountains]
-  // Everything but the sky and the lights stays on the field.
-  const home = scene.children.slice(shared).filter((o) => o !== sock && o !== grass.shadow)
   let level = USUAL,
     hill = null,
     away = false
   const bake = (sun) => {
-    world.bake(sun)
+    for (const field of fields.values()) field.world.bake(sun)
     hill?.bake(sun)
   }
   const update = (camera, frame) => {
+    const { world, mountains, grass, sock } = current
     const { position, sockAngles } = frame
     light.update(camera, frame, { bake })
     camera.updateMatrixWorld()
@@ -176,24 +183,37 @@ export function field(scene, site) {
   // One of the picture levels in levels.js.
   update.detail = (next) => {
     level = next
-    for (const part of parts) part.detail(level)
+    light.detail(level)
+    for (const field of fields.values()) for (const part of field.parts) part.detail(level)
     hill?.detail(level)
   }
-  // Go to the slope, or come back with nothing. The hill is built on the first visit.
-  update.place = (slope) => {
-    if (away === !!slope) return false
-    away = !!slope
-    if (away && !hill) {
-      hill = hillside(scene, uniforms, slope, { mountains, world, tufts: grass.tufts, shadow: grass.shadow })
-      hill.detail(level)
-      hill.bake(uniforms.sun.value)
+  // The slope borrows the original field’s sock, ground shadow and textures.
+  update.place = (slope, layout = site) => {
+    if (away) {
+      scene.remove(...hill.objects)
+      hill.settle(false)
     }
-    for (const o of home) away ? scene.remove(o) : scene.add(o)
-    for (const o of hill.objects) away ? scene.add(o) : scene.remove(o)
-    hill.settle(away)
-    const [x, z, h] = (slope || site).pole
+    scene.remove(...current.objects)
+    if (!fields.has(layout)) {
+      const field = build(layout)
+      fields.set(layout, field)
+      for (const part of field.parts) part.detail(level)
+      field.world.bake(uniforms.sun.value)
+    }
+    current = fields.get(layout)
+    const { world, grass, mountains, sock, objects } = current
+    away = !!slope
+    if (away) {
+      if (!hill) {
+        hill = hillside(scene, uniforms, slope, { mountains, world, tufts: grass.tufts, shadow: grass.shadow })
+        hill.detail(level)
+        hill.bake(uniforms.sun.value)
+      }
+      scene.add(...hill.objects, sock, grass.shadow)
+      hill.settle(true)
+    } else scene.add(...objects)
+    const [x, z, h] = (slope || layout).pole
     sock.position.set(x, h, z)
-    return true
   }
   update.detail(USUAL)
   update.sun = uniforms.sun

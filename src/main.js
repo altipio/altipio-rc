@@ -13,6 +13,8 @@ import { Hangar } from './hangar.js'
 import { copySheet, dossier, formLink, mailLink, otherKind } from './contribute.js'
 import { cards } from './cards.js'
 import { Challenge, list, mapOf, offers, picture as starsOf, written as score } from './challenges.js'
+import * as home from '../physics/fields/home.mjs'
+import * as vinon from '../physics/fields/vinon.mjs'
 import { view } from './view.js'
 import { diagram, layoutPicture, cornerPicture, cornerArrows } from './assistant.js'
 import { trialPose } from './trial.js'
@@ -134,7 +136,7 @@ const defaults = {
   brake: 0,
   direction: 0,
   gust: 0.15,
-  // 0 the field, 1 the slope, with its own wind.
+  // 0 the original field, 1 the slope with its own wind, 2 Vinon.
   site: 0,
   slopeWind: 6,
   volume: 0.55,
@@ -251,7 +253,7 @@ let info = '',
   stats = false
 
 // The slope needs an aircraft thrown by hand. A challenge has its own place.
-const away = () => (challenge ? challenge.away : !!settings.site && !!originals[settings.plane].launch)
+const away = () => (challenge ? challenge.away : settings.site === 1 && !!originals[settings.plane].launch)
 const wind = () => challenge?.wind || ({
   speed: away() ? settings.slopeWind : settings.wind,
   fromDeg: away() ? 270 : settings.direction,
@@ -483,6 +485,7 @@ function reset(auto = false, final = false) {
     final,
     aside: challenge?.aside,
     aloft: challenge?.aloft,
+    field: !tuning && settings.site === 2 ? 'vinon' : null,
     site: !tuning && away() ? 'slope' : null,
     unpowered: !!challenge?.rule.silent,
     advised: cards[originals[settings.plane].category]?.slope ?? 6,
@@ -507,6 +510,7 @@ function reset(auto = false, final = false) {
   messageTime = 0
   if (final && !challenge) notify(ui.finalHint, 2)
   $('field').classList.toggle('slope', !!state.site)
+  $('strips').innerHTML = runwayMap(state.field ?? home)
   document.querySelector('.telemetry').classList.toggle('slope', !!state.site)
   $('status').classList.toggle('slope', !!state.site)
   climbing = 0
@@ -514,6 +518,16 @@ function reset(auto = false, final = false) {
   $('course').innerHTML = challenge ? mapOf(challenge.kind) : ''
   set('model', state.a.name)
   label()
+}
+function runwayMap({ runway, strips }) {
+  const { halfLength: l, halfWidth: w, aim } = runway
+  const main = `<rect x="${-l}" y="${-w}" width="${2*l}" height="${2*w}" rx="1" vector-effect="non-scaling-stroke" opacity=".8" fill="#c6d4df88"/>`
+  if (!strips) return main +
+    `<path d="M${1-l} 0H${l-1}" stroke-dasharray="5 6" opacity=".65"/>` +
+    `<path d="M${aim} ${-w}v${2*w}" stroke="#ffe292" stroke-width="2"/>`
+  return main + strips.map(({ x, y, length, width, c, s }) =>
+    `<rect transform="translate(${x} ${y}) rotate(${Math.atan2(s, c) * 180 / Math.PI})" x="${-length / 2}" y="${-width / 2}" width="${length}" height="${width}" opacity=".8" fill="#c6d4df88"/>`
+  ).join('')
 }
 function label() {
   set(
@@ -772,7 +786,7 @@ const contributionRows = () => {
   ]
 }
 // The list shows the challenges of the chosen place.
-const slopeListed = (plane) => !!settings.site && !!originals[plane].launch
+const slopeListed = (plane) => settings.site === 1 && !!originals[plane].launch
 function openChallenges(plane, main = false) {
   challenged = plane
   fromMain = main
@@ -2433,7 +2447,8 @@ function hud({ distance, groundInFrame, marker, loupe, heading }, now) {
   if (!$('map').hidden) {
     const range = Math.ceil(Math.max(100, Math.abs(s.x) * 1.12, Math.abs(s.y) * 1.65) / 50) * 50
     const scale = 93 / range
-    $('pilotDot').setAttribute('cy', s.site ? s.site.stand : settings.setback)
+    $('pilotDot').setAttribute('cx', s.field?.pilotX ?? 0)
+    $('pilotDot').setAttribute('cy', s.site ? s.site.stand : (s.field?.pilotSide ?? 1) * settings.setback)
     $('pilotDot').setAttribute('r', 3 / scale)
     $('field').setAttribute('transform', 'scale(' + scale + ')')
     $('heading').setAttribute(
@@ -2612,6 +2627,7 @@ function show(elapsed) {
     // Birds always soar in front of the crest.
     course: challenge?.kind ?? (there ? 'lift' : null),
     place: there,
+    layout: hangar ? (hangar.place === 2 ? vinon : null) : state.field,
     detail: level(),
     scale: automatic() && !tuning ? auto.scale : 1,
     loupe: loupeOn(),

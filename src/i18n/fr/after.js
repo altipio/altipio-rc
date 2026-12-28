@@ -3,6 +3,7 @@ export const after = {
   // The short sheet of a crash: one cause and one piece of advice.
   crash: 'Choc',
   causes: {
+    obstacle: 'Choc avec un obstacle',
     roof: 'Arrivé sur le dos',
     side: 'Arrivé sur la tranche',
     stall: 'Décroché, trop lent',
@@ -13,6 +14,7 @@ export const after = {
     hangar: 'Le hangar sur le chemin',
   },
   advice: {
+    obstacle: 'Gardez vos distances avec les installations du club.',
     roof: 'Remettez les ailes à plat avant de tirer.',
     side: 'Remettez les ailes à plat avant de tirer.',
     stall: 'Relâchez la profondeur, puis remettez des gaz.',

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { field } from './decor/field.js'
-import { hangars, pole, runway, trees, sockAngles } from '../physics/field.mjs'
+import * as home from '../physics/fields/home.mjs'
+import { sockAngles } from '../physics/field.mjs'
 import { aircraft } from './aircraft.js'
 import { dispose } from './decor/shapes.js'
 import { LEVELS, USUAL } from './decor/levels.js'
@@ -83,7 +84,7 @@ export function view(canvas, detail) {
     cold = true
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(18, 1, 0.3, 2100)
-  const updateField = field(scene, { hangars, pole, runway, trees })
+  const updateField = field(scene, home)
   // Antialiasing belongs to the canvas. Changing it replaces the canvas and sends the scene
   // to the graphics chip again, which only happens outside a flight.
   function start() {
@@ -159,6 +160,7 @@ export function view(canvas, detail) {
     course = { group: null, kind: null },
     sized,
     programs = 0,
+    layout = home,
     site = null
   function resize() {
     const most = Math.sqrt(level.pixels / Math.max(1, innerWidth * innerHeight))
@@ -263,10 +265,12 @@ export function view(canvas, detail) {
     sized = scale
     // The same aircraft put back on the runway keeps its shapes and its paint.
     const there = settings.place ? hill : null
-    const moved = there !== site
+    const next = there ? home : settings.layout ?? s.field ?? home
+    const moved = there !== site || layout !== next
     if (moved) {
       site = there
-      updateField.place(site)
+      layout = next
+      updateField.place(site, layout)
       cold = first = true
     }
     const shape = model === a ? built : JSON.stringify(a.json)
@@ -339,7 +343,8 @@ export function view(canvas, detail) {
     plane.quaternion.set(x, -z, y, w)
     plane.update(s, elapsed)
     if (s.broken) plane.rotation.z -= 0.12
-    eye.z = site ? site.stand : settings.setback ?? 7
+    eye.x = layout.pilotX ?? 0
+    eye.z = site ? site.stand : (layout.pilotSide ?? 1) * (settings.setback ?? 7)
     const floor = site ? site.height(s.x, s.y) : 0
     const distance = plane.position.distanceTo(eye)
     const mode = preview ? 4 : s.broken ? 0 : settings.camera

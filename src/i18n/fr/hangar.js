@@ -23,7 +23,7 @@ export const hangar = {
   level: 'Niveau',
   type: 'Type',
   place: 'Lieu',
-  places: ['Terrain', 'La pente'],
+  places: ['Terrain', 'La pente', 'Vinon (essai)'],
   all: 'Tous',
   levels: ['Tous', 'Débutant', 'Confirmé', 'Expert'],
   types: { all: 'Tous', calm: 'Balade', glider: 'Planeur', aerobatic: 'Voltige', speed: 'Vitesse', classic: 'Ancien' },

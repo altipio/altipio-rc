@@ -4,6 +4,7 @@ import { ui, after, reportText as t, number, lengthIn, lengthValue, speedValue, 
 export const crashName = (id) =>
   ({
     tree: t.tree,
+    obstacle: t.obstacle,
     windsock: t.windsock,
     wing: t.wing,
     airframe: t.airframe,

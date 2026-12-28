@@ -1,11 +1,7 @@
-// Plan coordinates and heights in metres. Shared by rendering and contacts.
-export const hangars = [
-  [-58, -38, 14],
-  [-43, -40, 8],
-  [45, -74, 15],
-]
-export const pole = [-30, -11, 2.9]
-export const runway = { halfLength: 90, halfWidth: 5, aim: -35 }
+import * as home from './fields/home.mjs'
+import { runway } from './fields/home.mjs'
+export * from './fields/home.mjs'
+
 // Places and limits of the challenges.
 export const course = {
   mark: runway.aim,
@@ -23,34 +19,33 @@ export function sockAngles(time, wind) {
     -1.42 + 0.067 * Math.sin(time * 4) + Math.min(1, (wind.speed || 0) / 5) * 1.34,
   ]
 }
-function forest() {
-  let seed = 501786
-  const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
-  const result = []
-  for (let i = 0; i < 760; i++) {
-    const angle = rand() * 2 * Math.PI
-    const radius = i < 82 ? 74 + rand() * 55 : 123 + rand() * 88
-    const x = radius * Math.cos(angle),
-      y = radius * Math.sin(angle)
-    if (Math.abs(x) < 119 && Math.abs(y) < 72) continue
-    const valley = Math.abs(angle - 3.61) < 0.27
-    if (valley && radius < 125) continue
-    const h = (3 + rand() * 8) * (valley ? 0.41 : 1) * Math.min(1, radius / 142)
-    if (Math.abs(y) < 62 && radius < 207) continue
-    result.push({ x, y, h, angle, pine: i % 4 !== 0 })
-  }
-  return result
-}
-export const trees = forest()
-const cells = new Map()
+// Keep one spatial index per immutable layout, shared by simultaneous flights.
+const forests = new WeakMap()
 const cell = (x, y) => Math.floor(x / 10) * 1024 + Math.floor(y / 10)
-for (const obj of trees) {
-  for (let i = -1; i <= 1; i++)
-    for (let j = -1; j <= 1; j++) {
-      const id = cell(obj.x + i * 10, obj.y + j * 10)
-      if (!cells.has(id)) cells.set(id, [])
-      cells.get(id).push(obj)
-    }
+function forestIndex(trees) {
+  if (forests.has(trees)) return forests.get(trees)
+  const cells = new Map()
+  for (const obj of trees) {
+    for (let i = -1; i <= 1; i++)
+      for (let j = -1; j <= 1; j++) {
+        const id = cell(obj.x + i * 10, obj.y + j * 10)
+        if (!cells.has(id)) cells.set(id, [])
+        cells.get(id).push(obj)
+      }
+  }
+  forests.set(trees, cells)
+  return cells
+}
+
+// Rectangular pavement in runway coordinates, including the link to the apron.
+export function paved(field, x, y) {
+  const { halfLength, halfWidth } = field?.runway ?? runway
+  if (Math.abs(x) <= halfLength && Math.abs(y) <= halfWidth) return true
+  if (!field?.strips) return false
+  return field.strips.some((p) => {
+    const u = x - p.x, v = y - p.y
+    return Math.abs(u * p.c + v * p.s) <= p.length / 2 && Math.abs(v * p.c - u * p.s) <= p.width / 2
+  })
 }
 export function forestHit(tree, x, y, h, r) {
   const H = tree.h
@@ -63,7 +58,11 @@ export function forestHit(tree, x, y, h, r) {
     d < (Math.min(0.22 * H, Math.max((0.76 * H - h) * 0.345, (1.005 * H - h) * 0.28)) + r) ** 2
   )
 }
-function fixtureHit(s, x, y, h, r) {
+function fixtureHit(s, x, y, h, r, { hangars, pole, blocks }) {
+  if (blocks) for (const [cx, up, cy, w, height, depth] of blocks) {
+    if (Math.abs(x - cx) < w / 2 + r && Math.abs(y - cy) < depth / 2 + r && Math.abs(h - up) < height / 2 + r)
+      return 'obstacle'
+  }
   for (const [cx, cy, width] of hangars) {
     const side = Math.abs(y - cy)
     if (Math.abs(x - cx) < width * 0.5 + 0.35 + r && side < 4.3 + r && h < 5.5 - 0.32 * side + r)
@@ -84,11 +83,14 @@ function fixtureHit(s, x, y, h, r) {
 }
 export function collision(s) {
   if (-s.z > 13) return
+  const field = s.field ?? home
+  const { pole, hangars, trees, bounds } = field
   const nearFixture =
     -s.z < 7 &&
-    ((Math.abs(s.x - pole[0]) < 3 && Math.abs(s.y - pole[1]) < 3) ||
+    ((bounds && s.x > bounds.left && s.x < bounds.right && s.y > bounds.back && s.y < bounds.front) ||
+      (Math.abs(s.x - pole[0]) < 3 && Math.abs(s.y - pole[1]) < 3) ||
       hangars.some(([x, y, d]) => Math.abs(s.x - x) < d * 0.5 + 2 && Math.abs(s.y - y) < 6))
-  const nearby = cells.get(cell(s.x, s.y))
+  const nearby = forestIndex(trees).get(cell(s.x, s.y))
   if (!nearFixture && !nearby) return
   const { m } = s
   for (const [u, v, w, r] of s.probes) {
@@ -96,7 +98,7 @@ export function collision(s) {
     const y = s.y + m[3] * u + m[4] * v + m[5] * w
     const h = -s.z - m[6] * u - m[7] * v - m[8] * w
     if (nearFixture) {
-      const hit = fixtureHit(s, x, y, h, r)
+      const hit = fixtureHit(s, x, y, h, r, field)
       if (hit) return hit
     }
     if (nearby) for (const obj of nearby) if (forestHit(obj, x, y, h, r)) return 'tree'

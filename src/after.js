@@ -7,7 +7,7 @@ function posture({ bank, sink, air, pitch = 0, separated = 0, vs = 0 }) {
   if (pitch < -25 || sink > 0.5 * air) return 'dive'
   return sink > 1.8 ? 'hard' : ''
 }
-const obstacles = ['tree', 'windsock', 'hangar']
+const obstacles = ['tree', 'windsock', 'hangar', 'obstacle']
 export function crashCause(d) {
   if (obstacles.includes(d.crash)) return d.crash
   const { landing, shock } = d

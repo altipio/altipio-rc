@@ -74,13 +74,15 @@ try {
     assert((await t.text('.card')).includes('vent 6,0 m/s'))
     assert.equal((await t.stored('settings')).site, 1)
     await picture(t.page, 'captures/pente-hangar.jpg')
-    // An aircraft that needs a runway hides the choice, and stays on the field.
+    // A rolling aircraft can switch fields, but the slope is unavailable.
     await t.press('ArrowUp', 'ArrowUp', 'ArrowLeft')
     assert.equal(await t.text('.who strong'), 'Alouette')
-    assert(!(await t.page.isVisible('[data-chips=place]')))
-    await t.press('ArrowDown', 'ArrowDown')
-    assert((await t.text('.actions .on')).length > 1)
-    await t.press('ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowDown', 'Enter', 'Enter')
+    assert(!(await t.page.isVisible('[data-code=hangar-place-1]')))
+    assert.equal(await chip(t), 'Terrain')
+    await t.press('ArrowDown', 'ArrowDown', 'ArrowRight')
+    assert.equal(await chip(t), 'Vinon (essai)')
+    await t.press('ArrowLeft', 'ArrowUp')
+    await t.press('ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowDown', 'ArrowRight', 'Enter', 'Enter')
     assert(await t.closed())
     assert((await t.text('#windValue')).includes('6,0 m/s · face'), await t.text('#windValue'))
     // Thrown, it climbs in front of the crest. The height is counted from the pilot.
@@ -149,6 +151,22 @@ try {
     await t.advance(20)
     await t.page.keyboard.up('ShiftLeft')
     assert.equal(await t.text('#charge'), '100 %')
+    await t.context.close()
+  }
+  {
+    // A tap on Vinon must select the same layout in flight and in the map.
+    const t = await open(phone, { plane: 0 })
+    await t.press('KeyO')
+    await t.clear()
+    await t.page.locator('[data-code=hangar-place-2]').tap()
+    await t.advance(2)
+    assert.equal(await chip(t), 'Vinon (essai)')
+    await t.press('Enter')
+    assert(await t.closed())
+    assert.equal(await t.page.locator('#strips rect').count(), 4)
+    assert.equal((await t.stored('settings')).site, 2)
+    await t.press('KeyO', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'Enter', 'Enter')
+    assert.equal(await t.page.locator('#strips rect').count(), 1)
     await t.context.close()
   }
   {

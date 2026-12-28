@@ -2298,8 +2298,7 @@ footer {
 
 /* The slope: its own map, and the choice of the place over the scene. */
 #field .hill,
-#field.slope > rect,
-#field.slope > path {
+#field.slope #strips {
   display: none;
 }
 #field.slope .hill {

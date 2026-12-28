@@ -660,6 +660,7 @@ export const page = {
 }
 export const reportText = {
   "tree": "arbre",
+  "obstacle": "obstacle",
   "windsock": "manche à air",
   "wing": "aile",
   "airframe": "cellule",
