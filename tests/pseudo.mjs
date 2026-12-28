@@ -56,6 +56,8 @@ const same = new RegExp([
   ...JSON.parse(readFileSync('supporters.json', 'utf8')).clubs.flatMap(({ name, links }) => [name, ...links.flatMap((url) => [url.replace(/^https:\/\/(www\.)?|\/$/g, ''), new URL(url).hostname.replace(/^www\./, '')])]).map((text) => text.replace(/[.?]/g, '\\$&')),
   'Altipio RC', 'Altipio', 'GitHub Sponsors', 'GitHub', 'Tipeee', 'WhatsApp', 'Facebook', 'Telegram', 'Reddit', 'LinkedIn', 'Bluesky', 'Mastodon', 'Français', 'English', 'Deutsch', 'Español', 'Italiano',
   'Vinon-sur-Verdon', 'openstreetmap\\.org[\\w./?=&#-]*', 'IGN', 'BD ORTHO', 'RGE ALTI', 'BD ALTI', 'BD TOPO', 'Licence Ouverte', 'Three\\.js', 'LICENSE', 'MIT', 'UIUC', 'NACA', 'AIAA', 'Hitec', 'Airfoils at Low Speeds', 'Propeller Database', 'Dynamics of Flight', 'Slender beam', 'University at Albany', 'Suhm', 'vol\\.',
+  // The short code of the build, after the number of the release: its letters can look like a word.
+  '(?<=\\d · )[0-9a-f]{12}(?![\\p{L}\\d])',
   '\\d+\\. \\p{L}+ \\d{4}',   '[\\w./-]+\\.(?:io|com|txt)[\\w./?=-]*', 'km/h', 'mph', 'WebGL', 'Hz', 'fps',
 ].join('|'), 'gu')
 const look = () => {
