@@ -1108,6 +1108,11 @@
     "start": "Primeros pasos"
   },
   "news": {
+    "0.4.1": [
+      "En Vinon-sur-Verdon los retos tienen su propio recorrido, lejos del público. Quédate dentro del marco verde.",
+      "Tus récords de Vinon se guardan ahora aparte. Los conseguidos en Vinon con la versión 0.4.0 siguen con los del campo original.",
+      "En una ventana pequeña, el botón «Atrás» del hangar ya no tapa el texto."
+    ],
     "0.4.0": [
       "Un nuevo lugar en el hangar: Vinon-sur-Verdon, con sus dos pistas, sus huertos y su horizonte, de las colinas a los Alpes.",
       "El relieve y los edificios proceden de datos abiertos del IGN, el instituto geográfico francés. El paisaje está redibujado y aún se ajustará.",

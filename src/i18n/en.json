@@ -1108,6 +1108,11 @@
     "start": "Get started"
   },
   "news": {
+    "0.4.1": [
+      "At Vinon-sur-Verdon the challenges have their own course, away from the public. Stay inside the green frame.",
+      "Your Vinon records are now kept apart. Those made at Vinon with version 0.4.0 stay with the records of the original field.",
+      "In a small window, the “Back” button of the hangar no longer covers the text."
+    ],
     "0.4.0": [
       "A new place in the hangar: Vinon-sur-Verdon, with its two runways, its orchards and its skyline, from the hills to the Alps.",
       "Relief and buildings come from open data of IGN, the French mapping agency. The scenery is redrawn and will still be adjusted.",

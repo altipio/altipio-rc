@@ -25,7 +25,7 @@
     "television": "node tests/television.mjs",
     "shell": "node tests/shell.mjs",
     "offline": "node tests/pwa.mjs",
-    "hangar": "node tests/hangar.mjs && node tests/find-hangar.mjs",
+    "hangar": "node tests/hangar.mjs && node tests/back-button.mjs && node tests/find-hangar.mjs",
     "challenges": "node tests/challenges.mjs && node tests/field-challenges.mjs && node tests/challenges.mjs --vinon && node tests/challenge-pages.mjs && node tests/slope-pages.mjs",
     "backup": "node tests/backup.mjs",
     "beside": "node tests/beside.mjs",
@@ -63,7 +63,7 @@
   "dependencies": {
     "three": "0.180.0"
   },
-  "version": "0.4.0",
+  "version": "0.4.1",
   "license": "MIT",
   "engines": {
     "node": ">=22.19.0"

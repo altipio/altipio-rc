@@ -1108,6 +1108,11 @@
     "start": "Per iniziare"
   },
   "news": {
+    "0.4.1": [
+      "A Vinon-sur-Verdon le sfide hanno un percorso proprio, lontano dal pubblico. Resta nel riquadro verde.",
+      "I tuoi record di Vinon ora sono separati. Quelli ottenuti a Vinon con la versione 0.4.0 restano con quelli del campo originale.",
+      "In una finestra piccola, il pulsante «Indietro» dell’hangar non copre più il testo."
+    ],
     "0.4.0": [
       "Un nuovo luogo nell’hangar: Vinon-sur-Verdon, con le sue due piste, i frutteti e l’orizzonte, dalle colline alle Alpi.",
       "Rilievo ed edifici provengono dai dati aperti dell’IGN, l’istituto geografico francese. Il paesaggio è ridisegnato e sarà ancora ritoccato.",

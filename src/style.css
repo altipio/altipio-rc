@@ -2386,6 +2386,16 @@ footer {
 }
 .depart .actions button { padding-inline: 1.05em }
 .mouse .aircraft #touchnav { display: block; position: absolute; left: 48px; top: 210px }
+/* Beside the card a long name takes more lines. */
+@media (min-width: 701px) and (max-width: 900px) and (min-height: 580px) { .mouse .aircraft #touchnav { top: 290px } }
+/* Narrow and low windows keep it in the free corner under the aircraft, like a finger finds it. */
+@media (max-height: 480px), (max-width: 700px) and (orientation: portrait) {
+  .mouse .aircraft #touchnav { left: auto; inset-inline-start: 48px; top: auto; bottom: 14px; z-index: 1 }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .mouse .aircraft #touchnav { inset-inline-start: 10px }
+  .mouse #overlay.aircraft footer { inset-inline: 98px 12px }
+}
 
 #corner {
   position: absolute; top: max(4px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));

@@ -1,5 +1,10 @@
 // Short notes for players, one list per release of CHANGELOG.md, newest first.
 export const news = {
+  "0.4.1": [
+    "À Vinon-sur-Verdon, les défis ont leur propre parcours, loin du public. Restez dans le cadre vert.",
+    "Vos records de Vinon sont désormais à part. Ceux faits à Vinon avec la version 0.4.0 restent avec ceux du terrain d’origine.",
+    "Dans une petite fenêtre, le bouton « Retour » du hangar ne couvre plus le texte."
+  ],
   "0.4.0": [
     "Un nouveau lieu dans le hangar : Vinon-sur-Verdon, avec ses deux pistes, ses vergers et son horizon, des collines jusqu’aux Alpes.",
     "Le relief et les bâtiments viennent des données ouvertes de l’IGN. Le décor est redessiné et sera encore ajusté.",

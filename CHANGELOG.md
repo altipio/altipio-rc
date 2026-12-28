@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 · 2026-12-28
+
+- The challenges have a course of their own at Vinon-sur-Verdon, away from the public, the shelter and the roads. A green frame on the map shows the area. Leaving it, or landing beside the main runway, ends the attempt.
+- Records at Vinon-sur-Verdon are now kept apart. Those made there with version 0.4.0 stay with the records of the original field: nothing told them apart. The original field and the slope keep their courses and their records.
+- With a mouse, the back button of the hangar no longer covers the text or the card in a narrow or low window.
+
 ## 0.4.0 · 2026-12-28
 
 - A second flying field, Vinon-sur-Verdon, chosen in the hangar next to the original one: two runways, shelter, orchards, neighbouring airfield and a skyline of 360 degrees. Relief, buildings and hedges come from open data of the French mapping agency, IGN. The scenery is redrawn and holds no photograph. This is a first version: the positions of the pilot and of the fences are estimates.

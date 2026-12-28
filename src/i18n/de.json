@@ -1108,6 +1108,11 @@
     "start": "Einstieg"
   },
   "news": {
+    "0.4.1": [
+      "In Vinon-sur-Verdon haben die Aufgaben eine eigene Strecke, abseits der Zuschauer. Bleib im grünen Rahmen.",
+      "Deine Rekorde aus Vinon werden jetzt getrennt geführt. Die mit Version 0.4.0 in Vinon erflogenen bleiben bei denen des ursprünglichen Platzes.",
+      "In einem kleinen Fenster verdeckt die Taste „Zurück“ im Hangar keinen Text mehr."
+    ],
     "0.4.0": [
       "Ein neuer Ort im Hangar: Vinon-sur-Verdon, mit zwei Pisten, Obstgärten und einem Horizont von den Hügeln bis zu den Alpen.",
       "Relief und Gebäude stammen aus offenen Daten des IGN, des französischen Kartendienstes. Die Landschaft ist nachgezeichnet und wird noch angepasst.",
