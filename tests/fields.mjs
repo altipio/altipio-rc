@@ -87,7 +87,9 @@ const fits = (page) =>
 const inside = (t) =>
   t.page.evaluate(() => {
     const row = document.querySelector('.row.active').getBoundingClientRect()
-    return row.top >= -1 && row.bottom <= innerHeight + 1
+    // A row under the fixed footer is inside the window but still clipped on TV.
+    const area = document.querySelector('#content').getBoundingClientRect()
+    return row.top >= Math.max(0, area.top) - 1 && row.bottom <= Math.min(innerHeight, area.bottom) + 1
   })
 const jobs = []
 const tile = '[data-code=hangar-place-2]'
@@ -202,6 +204,7 @@ jobs.push(async (browser) => {
   await move(2, 1)
   assert.equal(await title(t), 'Vinon-sur-Verdon')
   for (let i = 0; i < 20 && !(await inside(t)); i++) await move(1, 1)
+  assert(await inside(t), 'the transmitter must scroll the return row into view')
   assert.equal(await t.page.locator('.row').count(), 1)
   await move(2, 1)
   assert.equal(await title(t), t.words.hangar.title)
