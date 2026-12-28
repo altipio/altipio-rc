@@ -881,9 +881,24 @@
     "place": "Site",
     "places": [
       "Field",
-      "Slope",
-      "Vinon (trial)"
+      "Slope"
     ],
+    "field": {
+      "title": "This field",
+      "draft": "A first version, redrawn from {provider} data and photographs.",
+      "game": "For the game, not for planning a real flight.",
+      "club": "Club",
+      "independent": "Altipio is a project independent of this club.",
+      "runways": [
+        "Main runway",
+        "Other runway"
+      ],
+      "hard": "hard surface",
+      "grass": "grass",
+      "altitude": "Elevation",
+      "source": "Source",
+      "map": "View on the map"
+    },
     "keysPlaceBelow": " · ↓ Site",
     "keysPlace": "← → Change site · Enter or ↑ for actions",
     "remoteKeysPlace": "← → Change site · OK or ↑ for actions"
@@ -1090,6 +1105,11 @@
     "start": "Get started"
   },
   "news": {
+    "0.4.0": [
+      "A new place in the hangar: Vinon-sur-Verdon, with its two runways, its orchards and its skyline, from the hills to the Alps.",
+      "Relief and buildings come from open data of IGN, the French mapping agency. The scenery is redrawn and will still be adjusted.",
+      "“This field” opens its sheet: club, runways, elevation and a link to the map."
+    ],
     "0.3.0": [
       "In the hangar, a “+” square follows the last aircraft. It explains how to suggest an aircraft you know, or the field of your club.",
       "Aircraft given by the community carry a “Contribution” mark."

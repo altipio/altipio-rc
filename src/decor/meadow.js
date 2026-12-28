@@ -1,5 +1,4 @@
 import { farmland } from './farmland.js'
-import { paved } from '../../physics/field.mjs'
 import * as T from 'three'
 import { mesh, texture, sectors, scalable } from './shapes.js'
 import { palette, random } from './light.js'
@@ -85,7 +84,7 @@ export const laid = (material, order, object) => {
   if (object) object.renderOrder = order
   return object || material
 }
-export function meadow(scene, u, shade, site) {
+export function meadow(scene, u, shade, site, tools) {
   const { runway, strips } = site
   const landscape = strips ? farmland(site) : null
   const tarmac = pavement(),
@@ -257,7 +256,7 @@ export function meadow(scene, u, shade, site) {
   )
   shadow.receiveShadow = true
   shadow.renderOrder = -1
-  const blades = grass(scene, u, site)
+  const blades = grass(scene, u, site, tools)
   const sizes = [scalable(tarmac), scalable(sward)]
   let limit = 12
   const update = (p, frustum, camera) => {
@@ -278,7 +277,7 @@ export function meadow(scene, u, shade, site) {
   }
   return { update, detail, shadow, tufts: blades.material }
 }
-function grass(scene, uniforms, site) {
+function grass(scene, uniforms, site, { paved }) {
   const { runway } = site
   const rand = random(63193)
   const tufts = texture(512, 128, (c) => {

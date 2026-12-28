@@ -881,9 +881,24 @@
     "place": "Fluggelände",
     "places": [
       "Flugplatz",
-      "Hang",
-      "Vinon (Test)"
+      "Hang"
     ],
+    "field": {
+      "title": "Dieser Platz",
+      "draft": "Eine erste Version, nach Daten von {provider} und Fotos neu gezeichnet.",
+      "game": "Für das Spiel, nicht zur Vorbereitung eines echten Fluges.",
+      "club": "Verein",
+      "independent": "Altipio ist ein von diesem Verein unabhängiges Projekt.",
+      "runways": [
+        "Hauptpiste",
+        "Weitere Piste"
+      ],
+      "hard": "befestigt",
+      "grass": "Gras",
+      "altitude": "Höhe",
+      "source": "Quelle",
+      "map": "Auf der Karte ansehen"
+    },
     "keysPlaceBelow": " · ↓ Gelände",
     "keysPlace": "← → Gelände wechseln · Eingabe oder ↑ zu den Aktionen",
     "remoteKeysPlace": "← → Gelände wechseln · OK oder ↑ zu den Aktionen"
@@ -1090,6 +1105,11 @@
     "start": "Einstieg"
   },
   "news": {
+    "0.4.0": [
+      "Ein neuer Ort im Hangar: Vinon-sur-Verdon, mit zwei Pisten, Obstgärten und einem Horizont von den Hügeln bis zu den Alpen.",
+      "Relief und Gebäude stammen aus offenen Daten des IGN, des französischen Kartendienstes. Die Landschaft ist nachgezeichnet und wird noch angepasst.",
+      "„Dieser Platz“ öffnet sein Datenblatt: Verein, Pisten, Höhe und ein Link zur Karte."
+    ],
     "0.3.0": [
       "Im Hangar steht nach dem letzten Modell ein Feld mit „+“. Es erklärt, wie du ein Modell vorschlägst, das du kennst, oder den Platz deines Vereins.",
       "Modelle aus der Community tragen die Marke „Beitrag“."

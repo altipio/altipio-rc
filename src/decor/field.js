@@ -153,16 +153,17 @@ function fixtures(scene, { hangars, pole, runway, blocks, fence, height, gliders
   mesh(scene, mergeGeometries(pieces), new T.MeshLambertMaterial({ vertexColors: true }))
   return sock
 }
-export function field(scene, site) {
+// The scenery holds neither flight nor application code: `tools` brings what it needs of them.
+export function field(scene, site, tools = {}) {
   const light = daylight(scene),
     { uniforms } = light
   function build(layout) {
     const start = scene.children.length
     const world = grove(scene, uniforms, layout)
-    const grass = meadow(scene, uniforms, world.shade, layout)
+    const grass = meadow(scene, uniforms, world.shade, layout, tools)
     const paint = layout.strips ? null : markings(scene, uniforms, layout.runway)
     if (layout.buildings) village(scene, layout)
-    const mountains = layout.buildings ? panorama(scene, uniforms, layout) : ridge(scene, uniforms)
+    const mountains = layout.buildings ? panorama(scene, uniforms, layout, tools) : ridge(scene, uniforms)
     const sock = fixtures(scene, layout)
     const objects = scene.children.slice(start)
     return { world, grass, mountains, sock, objects, parts: [world, grass, paint, mountains].filter(Boolean) }

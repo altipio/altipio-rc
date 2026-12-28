@@ -47,6 +47,7 @@
     "languages": "node tests/languages.mjs",
     "pseudo": "node tests/pseudo.mjs",
     "contribute": "node tests/contribute.mjs",
+    "fields": "node tests/fields.mjs",
     "release": "node tests/version.mjs",
     "credits": "node tests/credits.mjs",
     "share": "node tests/share.mjs",
@@ -62,7 +63,7 @@
   "dependencies": {
     "three": "0.180.0"
   },
-  "version": "0.3.0",
+  "version": "0.4.0",
   "license": "MIT",
   "engines": {
     "node": ">=22.19.0"

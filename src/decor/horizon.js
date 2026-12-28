@@ -1,12 +1,11 @@
 import * as T from 'three'
-import { asset, version } from '../device.js'
 import { mesh } from './shapes.js'
 
 // Optional, same version as the page. Fill the offline cache even on the first
 // visit when the service worker may not yet control the page.
-async function image() {
+async function image({ asset, version }) {
   const url = asset('vinon.webp')
-  const response = await fetch(url)
+  const response = await fetch(asset('vinon.webp'))
   if (!response.ok) throw Error('Missing horizon')
   if (version && globalThis.caches) {
     const copy = response.clone()
@@ -23,7 +22,7 @@ async function image() {
 
 // Three concentric bands. Preserve their apparent height and parallax by
 // scaling each about the camera before projection, inside the far clip plane.
-export function panorama(scene, uniforms, layout) {
+export function panorama(scene, uniforms, layout, tools) {
   const group = new T.Group()
   scene.add(group)
   const map = { value: null }
@@ -76,7 +75,7 @@ export function panorama(scene, uniforms, layout) {
   // Keep the entire belt out of warm-up until the atlas is decoded.
   group.visible = false
   group.userData.off = true
-  const ready = image().then(texture => {
+  const ready = image(tools).then(texture => {
     texture.colorSpace = T.SRGBColorSpace
     texture.wrapS = T.RepeatWrapping
     texture.minFilter = T.LinearFilter

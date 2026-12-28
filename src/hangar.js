@@ -5,6 +5,7 @@ import { load, save } from './radio.js'
 import { cards, levelOf } from './cards.js'
 import { offers, total } from './challenges.js'
 import { kinds } from './contribute.js'
+import { places, placeAt } from './places.js'
 
 const types = Object.keys(text.types)
 const rows = ['level', 'type', 'list', 'actions', 'place']
@@ -82,7 +83,7 @@ export class Hangar {
   }
   actions() {
     if (this.adding) return kinds
-    return ['fly', 'advised', ...(offers[this.originals[this.index]?.category] ? ['challenge'] : []), 'demo', 'workshop']
+    return ['fly', 'advised', ...(offers[this.originals[this.index]?.category] ? ['challenge'] : []), 'demo', 'workshop', ...(placeAt(this.selectedPlace()) ? ['about'] : [])]
   }
   // Come back to one aircraft, with one of its actions ready.
   offer(kind) {
@@ -108,7 +109,7 @@ export class Hangar {
     } else if (step) {
       if (this.row === 'list') this.move(step)
       else if (this.row === 'place') {
-        const choices = this.originals[this.index].launch ? [0, 1, 2] : [0, 2]
+        const choices = [0, ...(this.originals[this.index].launch ? [1] : []), ...places.map((_, i) => i + 2)]
         const i = choices.indexOf(this.selectedPlace())
         this.place = choices[(i + step + choices.length) % choices.length]
       } else if (this.row === 'actions') this.action = (this.action + step + this.actions().length) % this.actions().length
@@ -134,7 +135,11 @@ export class Hangar {
     } else if (what === 'add') {
       this.row = 'list'
       this.adding = true
-    } else if (what === 'place') this.place = Number(value)
+    } else if (what === 'place') {
+      this.place = Number(value)
+      // The sheet of a field leaves with it.
+      this.action = 0
+    }
     else if (what === 'step') this.move(Number(value) || -1)
     else if (what === 'level' || what === 'type') {
       this[what] = Number(value)
@@ -178,7 +183,7 @@ export class Hangar {
       node.innerHTML =
         '<div class="hangar"><div class="filters">' + chips('level', text.levels) + chips('type', Object.values(text.types)) + '</div>' +
         '<div class="who"></div>' +
-        chips('place', text.places) +
+        chips('place', [...text.places, ...places.map(({ name }) => name)]) +
         '<span class="turn left" data-code="hangar-step--1" aria-label="' + text.previous + '">‹</span>' +
         '<span class="turn right" data-code="hangar-step-1" aria-label="' + text.next + '">›</span>' +
         '<div class="card"></div>' +
@@ -266,7 +271,7 @@ export class Hangar {
       this.facts().map(([k, v]) => '<div><small>' + k + '</small><b>' + v + '</b></div>').join('') +
       '</div><div class="fact"><small>' + text.difficulty + '</small><b class="dots">' +
       [1, 2, 3, 4, 5].map((n) => '<i' + (n <= difficulty ? ' class="on"' : '') + '></i>').join('') +
-      '</b></div><div class="fact"><small>' + text.advice + '</small><b>' + this.advice() + '</b></div>' + buttons((id) => text[id])
+      '</b></div><div class="fact"><small>' + text.advice + '</small><b>' + this.advice() + '</b></div>' + buttons((id) => id === 'about' ? text.field.title : text[id])
   }
   hint(kind) {
     if (this.adding && kind === 'touch') return ''

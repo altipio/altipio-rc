@@ -27,6 +27,8 @@ after.presets = after.presets.replace('{wind}', speedValue(2.5))
 const rotate = speedValue(11, display.speed === 'm/s' ? 0 : 1)
 for (const part of [ui, ui.touch])
   part.tutorial = part.tutorial.replace('{rotate}', rotate)
+// The data behind the club fields. Their sheets are in places.js, which needs this file.
+const places = typeof FIELDS === 'undefined' ? [] : FIELDS
 ui.creditsText = `<div class="sources">
   <p>${brand} · MIT · LICENSE</p>
   <strong>${page.render}</strong>
@@ -36,6 +38,7 @@ ui.creditsText = `<div class="sources">
   <p>AIAA 2011-1255 · UIUC Propeller Database, vol. 1 + 4.</p>
   <strong>${page.checks}</strong>
   <p><cite>Dynamics of Flight</cite>, 6 · Slender beam · A228 (Suhm) · University at Albany · Hitec.</p>
+  ${places.map(({ name, source }) => `<p>${name} · ${source}</p>`).join('')}
   <p>${page.assumptions}</p>
 </div>`
 

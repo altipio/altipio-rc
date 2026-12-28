@@ -881,9 +881,24 @@
     "place": "Zona di volo",
     "places": [
       "Campo",
-      "Pendio",
-      "Vinon (prova)"
+      "Pendio"
     ],
+    "field": {
+      "title": "Questo campo",
+      "draft": "Una prima versione, ridisegnata da dati {provider} e fotografie.",
+      "game": "Per il gioco, non per preparare un volo reale.",
+      "club": "Club",
+      "independent": "Altipio è un progetto indipendente da questo club.",
+      "runways": [
+        "Pista principale",
+        "Altra pista"
+      ],
+      "hard": "fondo duro",
+      "grass": "erba",
+      "altitude": "Altitudine",
+      "source": "Fonte",
+      "map": "Vedi sulla mappa"
+    },
     "keysPlaceBelow": " · ↓ Zona",
     "keysPlace": "← → Cambia zona · Invio o ↑ per le azioni",
     "remoteKeysPlace": "← → Cambia zona · OK o ↑ per le azioni"
@@ -1090,6 +1105,11 @@
     "start": "Per iniziare"
   },
   "news": {
+    "0.4.0": [
+      "Un nuovo luogo nell’hangar: Vinon-sur-Verdon, con le sue due piste, i frutteti e l’orizzonte, dalle colline alle Alpi.",
+      "Rilievo ed edifici provengono dai dati aperti dell’IGN, l’istituto geografico francese. Il paesaggio è ridisegnato e sarà ancora ritoccato.",
+      "«Questo campo» apre la sua scheda: club, piste, altitudine e un link alla mappa."
+    ],
     "0.3.0": [
       "Nell’hangar, un riquadro «+» segue l’ultimo aereo. Spiega come proporre un aereo che conosci o il campo del tuo club.",
       "Gli aerei donati dalla comunità portano il segno «Contributo»."

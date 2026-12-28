@@ -78,12 +78,13 @@ Language references consulted on 26 December 2026 for the English and German int
 
 The touch sticks use [Pointer Events in WebKit](https://webkit.org/blog/9674/new-webkit-features-in-safari-13/). The [iPhone controller guide](https://support.apple.com/guide/iphone/connect-a-game-controller-iph9d38dd45f/ios) describes compatible game controllers. The simulator uses the browser Gamepad API and has no direct USB driver. A USB joystick mode on a transmitter does not establish iPhone compatibility. We do not support USB RC transmitters on iPhone. See [WebKit's hardware access policy](https://webkit.org/tracking-prevention/) and [adding a site to the Home Screen](https://support.apple.com/guide/iphone/bookmark-a-website-iph42ab2f3a7/ios). The automated mobile checks emulate touch in Chrome. They do not validate physical iPhone performance.
 
-## Vinon experimental field
+## Vinon-sur-Verdon field
 
-- © IGN, BD ORTHO®, Licence Ouverte 2.0. Supplied north-up 500 m extract centred at 43.7432° N, 5.7914° E, 1200 px, acquisition date unknown. Runway edges, road, parcels and orchard rows measured from this extract.
+- © IGN, BD ORTHO®, Licence Ouverte 2.0. Supplied north-up 500 m extract centred at 43.7432° N, 5.7914° E, 1200 px. Aerial survey of 20 April 2026 at this point, according to the [IGN mosaic layer](https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities) (ORTHOIMAGERY.ORTHOPHOTOS.GRAPHE-MOSAIQUAGE), retrieved 2026-12-28. Runway edges, road, parcels and orchard rows measured from this extract.
 - Supplied undated drone views inform the open shelter, tables and approximate heights. The level club grounds, pilot station and rail are estimates. All scenery is generated from geometry and colours. No source images are distributed.
+- The sheet of the field in `fields.json` rounds the runways measured above and the RGE ALTI ground height at the pilot, 277.84 m. Its marker, 43.74303 N, 5.79138 E, is the middle of the main runway on the BD ORTHO.
 
-### Vinon horizon and neighbouring airfield
+### Vinon-sur-Verdon horizon and neighbouring airfield
 
 All measurements below use [IGN Géoplateforme](https://data.geopf.fr/), Licence Ouverte 2.0, retrieved 2026-12-28. The only image shipped for this landscape is a synthetic cylindrical panorama. The drone and ground photographs used for calibration stay outside the application.
 

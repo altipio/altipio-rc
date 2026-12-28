@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { field } from './decor/field.js'
 import * as home from '../physics/fields/home.mjs'
-import { sockAngles } from '../physics/field.mjs'
+import { sockAngles, paved } from '../physics/field.mjs'
+import { asset, version } from './device.js'
 import { aircraft } from './aircraft.js'
 import { dispose } from './decor/shapes.js'
 import { LEVELS, USUAL } from './decor/levels.js'
@@ -84,7 +85,7 @@ export function view(canvas, detail) {
     cold = true
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(18, 1, 0.3, 2100)
-  const updateField = field(scene, home)
+  const updateField = field(scene, home, { paved, asset, version })
   // Antialiasing belongs to the canvas. Changing it replaces the canvas and sends the scene
   // to the graphics chip again, which only happens outside a flight.
   function start() {

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 · 2026-12-28
+
+- A second flying field, Vinon-sur-Verdon, chosen in the hangar next to the original one: two runways, shelter, orchards, neighbouring airfield and a skyline of 360 degrees. Relief, buildings and hedges come from open data of the French mapping agency, IGN. The scenery is redrawn and holds no photograph. This is a first version: the positions of the pilot and of the fences are estimates.
+- "This field" in the hangar opens the sheet of a club field: club and its pages, runways, elevation, source and a plain link to OpenStreetMap. Nothing is requested before the player opens a link, and a television shows the addresses as text. The facts are in `fields.json`, so that the next club gets the same page.
+- The skyline loads only when the field is chosen, then stays available offline. The original field and the slope fly exactly as before. Challenges keep their usual course on both fields.
+- The credits and SOURCES.md name the data, their dates and their license.
+
 ## 0.3.0 · 2026-12-28
 
 - A square after the last aircraft of the hangar explains how to suggest an aircraft or a club field: what to provide, rights on pictures, timing, how to send it and how to support it. Both pages also have an address, `?contribute=aircraft` and `?contribute=field`, and open without loading the game. Two forms on GitHub go with them. Nothing is sent from the game.

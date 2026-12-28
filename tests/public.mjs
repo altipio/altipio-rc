@@ -18,7 +18,7 @@ const banned = [
 ]
 // Never dump matched contents in a CI log.
 for (const file of files) {
-  if (!/^(?:[\w.-]+\.(?:mjs|json|md)|LICENSE|NOTICE|\.gitignore|\.github\/(?:workflows|ISSUE_TEMPLATE)\/[\w.-]+|vignettes\/avion-[a-z0-9]+\.webp|notices\/three.txt|docs\/[\w.-]+|(?:src|tests|physics|avions|scenarios)\/[\w./-]+\.(?:m?js|html|css|json|md))$/.test(file)
+  if (!/^(?:[\w.-]+\.(?:mjs|json|md)|LICENSE|NOTICE|\.gitignore|\.github\/(?:workflows|ISSUE_TEMPLATE)\/[\w.-]+|vignettes\/avion-[a-z0-9]+\.webp|src\/decor\/vinon\.webp|notices\/three.txt|docs\/[\w.-]+|(?:src|tests|physics|avions|scenarios)\/[\w./-]+\.(?:m?js|html|css|json|md))$/.test(file)
       || /(^|\/)\.(?:env|npmrc)|\.(?:pem|p12|key|crt)$|(?:^|\/)credentials[.]/i.test(file)
       || !lstatSync(file).isFile()) {
     flag('Unreviewed path',file)
@@ -40,6 +40,7 @@ for (const file of files) {
       if (!({
         'src/main.js': /^asset\(code \+ '\.js'\)/,
         'src/start.js': /^asset\(next \+ '\.js'\)/,
+        'src/decor/horizon.js': /^asset\('vinon\.webp'\)\)$/,
         'src/sw.js': /^(url\(path\)|HOME,|request\))/,
       })[file]?.test(call[1])) flag('Unreviewed request',file)
     }

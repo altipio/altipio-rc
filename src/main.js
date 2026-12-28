@@ -12,6 +12,7 @@ import { BACK } from './rewind.js'
 import { Hangar } from './hangar.js'
 import { copySheet, dossier, formLink, mailLink, otherKind } from './contribute.js'
 import { cards } from './cards.js'
+import { placeAt, placeSheet } from './places.js'
 import { Challenge, list, mapOf, offers, picture as starsOf, written as score } from './challenges.js'
 import * as home from '../physics/fields/home.mjs'
 import * as vinon from '../physics/fields/vinon.mjs'
@@ -737,6 +738,7 @@ function fromHangar(what) {
   if (!what) return renderMenu()
   if (what === 'aircraft' || what === 'field') return openContribution(what)
   if (what === 'challenge') return openChallenges(hangar.index)
+  if (what === 'about') return openPlace(hangar.index)
   settings.plane = hangar.index
   const there = hangar.away(),
     advised = what === 'advised' && hangar.card()[there ? 'slope' : 'wind']
@@ -785,6 +787,31 @@ const contributionRows = () => {
     ...inside(3, [row(pages[other].title, '›', () => openContribution(other)), row(ui.back, '←', closeContribution)]),
   ]
 }
+// The sheet of the club field chosen in the hangar.
+let viewed = 0
+function openPlace(plane) {
+  viewed = plane
+  unopened = ''
+  open('place')
+}
+function closePlace() {
+  openHangar(hangarFrom)
+  hangar.show(viewed, 'about')
+  renderMenu()
+}
+const bare = (url) => url.replace(/^https:\/\/(www\.)?/, '')
+const placeClub = () => clubPages.filter(({ name }) => name === placeAt(settings.site).club)
+const placeRows = () => {
+  const { map } = placeAt(settings.site)
+  return [
+    ...(linked
+      ? [row(hangarText.field.map, 'openstreetmap.org ↗', () => visit(map, bare(map))), ...clubRows(placeClub())]
+      : []),
+    row(ui.back, '←', closePlace),
+  ]
+}
+// Pages read from their top, with rows among or after the text.
+const reading = () => menu === 'contribute' || menu === 'place'
 // The list shows the challenges of the chosen place.
 const slopeListed = (plane) => settings.site === 1 && !!originals[plane].launch
 function openChallenges(plane, main = false) {
@@ -998,6 +1025,7 @@ const freshAircraft = () => {
 }
 function rows() {
   if (menu === 'contribute') return contributionRows()
+  if (menu === 'place') return placeRows()
   if (menu === 'guide') return [row(ui.back, '←', () => openAt('extras', labels.guide))]
   if (menu === 'install') return [row(ui.back, '←', () => openAt('extras', labels.install))]
   if (menu === 'share') return [...shareRows(), row(ui.back, '←', () => openAt('extras', ui.share))]
@@ -1469,7 +1497,7 @@ const supportRows = () =>
         row(ui.support, address + ' ↗', () => visit(url, address)))
     : [row(ui.support, supportPages.map(({ name }) => name).join(' · ') + ' ›', () => open('credits'))]
 // The club of a designer, in the credits only.
-const clubRows = () => clubPages.map(({ name, url, site, address }) => row(name, site + ' ↗', () => visit(url, address)))
+const clubRows = (list = clubPages) => list.map(({ name, url, site, address }) => row(name, site + ' ↗', () => visit(url, address)))
 // A remote control and a finger have no letters.
 const letter = (key) => (television || sticks.on ? '›' : key)
 const titles = {
@@ -1513,9 +1541,9 @@ function renderMenu() {
   set(
     'caption',
     ui.brand +
-      (menu === 'main' ? ui.pauseTitle : menu === 'sheet' || menu === 'ratings' ? ui.book : menu === 'challenges' || menu === 'result' ? challengeText.caption : menu === 'contribute' ? labels.hangar : ui.settings),
+      (menu === 'main' ? ui.pauseTitle : menu === 'sheet' || menu === 'ratings' ? ui.book : menu === 'challenges' || menu === 'result' ? challengeText.caption : reading() ? labels.hangar : ui.settings),
   )
-  set('title', menu === 'contribute' ? contributeText.pages[offered].title : menu === 'challenges' ? titles[menu] + ' · ' + originals[challenged].name : menu === 'result' || (menu === 'main' && challenge) ? challengeText.names[challenge.kind] : titles[menu])
+  set('title', menu === 'place' ? placeAt(settings.site).name : menu === 'contribute' ? contributeText.pages[offered].title : menu === 'challenges' ? titles[menu] + ' · ' + originals[challenged].name : menu === 'result' || (menu === 'main' && challenge) ? challengeText.names[challenge.kind] : titles[menu])
   $('overlay').classList.toggle('challenge', menu === 'challenges' || menu === 'result')
   $('overlay').classList.toggle('showroom', menu === 'main' || menu === 'conditions' || menu === 'workshop')
   $('overlay').classList.toggle('main', menu === 'main')
@@ -1708,6 +1736,14 @@ function renderMenu() {
         .join('')
       foot = sticks.on ? '' : contributeText[television || remoteUsed ? 'pageRemoteKeys' : 'pageKeys']
     }
+    if (menu === 'place') {
+      const place = placeAt(settings.site)
+      html = placeSheet(hangarText.field, place).outerHTML +
+        // A television shows the addresses, to be opened on a phone.
+        (linked ? '' : [bare(place.map), ...placeClub().map(({ address }) => address)].map((address) => '<p class="address">' + address.replaceAll('&', '&amp;') + '</p>').join('')) +
+        html
+      foot = sticks.on ? '' : contributeText[television || remoteUsed ? 'pageRemoteKeys' : 'pageKeys']
+    }
     if (menu === 'guide') {
       html += firstFlight(labels, television).outerHTML
       foot = say('escapeHint')
@@ -1802,7 +1838,7 @@ function renderMenu() {
   // The last row brings the text below it.
   if (!sticks.on && menu !== 'credits' && $('content').lastElementChild?.tagName === 'P' && index === rows().length - 1 && shown !== place) $('content').scrollTop = 1e5
   // This page is read from its top, its rows come after the text.
-  if ((!sticks.on || shown !== place) && (menu !== 'contribute' || shown.split(' ')[0] === menu))
+  if ((!sticks.on || shown !== place) && (!reading() || shown.split(' ')[0] === menu))
     document.querySelector('.row.active')?.scrollIntoView({ block: 'nearest' })
   shown = place
   showMore()
@@ -2061,6 +2097,10 @@ function action(key) {
         closeContribution()
         return
       }
+      if (menu === 'place') {
+        closePlace()
+        return
+      }
       if (menu === 'result') {
         leaveChallenge()
         return
@@ -2122,7 +2162,7 @@ function action(key) {
     }
     const item = items[index]
     // The arrows read the text, and choose among the rows that are on screen.
-    if (menu === 'contribute' && ['ArrowDown', 'ArrowUp', 'Enter'].includes(key)) {
+    if (reading() && ['ArrowDown', 'ArrowUp', 'Enter'].includes(key)) {
       const area = television || sticks.on ? $('content') : document.querySelector('article'),
         lines = [...document.querySelectorAll('.row')],
         { top, bottom } = area.getBoundingClientRect(),

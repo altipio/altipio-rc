@@ -72,6 +72,8 @@ The `thanks` list is for help other than money, without an end date: `{ "name": 
 
 The optional `clubs` list names the club of a designer: `{ "name": "…", "links": ["https://…"] }`, the name as the club writes it, with its agreement. The credits say that Altipio is independent of it. No logo or picture of a club goes into the repository.
 
+The sheet of a club field is one entry in `fields.json`: name, club as written in `supporters.json`, runways with length, width, heading and surface, elevation in metres, position of the middle of the main runway, provider and full source of the data. Write only what was measured or given by the club: no flying rules, opening hours or contact. The build checks the entry and writes the link to the map.
+
 The build stops on a wrong date, an empty name or the same name twice, ignoring case and spaces. The addresses of the donation pages are the `funding` list in `package.json`, the only place where they are written. A new site also needs its name in `src/support.js`.
 
 ## Before opening a pull request

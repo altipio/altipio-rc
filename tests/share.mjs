@@ -263,6 +263,8 @@ for (const code of codes)
       assert(await page.isVisible('.row.active .labelled') && (await page.innerText('.row.active')).includes(ui.shareCopy))
       await press('Enter')
       await tick()
+      // The copy ends on its own time.
+      for (let i = 0; i < 60 && !(await page.textContent('footer')).includes(ui.shareCopied); i++) await tick()
       assert((await page.textContent('footer')).includes(ui.shareCopied))
       assert.equal(await pasted(page), site)
       const names = shareLinks({ ui, name: '' }, { url: site, list: networks }).map(({ name }) => name),

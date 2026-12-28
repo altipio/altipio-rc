@@ -1,0 +1,15 @@
+[
+  {
+    "id": "vinon",
+    "name": "Vinon-sur-Verdon",
+    "club": "Vinon Aéromodélisme",
+    "runways": [
+      { "length": 115, "width": 10, "heading": 113, "surface": "hard" },
+      { "length": 65, "width": 7.5, "heading": 159, "surface": "hard" }
+    ],
+    "altitude": 278,
+    "position": [43.74303, 5.79138],
+    "provider": "IGN",
+    "source": "© IGN · BD ORTHO® (2026-04-20) · RGE ALTI®, BD ALTI®, BD TOPO® (2026-12-28) · Licence Ouverte 2.0"
+  }
+]

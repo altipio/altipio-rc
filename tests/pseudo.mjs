@@ -55,7 +55,7 @@ const same = new RegExp([
   ...JSON.parse(readFileSync('supporters.json', 'utf8')).thanks.map(({ name }) => name),
   ...JSON.parse(readFileSync('supporters.json', 'utf8')).clubs.flatMap(({ name, links }) => [name, ...links.flatMap((url) => [url.replace(/^https:\/\/(www\.)?|\/$/g, ''), new URL(url).hostname.replace(/^www\./, '')])]).map((text) => text.replace(/[.?]/g, '\\$&')),
   'Altipio RC', 'Altipio', 'GitHub Sponsors', 'GitHub', 'Tipeee', 'WhatsApp', 'Facebook', 'Telegram', 'Reddit', 'LinkedIn', 'Bluesky', 'Mastodon', 'Français', 'English', 'Deutsch', 'Español', 'Italiano',
-  'Three\\.js', 'LICENSE', 'MIT', 'UIUC', 'NACA', 'AIAA', 'Hitec', 'Airfoils at Low Speeds', 'Propeller Database', 'Dynamics of Flight', 'Slender beam', 'University at Albany', 'Suhm', 'vol\\.',
+  'Vinon-sur-Verdon', 'openstreetmap\\.org[\\w./?=&#-]*', 'IGN', 'BD ORTHO', 'RGE ALTI', 'BD ALTI', 'BD TOPO', 'Licence Ouverte', 'Three\\.js', 'LICENSE', 'MIT', 'UIUC', 'NACA', 'AIAA', 'Hitec', 'Airfoils at Low Speeds', 'Propeller Database', 'Dynamics of Flight', 'Slender beam', 'University at Albany', 'Suhm', 'vol\\.',
   '\\d+\\. \\p{L}+ \\d{4}',   '[\\w./-]+\\.(?:io|com|txt)[\\w./?=-]*', 'km/h', 'mph', 'WebGL', 'Hz', 'fps',
 ].join('|'), 'gu')
 const look = () => {
@@ -127,6 +127,14 @@ async function run(code, options, label) {
   // Every number follows the locale, never a point written by hand.
   if (code === 'qaa') assert.match(await page.textContent('.facts'), /\d,\d/)
   else assert.match(await page.textContent('.facts'), /[٠-٩]٫[٠-٩]/)
+  // Past the square and back on the first aircraft: the place, then the sheet of the club field.
+  await press('ArrowDown', 'ArrowDown', 'ArrowRight')
+  if (!(await page.locator('[data-code=hangar-place-2].on').count())) await press('ArrowLeft', 'ArrowLeft')
+  await check('place')
+  await press('ArrowUp', code === 'qab' ? 'ArrowRight' : 'ArrowLeft', 'Enter')
+  assert.equal(await text(), 'Vinon-sur-Verdon')
+  await check('field')
+  await press('Escape')
   await press('Escape')
   if ((await text()) !== main) await press('Escape')
   // Pages behind the lines of the settings, those that only show something.

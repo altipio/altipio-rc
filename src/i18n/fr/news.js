@@ -1,5 +1,10 @@
 // Short notes for players, one list per release of CHANGELOG.md, newest first.
 export const news = {
+  "0.4.0": [
+    "Un nouveau lieu dans le hangar : Vinon-sur-Verdon, avec ses deux pistes, ses vergers et son horizon, des collines jusqu’aux Alpes.",
+    "Le relief et les bâtiments viennent des données ouvertes de l’IGN. Le décor est redessiné et sera encore ajusté.",
+    "« Ce terrain » ouvre sa fiche : club, pistes, altitude et lien vers la carte."
+  ],
   "0.3.0": [
     "Dans le hangar, un carré « + » suit le dernier avion. Il explique comment proposer un avion que vous connaissez, ou le terrain de votre club.",
     "Les avions donnés par la communauté portent la marque « Contribution »."
