@@ -13,7 +13,7 @@ export const contribute = {
   useful: 'Utile si vous l’avez',
   rights: 'Droits et vie privée',
   delay: 'Délai',
-  delayText: 'Aucune date promise. Le projet avance sur du temps libre : comptez des semaines, parfois des mois. Un dossier complet va plus vite. Certaines demandes ne pourront pas être réalisées.',
+  delayText: 'Aucune date promise. Le projet avance sur du temps libre : comptez plusieurs jours. Un dossier complet va plus vite. Certaines demandes ne pourront pas être réalisées.',
   send: 'Envoyer',
   sendText: 'Le formulaire demande un compte GitHub, et tout ce que vous y écrivez est public. Sans compte, copiez la fiche et remplissez-la : une personne de votre club peut l’envoyer pour vous. Pour les photos et vidéos, donnez un lien de partage.',
   form: 'Remplir le formulaire',

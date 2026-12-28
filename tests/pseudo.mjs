@@ -53,6 +53,7 @@ const browser = await chromium.launch({
 const same = new RegExp([
   ...readdirSync('avions').map((f) => JSON.parse(readFileSync('avions/' + f, 'utf8'))).flatMap(({ name, designer }) => [name, designer]).filter(Boolean),
   ...JSON.parse(readFileSync('supporters.json', 'utf8')).thanks.map(({ name }) => name),
+  ...JSON.parse(readFileSync('supporters.json', 'utf8')).clubs.flatMap(({ name, links }) => [name, ...links.flatMap((url) => [url.replace(/^https:\/\/(www\.)?|\/$/g, ''), new URL(url).hostname.replace(/^www\./, '')])]).map((text) => text.replace(/[.?]/g, '\\$&')),
   'Altipio RC', 'Altipio', 'GitHub Sponsors', 'GitHub', 'Tipeee', 'WhatsApp', 'Facebook', 'Telegram', 'Reddit', 'LinkedIn', 'Bluesky', 'Mastodon', 'Français', 'English', 'Deutsch', 'Español', 'Italiano',
   'Three\\.js', 'LICENSE', 'MIT', 'UIUC', 'NACA', 'AIAA', 'Hitec', 'Airfoils at Low Speeds', 'Propeller Database', 'Dynamics of Flight', 'Slender beam', 'University at Albany', 'Suhm', 'vol\\.',
   '\\d+\\. \\p{L}+ \\d{4}',   '[\\w./-]+\\.(?:io|com|txt)[\\w./?=-]*', 'km/h', 'mph', 'WebGL', 'Hz', 'fps',

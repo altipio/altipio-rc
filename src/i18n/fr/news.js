@@ -1,5 +1,9 @@
 // Short notes for players, one list per release of CHANGELOG.md, newest first.
 export const news = {
+  "0.3.0": [
+    "Dans le hangar, un carré « + » suit le dernier avion. Il explique comment proposer un avion que vous connaissez, ou le terrain de votre club.",
+    "Les avions donnés par la communauté portent la marque « Contribution »."
+  ],
   "0.2.2": [
     "Un bouton « Partager », sur l’accueil et dans le menu, envoie le lien du jeu à vos amis : par le téléphone, un réseau social ou un courriel."
   ],

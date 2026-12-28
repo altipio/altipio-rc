@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 · 2026-12-28
+
+- A square after the last aircraft of the hangar explains how to suggest an aircraft or a club field: what to provide, rights on pictures, timing, how to send it and how to support it. Both pages also have an address, `?contribute=aircraft` and `?contribute=field`, and open without loading the game. Two forms on GitHub go with them. Nothing is sent from the game.
+- Aircraft given by the community carry a neutral mark. The credits name the club of the designer of the Rafales, with two plain links.
+- One file now adds a language. A missing text appears in English instead of French. The hangar follows languages written from right to left, and longer words fit.
+
 ## 0.2.2 · 2026-12-27
 
 - A share button on the start screen, beside the support button, and a line in the menu. Phones and tablets open the sharing sheet of the system. Elsewhere a small list copies the link or opens WhatsApp, Facebook, X, Telegram, Reddit, LinkedIn, Bluesky, Mastodon or an email, shown as logos. Their names appear under the mouse and with the keyboard.

@@ -286,6 +286,7 @@
       "Funkenfee Étincelle",
       "Baron Ritournelle"
     ],
+    "clubText": "Verein ihres Erbauers: {club}. Altipio ist ein von diesem Verein unabhängiges Projekt.",
     "alsoThanks": {
       "project": "Freie Software, mit der das Spiel gebaut wird und läuft, ohne Verbindung zu Altipio: ",
       "tester": "Getestet von: ",
@@ -1085,6 +1086,10 @@
     "start": "Einstieg"
   },
   "news": {
+    "0.3.0": [
+      "Im Hangar steht nach dem letzten Modell ein Feld mit „+“. Es erklärt, wie du ein Modell vorschlägst, das du kennst, oder den Platz deines Vereins.",
+      "Modelle aus der Community tragen die Marke „Beitrag“."
+    ],
     "0.2.2": [
       "Die Schaltfläche „Teilen“ auf dem Startbildschirm und im Menü schickt den Link zum Spiel an Freunde: mit dem Telefon, über ein soziales Netzwerk oder per E-Mail."
     ],
@@ -1131,7 +1136,7 @@
     "useful": "Hilfreich, falls vorhanden",
     "rights": "Rechte und Privatsphäre",
     "delay": "Dauer",
-    "delayText": "Wir versprechen keinen Termin. Das Projekt entsteht in der Freizeit: Rechne mit Wochen, manchmal Monaten. Vollständige Angaben beschleunigen die Arbeit. Manche Wünsche lassen sich nicht umsetzen.",
+    "delayText": "Wir versprechen keinen Termin. Das Projekt entsteht in der Freizeit: Rechne mit mehreren Tagen. Vollständige Angaben beschleunigen die Arbeit. Manche Wünsche lassen sich nicht umsetzen.",
     "send": "Einsenden",
     "sendText": "Das Formular braucht ein GitHub-Konto, und alles, was du dort schreibst, ist öffentlich. Ohne Konto kopierst du das Datenblatt und füllst es aus: Jemand aus deinem Verein kann es für dich einsenden. Für Fotos und Videos gib einen Freigabelink an.",
     "form": "Formular ausfüllen",

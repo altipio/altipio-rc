@@ -1,7 +1,7 @@
 import { firstFlight } from './guide.js'
 import './older.js'
 import { notes, releases, releaseText } from './news.js'
-import { thanked } from './supporters.js'
+import { clubPages, thanked } from './supporters.js'
 import { supportPages } from './support.js'
 import { address as gameAddress, copyDrawing, copyLink, downward, shareLinks, systemSheet } from './share.js'
 import { Workshop, savedModel } from './workshop.js'
@@ -1020,7 +1020,7 @@ function rows() {
       ...(canRewind() ? [row(afterText.rewind, afterText.rewindNote, giveBack)] : []),
       state.broken || state.ground ? row(challengeText.free, '↵', () => leaveChallenge(true)) : row(challengeText.goOn, '↵', () => leaveChallenge()),
     ]
-  if (menu === 'credits') return [row(ui.diagnostic, '›', () => open('diag')), ...(linked ? supportRows() : [])]
+  if (menu === 'credits') return [row(ui.diagnostic, '›', () => open('diag')), ...(linked ? [...supportRows(), ...clubRows()] : [])]
   if (menu === 'tuning') {
     const { level, engine } = picture.trial.advice
     return [
@@ -1454,6 +1454,8 @@ const supportRows = () =>
     ? supportPages.map(({ url, address }) =>
         row(ui.support, address + ' ↗', () => visit(url, address)))
     : [row(ui.support, supportPages.map(({ name }) => name).join(' · ') + ' ›', () => open('credits'))]
+// The club of a designer, in the credits only.
+const clubRows = () => clubPages.map(({ name, url, site, address }) => row(name, site + ' ↗', () => visit(url, address)))
 // A remote control and a finger have no letters.
 const letter = (key) => (television || sticks.on ? '›' : key)
 const titles = {
@@ -1545,6 +1547,7 @@ function renderMenu() {
       (linked ? '' : supportPages.map(({ address }) => '<div class="row">' + ui.support + '<b>' + address + '</b></div>').join('')) +
       '<p>' + ui.supportText + '</p>' +
       thanked(ui, linked ? 1 : null).outerHTML +
+      (linked ? '' : clubPages.map(({ address }) => '<p>' + address + '</p>').join('')) +
       ui.creditsText +
       (version ? '<p>' + ui.version + build + (offline ? ui.offlineReady : '') + '</p>' : '') +
       (portable

@@ -286,6 +286,7 @@
       "El Hada Étincelle",
       "Barón Ritournelle"
     ],
+    "clubText": "Club de su constructor: {club}. Altipio es un proyecto independiente de este club.",
     "alsoThanks": {
       "project": "Software libre con el que se crea y funciona el juego, sin relación con Altipio: ",
       "tester": "Probado por: ",
@@ -1085,6 +1086,10 @@
     "start": "Primeros pasos"
   },
   "news": {
+    "0.3.0": [
+      "En el hangar, un cuadro «+» sigue al último avión. Explica cómo proponer un avión que conozcas o el campo de tu club.",
+      "Los aviones aportados por la comunidad llevan la marca «Contribución»."
+    ],
     "0.2.2": [
       "El botón «Compartir», en la pantalla de inicio y en el menú, envía el enlace del juego a tus amigos: desde el teléfono, una red social o el correo."
     ],
@@ -1131,7 +1136,7 @@
     "useful": "Útil si lo tienes",
     "rights": "Derechos y privacidad",
     "delay": "Plazo",
-    "delayText": "No prometemos fecha. El proyecto avanza en ratos libres: cuenta con semanas, a veces meses. Con datos completos va más rápido. Algunas peticiones no se podrán hacer.",
+    "delayText": "No prometemos fecha. El proyecto avanza en ratos libres: cuenta con varios días. Con datos completos va más rápido. Algunas peticiones no se podrán hacer.",
     "send": "Enviar",
     "sendText": "El formulario requiere una cuenta de GitHub, y todo lo que escribas allí es público. Sin cuenta, copia la ficha y rellénala: alguien de tu club puede enviarla por ti. Para fotos y vídeos, da un enlace para compartir.",
     "form": "Rellenar el formulario",

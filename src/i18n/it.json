@@ -286,6 +286,7 @@
       "La Fata Étincelle",
       "Barone Ritournelle"
     ],
+    "clubText": "Club del loro costruttore: {club}. Altipio è un progetto indipendente da questo club.",
     "alsoThanks": {
       "project": "Software libero con cui il gioco è creato e funziona, senza legami con Altipio: ",
       "tester": "Provato da: ",
@@ -1085,6 +1086,10 @@
     "start": "Per iniziare"
   },
   "news": {
+    "0.3.0": [
+      "Nell’hangar, un riquadro «+» segue l’ultimo aereo. Spiega come proporre un aereo che conosci o il campo del tuo club.",
+      "Gli aerei donati dalla comunità portano il segno «Contributo»."
+    ],
     "0.2.2": [
       "Il pulsante «Condividi», nella schermata iniziale e nel menu, manda il link del gioco agli amici: dal telefono, con un social o per e-mail."
     ],
@@ -1131,7 +1136,7 @@
     "useful": "Utile, se ce l’hai",
     "rights": "Diritti e privacy",
     "delay": "Tempi",
-    "delayText": "Nessuna data promessa. Il progetto va avanti nel tempo libero: servono settimane, a volte mesi. Con dati completi si fa prima. Alcune richieste non saranno realizzabili.",
+    "delayText": "Nessuna data promessa. Il progetto va avanti nel tempo libero: servono diversi giorni. Con dati completi si fa prima. Alcune richieste non saranno realizzabili.",
     "send": "Inviare",
     "sendText": "Il modulo richiede un account GitHub, e tutto ciò che scrivi lì è pubblico. Senza account, copia la scheda e compilala: qualcuno del tuo club può inviarla per te. Per foto e video, dai un link di condivisione.",
     "form": "Compilare il modulo",

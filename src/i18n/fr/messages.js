@@ -281,6 +281,7 @@ export const ui = {
     "La Fée Étincelle",
     "Baron Ritournelle"
   ],
+  "clubText": "Club de leur constructeur : {club}. Altipio est un projet indépendant de ce club.",
   "alsoThanks": {
     "project": "Logiciels libres qui servent à fabriquer et à faire tourner le jeu, sans lien avec Altipio : ",
     "tester": "Testeurs : ",

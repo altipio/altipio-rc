@@ -26,7 +26,9 @@ function checkNames(list, part, second, example, check) {
 }
 
 export function checkSupporters(data) {
-  if (fields(data) !== 'supporters,thanks') throw Error('supporters.json: expected "supporters" and "thanks"')
+  // The clubs of the designers are optional.
+  const { clubs = [], ...people } = data || {}
+  if (Array.isArray(data) || fields(people) !== 'supporters,thanks') throw Error('supporters.json: expected "supporters" and "thanks"')
   return {
     supporters: checkNames(data.supporters, 'supporters', 'until', '{ "name": "…", "until": "YYYY-MM-DD" }', (until, fail) => {
       const day = new Date(until + 'T00:00:00Z')
@@ -35,6 +37,9 @@ export function checkSupporters(data) {
     }),
     thanks: checkNames(data.thanks, 'thanks', 'kind', '{ "name": "…", "kind": "project" }', (kind, fail) => {
       if (!kinds.includes(kind)) fail('"kind" must be one of ' + kinds.join(', '))
+    }),
+    clubs: checkNames(clubs, 'clubs', 'links', '{ "name": "…", "links": ["https://…"] }', (links, fail) => {
+      if (!Array.isArray(links) || !links.length || !links.every((link) => /^https:\/\/[\w.-]+\/[^\s"<>]*$/.test(link))) fail('"links" must be addresses in https')
     }),
   }
 }

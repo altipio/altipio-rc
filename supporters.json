@@ -5,5 +5,11 @@
     { "name": "esbuild", "kind": "project" },
     { "name": "Playwright", "kind": "project" },
     { "name": "Frédéric Vau", "kind": "designer" }
+  ],
+  "clubs": [
+    {
+      "name": "Vinon Aéromodélisme",
+      "links": ["https://acsvvinonsurverdon.fr/aeromodelisme/", "https://www.facebook.com/profile.php?id=100089649695310"]
+    }
   ]
 }

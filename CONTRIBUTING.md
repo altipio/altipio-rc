@@ -70,6 +70,8 @@ Names in the credits come from `supporters.json`. Its `supporters` list holds `{
 
 The `thanks` list is for help other than money, without an end date: `{ "name": "…", "kind": "project" }` for free software the game really uses, as named in NOTICE or SOURCES.md, `"kind": "tester"` for a person who tried the game and agreed to be named, and `"kind": "designer"` for a person who designed and built a real aircraft of the hangar and agreed in writing to be named. The `designer` of the aircraft file holds the same name, shown on its card in the hangar.
 
+The optional `clubs` list names the club of a designer: `{ "name": "…", "links": ["https://…"] }`, the name as the club writes it, with its agreement. The credits say that Altipio is independent of it. No logo or picture of a club goes into the repository.
+
 The build stops on a wrong date, an empty name or the same name twice, ignoring case and spaces. The addresses of the donation pages are the `funding` list in `package.json`, the only place where they are written. A new site also needs its name in `src/support.js`.
 
 ## Before opening a pull request

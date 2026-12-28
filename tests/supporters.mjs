@@ -42,6 +42,11 @@ for (const [why, list] of [
 ])
   assert.throws(() => thanks(list), why)
 
+// A club has a name and addresses, nothing else.
+const club = (entry) => checkSupporters({ supporters: [], thanks: [], clubs: [entry] }).clubs
+assert.deepEqual(club({ name: 'Kites', links: ['https://a.example/b'] }), [{ name: 'Kites', links: ['https://a.example/b'] }])
+for (const links of [[], 'https://a.example/', ['http://a.example/'], ['javascript:alert(1)']]) assert.throws(() => club({ name: 'Kites', links }), /https/)
+
 // The last day counts in full, on the calendar of the player.
 const list = [
   { name: 'zephyr', until: '2000-03-31' },

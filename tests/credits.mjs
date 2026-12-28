@@ -17,9 +17,9 @@ const both = (text) => addresses.every((address) => text.includes(address))
 const names = ['Autogyro', 'Red <b>Wing</b>', 'zephyr']
 mkdirSync('.tmp', { recursive: true })
 const dir = mkdtempSync('.tmp/credits-')
-const real = JSON.parse(readFileSync('supporters.json', 'utf8')).thanks
+const { thanks: real, clubs } = JSON.parse(readFileSync('supporters.json', 'utf8'))
 const made = (file, supporters, thanks = real) => {
-  writeFileSync(dir + '/' + file + '.json', JSON.stringify({ supporters, thanks }))
+  writeFileSync(dir + '/' + file + '.json', JSON.stringify({ supporters, thanks, clubs }))
   execFileSync(process.execPath, ['build.mjs'], {
     env: { ...process.env, SUPPORTERS: dir + '/' + file + '.json', BUILD_DIR: dir + '/' + file },
     stdio: 'pipe',
@@ -179,7 +179,22 @@ try {
       assert.deepEqual(await t.page.locator('.thanks .crew li').allTextContents(), ui.crew.slice(0, 8 - given.length))
       assert.deepEqual(await free.allTextContents(), [ui.freePlace])
       assert.equal(await t.page.locator('.thanks li *').count(), 0, 'a name is never HTML')
-      assert.deepEqual(await t.page.locator('.thanks .also').allTextContents(), [ui.crewText, ...['project', 'designer'].map((kind) => ui.alsoThanks[kind] + real.filter((entry) => entry.kind === kind).map(({ name }) => name).join(', '))])
+      assert.deepEqual(await t.page.locator('.thanks .also').allTextContents(), [ui.crewText, ...['project', 'designer'].map((kind) => ui.alsoThanks[kind] + real.filter((entry) => entry.kind === kind).map(({ name }) => name).join(', ')), ...clubs.map(({ name }) => ui.clubText.replace('{club}', name))])
+      // The pages of the club: lines to open, or only text on a television.
+      for (const { name, links } of clubs) {
+        assert.equal(await t.page.locator('.row', { hasText: name }).count(), size === 1920 ? 0 : links.length)
+        if (size === 1920) for (const link of links) assert(content.includes(link.replace(/^https:\/\/(www\.)?|\/$/g, '')))
+        else for (const [i, link] of links.entries()) {
+          const row = t.page.locator('.row', { hasText: name }).nth(i)
+          const [tab] = await Promise.all([t.context.waitForEvent('page'), size === 390 ? row.tap() : t.page.mouse.move(700, 400).then(() => t.page.mouse.move(705, 400)).then(() => row.click())])
+          await tab.waitForLoadState()
+          assert.equal(tab.url(), link)
+          assert.equal(await tab.evaluate(() => window.opener), null)
+          await tab.close()
+          assert.deepEqual(t.asked.splice(0).length, 1)
+        }
+      }
+      if (size === 1440) await t.press('ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp')
       assert.equal(await t.page.locator('#content a').count(), 0)
       if (size === 390) {
         await opens(t, () => t.tap('.row:has-text("' + ui.support + '")'))
@@ -263,7 +278,7 @@ try {
     await t.press('Enter')
     assert.deepEqual(await t.page.locator('.thanks li').allTextContents(), ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'])
     assert.equal(await t.page.locator('.thanks .free').count(), 1)
-    assert.deepEqual(await t.page.locator('.thanks .also').allTextContents(), [ui.alsoThanks.tester + '<i>Kite</i>'])
+    assert.deepEqual(await t.page.locator('.thanks .also').allTextContents(), [ui.alsoThanks.tester + '<i>Kite</i>', ...clubs.map(({ name }) => ui.clubText.replace('{club}', name))])
     await t.context.close()
   })
 

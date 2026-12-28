@@ -286,6 +286,7 @@
       "Sparky Étincelle",
       "Baron Ritournelle"
     ],
+    "clubText": "Their builder’s club: {club}. Altipio is a project independent of this club.",
     "alsoThanks": {
       "project": "Free software used to make and run the game, with no link to Altipio: ",
       "tester": "Testers: ",
@@ -1085,6 +1086,10 @@
     "start": "Get started"
   },
   "news": {
+    "0.3.0": [
+      "In the hangar, a “+” square follows the last aircraft. It explains how to suggest an aircraft you know, or the field of your club.",
+      "Aircraft given by the community carry a “Contribution” mark."
+    ],
     "0.2.2": [
       "A “Share” button, on the start screen and in the menu, sends the link of the game to your friends: from your phone, a social network or an email."
     ],
@@ -1131,7 +1136,7 @@
     "useful": "Useful if you have it",
     "rights": "Rights and privacy",
     "delay": "Timing",
-    "delayText": "No date is promised. The project moves forward in spare time: expect weeks, sometimes months. Complete information speeds things up. Some requests will not be possible.",
+    "delayText": "No date is promised. The project moves forward in spare time: expect several days. Complete information speeds things up. Some requests will not be possible.",
     "send": "Send it",
     "sendText": "The form needs a GitHub account, and everything you write there is public. Without an account, copy the sheet and fill it in: somebody from your club can send it for you. For photos and videos, give a sharing link.",
     "form": "Fill in the form",

@@ -1,6 +1,9 @@
 // People who support the project, thanked in the credits. They are written by the build,
 // from supporters.json.
-const { supporters, thanks } = typeof SUPPORTERS === 'undefined' ? { supporters: [], thanks: [] } : SUPPORTERS
+const { supporters, thanks, clubs = [] } = typeof SUPPORTERS === 'undefined' ? { supporters: [], thanks: [] } : SUPPORTERS
+// The pages of the clubs, opened by the player only.
+export const clubPages = clubs.flatMap(({ name, links }) =>
+  links.map((url) => ({ name, url, site: new URL(url).hostname.replace(/^www\./, ''), address: url.replace(/^https:\/\/(www\.)?|\/$/g, '') })))
 
 // The names still shown on the day of the player, last day included, in alphabetical order.
 export function shown(list, now, locale) {
@@ -46,5 +49,6 @@ export function thanked(ui, row) {
     const own = thanks.filter((entry) => entry.kind === kind).map(({ name }) => name)
     if (own.length) add(box, 'p', text + own.join(', '), 'also')
   }
+  for (const { name } of clubs) add(box, 'p', ui.clubText.replace('{club}', name), 'also')
   return box
 }

@@ -4,7 +4,7 @@ title: "Field: "
 body:
   - type: markdown
     attributes:
-      value: "This form is public. No private address, phone number, face or number plate. No date is promised, and support does not guarantee delivery.\n\nCe formulaire est public. Ni adresse privée, ni téléphone, ni visage, ni plaque. Aucune date n’est promise, et un soutien ne garantit pas la livraison."
+      value: "This form is public. No private address, phone number, face or number plate. Expect several days, but no date is promised, and support does not guarantee delivery.\n\nCe formulaire est public. Ni adresse privée, ni téléphone, ni visage, ni plaque. Comptez plusieurs jours, mais aucune date n’est promise, et un soutien ne garantit pas la livraison."
   - type: input
     id: place
     attributes:
