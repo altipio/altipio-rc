@@ -52,14 +52,20 @@ async function open(settings = {}, more = {}, real = false) {
     },
   }
 }
-// From the flight to the challenges of the glider, right of the trainer in the line.
-const toList = ['KeyO', 'ArrowRight', 'ArrowDown', 'ArrowRight', 'ArrowRight', 'Enter']
+// Reach the glider with the remote even when another trainer joins the hangar.
+async function toList(t) {
+  await t.press('KeyO')
+  const count = await t.page.locator('.line .plane').count()
+  for (let i = 0; i < count && await t.text('.who strong') !== 'Sillage'; i++) await t.press('ArrowRight')
+  assert.equal(await t.text('.who strong'), 'Sillage')
+  await t.press('ArrowDown', 'ArrowRight', 'ArrowRight', 'Enter')
+}
 let value
 try {
   {
     // The aircraft was heavily modified in the workshop. A challenge flies the original one.
     const t = await open({}, { 'workshop.Sillage': { ballast: 400 } })
-    await t.press(...toList)
+    await toList(t)
     assert.equal(await t.text('#title'), 'Défis · Sillage')
     assert.equal(await t.page.locator('#content .row').count(), 3)
     assert((await t.text('.goal')).includes('oiseaux') && (await t.text('.goal')).includes('Pas encore de record'))
@@ -120,7 +126,8 @@ try {
   {
     // On another core the page receives the flight in pieces. The score must stay the same.
     const t = await open({ engine: 2 }, {}, true)
-    await t.press(...toList, 'ArrowDown', 'Enter')
+    await toList(t)
+    await t.press('ArrowDown', 'Enter')
     assert(await t.closed())
     await t.page.waitForFunction(() => !document.getElementById('overlay').hidden, null, { polling: 100, timeout: 60000 })
     assert.equal(await t.text('#title'), 'Posé de précision')

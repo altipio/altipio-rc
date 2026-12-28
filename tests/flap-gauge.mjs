@@ -40,8 +40,9 @@ async function run(code, place) {
   page.on('pageerror', (e) => wrong.push(tag + ' ' + e.message))
   await page.addInitScript(undrawn)
   await page.addInitScript(stepped)
+  // Step physics on the page clock too. A worker runs on its own wall clock.
   const open = async (plane) => {
-    await page.addInitScript((plane) => localStorage.setItem('volrc.settings', JSON.stringify({ modeAsked: 1, fullscreen: 0, detail: 0, plane })), plane)
+    await page.addInitScript((plane) => localStorage.setItem('volrc.settings', JSON.stringify({ modeAsked: 1, fullscreen: 0, detail: 0, engine: 1, plane })), plane)
     await page.goto('http://localhost:' + server.address().port + '/#fly')
     await page.reload()
     await page.waitForSelector('body:not(.boot)', { state: 'attached' })
