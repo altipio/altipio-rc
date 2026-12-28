@@ -211,7 +211,7 @@
     "axis": {
       "x": -0.03,
       "z": 0,
-      "downDeg": 0,
+      "downDeg": 2,
       "rightDeg": 2.5
     },
     "motor": {

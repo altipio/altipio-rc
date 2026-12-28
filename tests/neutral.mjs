@@ -1,0 +1,50 @@
+// Sticks released: every aircraft holds its height at its own cruise power, sinks below it and
+// climbs above it. The wings are kept level by the ailerons, the elevator is never touched.
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
+import { fileURLToPath } from 'node:url'
+import { create, step, angles } from '../physics/flight.mjs'
+import { stallPoint } from '../physics/analysis.js'
+
+// Throttle that holds the height with the sticks released. Sillage keeps the trim of its glide,
+// the 6S twin has more than four times its weight in thrust.
+const cruise = { alouette: 0.57, mesange: 0.52, tourbillon: 0.5, epervier: 0.52, raie: 0.46, etincelle: 0.42, ritournelle: 0.5, percheron: 0.55, fleche: 0.5, sillage: 0.4, rafale4s: 0.5, rafale6s: 0.355 }
+const clamp = (x, a) => Math.max(-a, Math.min(a, x))
+function climb(model, throttle, start) {
+  const s = create(model, { altitude: 400, speed: start, pitchDeg: 2 })
+  s.brake = !!(s.a.prop.folding || s.a.prop.brake)
+  s.omega = 60 * start
+  const energy = () => -s.z + s.speed ** 2 / 19.62
+  let from
+  while (s.time < 34) {
+    s.charge = 0.8
+    const phi = angles(s)[0]
+    step(s, { throttle, elevator: 0, aileron: clamp(-1.2 * phi - 0.12 * s.p, 0.6), rudder: clamp(s.beta, 0.4) })
+    if (s.time > 12) from ??= energy()
+  }
+  return (energy() - from) / 22
+}
+if (!isMainThread) {
+  const model = JSON.parse(readFileSync(new URL('../avions/' + workerData + '.json', import.meta.url))), { Vs } = stallPoint(model), t = cruise[workerData]
+  parentPort.postMessage([workerData, ...[t - 0.1, t, t + 0.1].map((gas) => climb(model, gas, (1.1 + 1.8 * t) * Vs))])
+} else {
+  const queue = readdirSync(new URL('../avions', import.meta.url)).map((f) => f.slice(0, -5))
+  assert.deepEqual([...queue].sort(), Object.keys(cruise).sort())
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    while (queue.length)
+      await new Promise((done, fail) => {
+        const w = new Worker(fileURLToPath(import.meta.url), { workerData: queue.shift() })
+        w.on('error', fail)
+        w.on('exit', done)
+        w.on('message', ([name, below, at, above]) => {
+          console.log(name.padEnd(12), Math.round(cruise[name] * 100) + ' %', [below, at, above].map((v) => v.toFixed(2)).join('  '), 'm/s')
+          try {
+            assert(Math.abs(at) < 0.8, `${name} does not hold its height: ${at}`)
+            assert(below < at - 0.4 && above > at + 0.4, name)
+          } catch (e) { fail(e) }
+        })
+      })
+  }))
+  console.log('Level flight with the sticks released OK')
+}

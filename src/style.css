@@ -2333,6 +2333,53 @@ footer {
 @media (max-width: 479px) and (max-height: 620px) and (orientation: portrait) {
   .hangar .card:has(.about) .facts { display: none }
 }
+/* Only there while the flaps are out: above the throttle, or under the name when the
+   sticks are on the glass. */
+#flapGauge {
+  position: absolute;
+  right: var(--edge);
+  bottom: calc(var(--edge) + 95px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 11px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--ink);
+  font-size: 15px;
+  white-space: nowrap;
+}
+#flapGauge[hidden] {
+  display: none;
+}
+#flapGauge svg {
+  width: 26px;
+  height: 16px;
+  fill: currentColor;
+  overflow: visible;
+}
+#flapGauge b {
+  min-width: 27px;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+#flapPiece {
+  transform-origin: 17px 7px;
+}
+.touch #flapGauge {
+  right: auto;
+  bottom: auto;
+  left: var(--left);
+  top: calc(var(--edge) + 103px);
+  padding: 4px 9px;
+  font-size: 14px;
+}
+.television #flapGauge {
+  zoom: var(--unit);
+  right: 48px;
+  bottom: 114px;
+  font-size: 19px;
+}
 /* The slope tells how fast the air carries the aircraft, the map already shows how far it is. */
 .telemetry .climb,
 .telemetry.slope .away {

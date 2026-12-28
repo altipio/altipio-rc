@@ -3,7 +3,14 @@ import assert from 'node:assert/strict'
 import { create, step } from '../physics/flight.mjs'
 let error = 0
 for (const { name, pitchDeg, force, moment, rates } of JSON.parse(read('tests/data/loads.json'))) {
-  const s = create(JSON.parse(read('avions/' + name + '.json')), {
+  const model = JSON.parse(read('avions/' + name + '.json'))
+  // The reference was computed before the trim of Fleche moved to its cruise. The loads are
+  // compared at the same servo positions and motor angle.
+  if (name === 'fleche') {
+    model.trims.elevator = 0.044
+    model.propulsion.axis.downDeg = 0
+  }
+  const s = create(model, {
     altitude: 60,
     speed: 15,
     pitchDeg: pitchDeg,

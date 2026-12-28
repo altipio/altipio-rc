@@ -33,8 +33,9 @@ export default function check(fleet) {
       assert(!Object.keys(c.damage).length, `${name} damaged, ${wind}`)
       assert(Math.abs(c.stop[1]) < 5)
     }
-    // Trimmed: the pilot hardly holds the sticks along the return leg.
-    assert(Math.abs(r.calm.stick.elevator) < 0.12 && Math.abs(r.calm.stick.aileron) < 0.08)
+    // The circuit is flown slower than the cruise of the trim (tests/neutral.mjs): the pilot holds
+    // the nose up a little, never more than a quarter of the stick.
+    assert(Math.abs(r.calm.stick.elevator) < 0.25 && Math.abs(r.calm.stick.aileron) < 0.08)
     assert(!r.final.broken, `${name} breaks on the hands-off final`)
   }
 

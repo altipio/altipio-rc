@@ -1,7 +1,7 @@
 // Fixed-step entry points for the shared scenario and radio command vocabulary.
 import { Simulation } from './sim.js'
 import { collisionProbes } from './geometry.js'
-import { rad } from './constants.js'
+import { clamp, dt, rad } from './constants.js'
 export * from './constants.js'
 export * from './geometry.js'
 
@@ -64,7 +64,13 @@ export function release(s) {
 export function step(s, cmd = {}) {
   if (s.held) {
     if ((cmd.throttle ?? cmd.gaz) >= 0.55) release(s)
-    else return
+    else {
+      // In the hand only the flaps answer, so that they can be seen before the throw.
+      const { flapTime, defl } = s.a, out = s.servo.flaps || 0
+      s.servo.flaps = out + clamp(clamp(cmd.flaps ?? 0, 0, 1) - out, -dt / flapTime, dt / flapTime)
+      s.surfAngle.flap = s.servo.flaps * defl.flap
+      return
+    }
   }
   const c = s.controls
   c.aileron = cmd.aileron || 0

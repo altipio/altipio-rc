@@ -181,7 +181,7 @@
     "axis": {
       "x": -0.03,
       "z": 0,
-      "downDeg": 0,
+      "downDeg": 1,
       "rightDeg": 1
     },
     "motor": {
@@ -208,7 +208,7 @@
     "ratedAmps": 48
   },
   "trims": {
-    "elevator": 0.045,
+    "elevator": 0.012,
     "aileron": 0.012
   },
   "servos": {

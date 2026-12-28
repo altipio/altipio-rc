@@ -215,7 +215,7 @@
     "ratedAmps": 75
   },
   "trims": {
-    "elevator": 0.05,
+    "elevator": -0.008,
     "aileron": 0.016
   },
   "servos": {

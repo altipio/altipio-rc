@@ -2517,6 +2517,14 @@ function hud({ distance, groundInFrame, marker, loupe, heading }, now) {
     const vertical = lengthIn(climbing)
     set('vario', (vertical > 0.05 ? '+' : vertical < -0.05 ? '−' : '') + fmt(Math.abs(vertical)))
   }
+  // The angle the servo has reached, so it runs while the flaps travel. Nothing when they are in.
+  const flapped = Math.round((s.surfAngle.flap * 180) / Math.PI)
+  if ($('flapGauge').hidden !== !flapped) $('flapGauge').hidden = !flapped
+  if (flapped) {
+    set('flapName', ui.flapsPrefix.replace(/[\s·]+$/, ''))
+    set('flapAngle', flapped)
+    $('flapPiece').style.transform = 'rotate(' + flapped + 'deg)'
+  }
   set('throttle', pct(cmd.throttle))
   $('bar').style.width = 100 * cmd.throttle + '%'
   set('charge', pct(s.charge))

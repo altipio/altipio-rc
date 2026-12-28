@@ -270,7 +270,7 @@
     "ratedAmps": 25
   },
   "trims": {
-    "elevator": 0.05
+    "elevator": 0.031
   },
   "servos": {
     "degreesPerSecond": 500

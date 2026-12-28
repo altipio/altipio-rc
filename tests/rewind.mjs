@@ -24,7 +24,9 @@ for (const model of models.filter((m) => !chosen || m.category === chosen))
     // Full power, a climb, then a dive into the ground. Less stick at high speed, where a full
     // one breaks the spar long before the ground.
     const gentle = () => Math.min(1, (45 / s.speed) ** 2)
-    const cmd = (t) => ({ throttle: t < 0.2 ? 0 : 0.9, elevator: t < 4 ? (s.speed > 11 ? 0.2 : 0) : -0.9 * gentle() * (Math.asin(-s.m[6]) + 0.9), aileron: t > 3 ? 0.15 : 0, rudder: 0, flaps: 0 })
+    // The trim of Raie moved forward by this much: the stick makes up for it, the dive stays the same.
+    const held = model.category === 'raie' ? 0.134 : 0
+    const cmd = (t) => ({ throttle: t < 0.2 ? 0 : 0.9, elevator: held + (t < 4 ? (s.speed > 11 ? 0.2 : 0) : -0.9 * gentle() * (Math.asin(-s.m[6]) + 0.9)), aileron: t > 3 ? 0.15 : 0, rudder: 0, flaps: 0 })
     const commands = new Map()
     let done = null
     const poses = new Map()

@@ -24,6 +24,13 @@ These are sources of physical facts and checks, not assets. No published plots, 
 
 - Sillage power compensation is a transmitter setting chosen from simulated neutral-stick launches. Full throttle adds −0.24 normalized elevator at hand release, transitioning to −0.33 over three seconds. The offset scales with throttle and vanishes at idle. There is no pitch, speed or roll feedback. These values are specific to this fictional glider.
 
+## Trim at cruise
+
+- With the sticks released a stable aircraft keeps one incidence, so nearly one speed. Any power beyond the drag at that speed becomes climb. The first trims held 1.2 to 1.9 times the stall speed, a slow flight, and most aircraft climbed from 25 to 45 % throttle.
+- Target. Most trainers [fly level just above half throttle and climb at full throttle](https://www.amaflightschool.org/diy/trimming-ground-pitch) without touching the elevator trim. An aircraft trimmed for level flight below full power [climbs when power is added](https://www.rcuniverse.com/forum/beginners-85/8687760-trimming-level-flight.html), downthrust only changes how much the nose moves: a forum opinion, which the model agrees with.
+- Choice. The trim holds the height near half throttle, 36 % for Rafale 6S, whose thrust is 4.6 times its weight. Downthrust: 3 degrees on Épervier, 2 on Ritournelle, 1 on Flèche and Tourbillon. Mésange and Étincelle keep the trim of their glide and bring down elevator with the throttle, as [some powered sailplanes do](https://www.rcuniverse.com/forum/rc-gliders-sailplanes-slope-soaring-112/11652877-glider-trim-balance-issue.html). Alouette and Sillage are unchanged. `tests/neutral.mjs` holds these figures. The cruise power of each type is an estimate.
+- Wings, drag, propellers and motors are unchanged.
+
 ## The seven added aircraft
 
 Fictional models. Each one takes the usual size, weight, control travel and motor of its class, then a shape and a balance of its own. No plan, kit, manual or simulator file was copied.

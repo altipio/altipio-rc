@@ -186,6 +186,7 @@
   },
   "trims": {
     "elevator": 0.1,
+    "powerMix": -0.13,
     "aileron": -0.008
   },
   "servos": {

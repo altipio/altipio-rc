@@ -191,6 +191,7 @@
   },
   "trims": {
     "elevator": 0.027,
+    "powerMix": -0.13,
     "aileron": 0.019,
     "rudderMix": 0.35
   },
