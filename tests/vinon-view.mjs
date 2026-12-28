@@ -65,9 +65,9 @@ const script = await build({
         if(settings.pose?.bearing!=null) {
           const {bearing, fov, altitude=1.7, tilt=0, roll=0} = settings.pose
           const a = (bearing-112.6)*Math.PI/180
-          camera.position.set(-8,altitude,-7)
+          camera.position.set(eye.x,altitude,eye.z)
           camera.up.set(0,1,0)
-          camera.lookAt(-8+Math.cos(a),altitude+Math.tan(tilt*Math.PI/180),-7+Math.sin(a))
+          camera.lookAt(eye.x+Math.cos(a),altitude+Math.tan(tilt*Math.PI/180),eye.z+Math.sin(a))
           camera.rotateZ(roll)
           camera.fov = 2*Math.atan(Math.tan(fov*Math.PI/360)/camera.aspect)/rad
         } else if(settings.pose?.back) {

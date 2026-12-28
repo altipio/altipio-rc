@@ -1,13 +1,15 @@
 import surroundings from './vinon-surroundings.json' with { type: 'json' }
 // Metres along the main runway towards the east, then across it towards the south.
 export const heading = 112.6
+// Usual departure towards the west, opposite the positive survey axis.
+export const reverse = true
 const angle = (heading - 90) * Math.PI / 180
 const cos = Math.cos(angle), sin = Math.sin(angle)
 export function plan(u, v) {
   const east = (u - 596.5) / 2.4, south = (v - 645) / 2.4
   return [(east * cos + south * sin), (south * cos - east * sin)]
 }
-export const runway = { halfLength: 57.7, halfWidth: 5.2, aim: -35 }
+export const runway = { halfLength: 57.7, halfWidth: 5.2, aim: 35 }
 function strip(x, y, length, width, degrees) {
   const a = degrees * Math.PI / 180
   return { x, y, length, width, c: Math.cos(a), s: Math.sin(a) }
@@ -17,13 +19,14 @@ function strip(x, y, length, width, degrees) {
 export const id = 'vinon'
 export const course = {
   area: { left: -195, right: 142, near: -4.5, far: 145 },
-  start: -40,
-  mark: -26,
+  records: 'west',
+  start: 40,
+  mark: 26,
   final: { back: 32, side: 12, high: 2 },
   pass: { half: 30, top: 4, side: 4.5, flag: 5.5 },
   pylons: { half: 75, y: 54, height: 9, top: 40, lengths: 4 },
-  thermal: { x: 25, y: 56, radius: 26, strength: 2.6 },
-  release: { x: -45, y: 34, height: 40, seconds: 90 },
+  thermal: { x: -25, y: 56, radius: 26, strength: 2.6 },
+  release: { x: 45, y: 34, height: 40, seconds: 90 },
   hover: 60,
   rolls: true,
   short: true,
@@ -37,20 +40,30 @@ export const pole = [-16, -24, 4]
 export const hangars = []
 export const pilotX = -8
 export const pilotSide = -1
+export const minSetback = 8
+export const slab = { x: pilotX, y: -7.6, width: 0.65, depth: 0.45 }
+// Evergreen oaks in the two plantations, with a few muted brown crowns.
+// Each palette runs from the shaded interior to the tips in direct sun.
+export const foliage = [
+  ['#1b2b24', '#30452c', '#526637', '#889357'],
+  ['#202e21', '#3c502b', '#64753e', '#9ca562'],
+  ['#302d26', '#574737', '#80654b', '#ac9069'],
+  ['#182c27', '#294534', '#476441', '#7f935f'],
+]
 export const trees = []
 // Rows run roughly perpendicular to the northern road. Keep gaps in the western orchard.
-function orchard(u, v, rows, spacing, step, height) {
+function orchard(u, v, rows, spacing, step, height, dense = false) {
   for (let i = 0; i < rows; i++) {
     for (let j = 0; j < 420 / step; j++) {
       if (i === 3 && rows > 6 && j % 4) continue
       const [x, y] = plan(u + spacing * i + j * step * 0.34, v + spacing * i * 0.34 - j * step)
       const h = height * (1 + 0.17 * Math.sin(i * 84 + j * 7))
-      trees.push({ x, y, h, pine: false })
+      trees.push({ x, y, h, pine: false, dense })
     }
   }
 }
 orchard(192, 335, 11, 16, 16, 5.4)
-orchard(896, 583, 5, 18, 19, 9.2)
+orchard(896, 583, 5, 18, 19, 9.2, true)
 
 // Shared drawing and collision boxes [x, elevation, y, width, height, depth, colour].
 export const blocks = []
@@ -84,15 +97,16 @@ for (const [x, colour] of [[-27, '#526785'], [-24, '#8e3932'], [-12, white], [-4
     for (const axle of [-1.35, 1.35]) block(x + side * 0.81, 0.25, -34.5 + axle, 0.23, 0.5, 0.52, '#26282b')
   }
 }
-// Low green posts and wire mesh beside the paved access path.
-export const fence = [-19.15, -25, -13, 0.75]
-for (let y = fence[1]; y <= fence[2]; y += 3)
-  block(fence[0], 0.42, y, 0.055, 0.84, 0.055, '#21553b')
-// Low rail separating the parking area, with an opening at the path.
-for (const start of [-33.5, -16.5]) {
-  for (let i = 0; i <= 5; i++) block(start + 3 * i, 0.5, -31, 0.08, 1, 0.08, steel)
-  block(start + 7.5, 0.94, -31, 15, 0.05, 0.05, white)
-}
+// Leave the taxiway clear. The fence runs from its eastern edge to the
+// shelter, with 1.5 m of grass between the posts and the runway edge.
+const post = 0.036
+const first = strips[1].x + strips[1].width / 2 + post / 2
+const last = 1.3
+const line = -runway.halfWidth - 1.5 - post / 2
+for (let i = 0; i <= 6; i++)
+  block(first + (last - first) * i / 6, 0.41, line, post, 0.82, post, '#214631')
+// One collision box for the entire mesh. The renderer draws individual wires.
+block((first + last) / 2, 0.3, line, last - first, 0.6, 0.004, 'wire')
 export const bounds = {
   left: Math.min(...blocks.map(([x,,, w]) => x - w / 2)) - 3,
   right: Math.max(...blocks.map(([x,,, w]) => x + w / 2)) + 3,

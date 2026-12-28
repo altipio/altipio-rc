@@ -6,6 +6,7 @@ import { supportPages } from './support.js'
 import { address as gameAddress, copyDrawing, copyLink, downward, shareLinks, systemSheet } from './share.js'
 import { Workshop, savedModel } from './workshop.js'
 import { clamp, ready } from '../physics/flight.mjs'
+import { direction, opposite } from './runway.js'
 import { begin, actions, Session } from './session.js'
 import { Remote } from './remote.js'
 import { BACK } from './rewind.js'
@@ -15,6 +16,7 @@ import { cards } from './cards.js'
 import { clubAt, placeAt, placeSheet } from './places.js'
 import { Challenge, list, mapOf, available, picture as starsOf, written as score } from './challenges.js'
 import * as home from '../physics/fields/home.mjs'
+import { pilotY } from './framing.js'
 import { view } from './view.js'
 import { diagram, layoutPicture, cornerPicture, cornerArrows } from './assistant.js'
 import { trialPose } from './trial.js'
@@ -256,7 +258,8 @@ let info = '',
 const away = () => (challenge ? challenge.away : settings.site === 1 && !!originals[settings.plane].launch)
 const wind = () => challenge?.wind || ({
   speed: away() ? settings.slopeWind : settings.wind,
-  fromDeg: away() ? 270 : settings.direction,
+  // The conditions menu measures wind from the usual departure, not map north.
+  fromDeg: away() ? 270 : !tuning && clubAt(settings.site)?.reverse ? opposite(settings.direction) : settings.direction,
   turbulence: settings.gust,
   seed: 271,
   referenceHeight: 2,
@@ -516,7 +519,8 @@ function reset(auto = false, final = false) {
   $('status').classList.toggle('slope', !!state.site)
   climbing = 0
   coach = final || state.held ? 'done' : ''
-  $('course').innerHTML = challenge ? mapOf(challenge.kind, challenge.course) : ''
+  $('course').innerHTML = challenge ? mapOf(challenge.kind, challenge.course) :
+    state.field && final ? mapOf('precision', { mark: state.aim }) : ''
   set('model', state.a.name)
   label()
 }
@@ -703,10 +707,12 @@ function finishSetup() {
 }
 let series = Object.keys(functions)
 function adjust(prop, min, max, inc = 1, fn = String, action = () => {}) {
+  // A field may require more clearance than the saved pilot setback.
+  const current = () => prop === 'setback' ? Math.max(min, settings[prop]) : settings[prop]
   return [
-    () => fn(settings[prop]),
+    () => fn(current()),
     (dir) => {
-      let next = +(settings[prop] + dir * inc).toFixed(3)
+      let next = +(current() + dir * inc).toFixed(3)
       settings[prop] = next > max ? min : next < min ? max : next
       action()
       save('settings', settings)
@@ -1106,6 +1112,13 @@ function rows() {
     })
   const env = () => {
     if (!pilot) {
+      // A new wind can move an aircraft waiting to depart, never one in flight.
+      if (state.field?.reverse && !challenge && !recorder.active && !recorder.done && !state.broken &&
+          (state.held || (state.ground && Math.hypot(state.vx, state.vy) < 0.3 && !state.climbed)) &&
+          direction(state.field, wind()) !== state.runwaySign) {
+        reset()
+        return
+      }
       act('conditions', {
         wind: wind(),
         guarded: !challenge && !!settings.school && !settings.schoolDamage,
@@ -1235,7 +1248,7 @@ function rows() {
       ),
       option(
         ui.setback,
-        adjust('setback', 7, 15, 1, (x) => lengthValue(x, display.distance === 'm' ? 0 : 1)),
+        adjust('setback', state.field?.minSetback ?? 7, 15, 1, (x) => lengthValue(x, display.distance === 'm' ? 0 : 1)),
       ),
       option(
         ui.schoolDamage,
@@ -2491,7 +2504,7 @@ function hud({ distance, groundInFrame, marker, loupe, heading }, now) {
     const range = Math.ceil(Math.max(minimum, Math.abs(s.x) * 1.12, Math.abs(s.y) * 1.65) / 50) * 50
     const scale = 93 / range
     $('pilotDot').setAttribute('cx', s.field?.pilotX ?? 0)
-    $('pilotDot').setAttribute('cy', s.site ? s.site.stand : (s.field?.pilotSide ?? 1) * settings.setback)
+    $('pilotDot').setAttribute('cy', s.site ? s.site.stand : pilotY(s.field, settings.setback))
     $('pilotDot').setAttribute('r', 3 / scale)
     $('field').setAttribute('transform', 'scale(' + scale + ')')
     $('heading').setAttribute(
@@ -2530,7 +2543,7 @@ function hud({ distance, groundInFrame, marker, loupe, heading }, now) {
   set('charge', pct(s.charge))
   $('battery').setAttribute('d', 'M4 10h' + s.charge * 15)
   set('hour', hours())
-  const from = s.wind.fromDeg
+  const from = s.runwaySign === -1 ? opposite(s.wind.fromDeg) : s.wind.fromDeg
   const label = s.site ? ui.headwind : { 0: ui.headwind, 90: ui.rightWind, 180: ui.tailwind, 270: ui.left }[from] || from + '°'
   set(
     'windValue',
@@ -2615,7 +2628,7 @@ function hud({ distance, groundInFrame, marker, loupe, heading }, now) {
     !recorder.active &&
     !Object.keys(s.damage).length &&
     !pilot &&
-    s.x < 0 &&
+    (s.runwaySign ?? 1) * s.x < 0 &&
     Math.hypot(s.vx, s.vy) < 1.5 &&
     cmd.throttle < 0.04 &&
     !s.broken &&
@@ -2677,6 +2690,7 @@ function show(elapsed) {
     turn: hangar ? turning : null,
     // Birds always soar in front of the crest.
     course: (hangar ? null : challenge?.kind) ?? (there ? 'lift' : null),
+    aim: !hangar && !challenge && state.field && state.approachTrim ? state.aim : null,
     place: there,
     layout: hangar ? clubAt(hangar.place) ?? home : state.field,
     detail: level(),

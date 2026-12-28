@@ -84,6 +84,49 @@ export const laid = (material, order, object) => {
   if (object) object.renderOrder = order
   return object || material
 }
+// Only the outer fields overlap the panorama. Draw those triangles after
+// the sky (10) and the panorama (11), with the ordinary depth test so that
+// buildings still hide the fields. Distances are fixed in the world: no
+// change of mesh, texture or blending threshold as the aircraft climbs.
+function distantFields(scene, position, indices, uniforms) {
+  const geo = new T.BufferGeometry()
+  geo.setAttribute('position', position)
+  const material = new T.ShaderMaterial({
+    uniforms,
+    blending: T.CustomBlending,
+    blendSrc: T.SrcAlphaFactor,
+    blendDst: T.OneMinusSrcAlphaFactor,
+    vertexShader: `
+      ${palette}
+      varying vec2 p;
+      varying vec4 fog;
+      varying float opacity;
+      void main(){
+        p=position.xz;
+        fog=mist(position-cameraPosition);
+        opacity=1.-smoothstep(680.,1090.,length(p));
+        gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader: `
+      ${palette}
+      uniform sampler2D landscape,noise;
+      varying vec2 p;
+      varying vec4 fog;
+      varying float opacity;
+      void main(){
+        vec3 large=texture2D(noise,p*.006).rgb;
+        vec3 small=texture2D(noise,p*.055+large.rg*.3).rgb;
+        vec3 land=texture2D(landscape,.5+vec2(p.x,-p.y)/2400.).rgb;
+        land*=.51+.55*large.r+.48*small.g;
+        vec3 lit=land*(skyLight*.59+beam*sun.y*.89);
+        gl_FragColor=vec4(mix(lit,fog.rgb,.28*fog.a),opacity);
+        #include <colorspace_fragment>
+      }`,
+  })
+  mesh(scene, geo, material).renderOrder = 12
+  return sectors(geo, indices, p => Math.floor(12 * Math.atan2(p.z, p.x)), { around: true })
+}
+
 export function meadow(scene, u, shade, site, tools) {
   const { runway, strips } = site
   const landscape = strips ? farmland(site) : null
@@ -236,15 +279,20 @@ export function meadow(scene, u, shade, site, tools) {
   // lowest part of the wheels and of the grass.
   const ground = (site.height ? new T.PlaneGeometry(2400, 2400, 120, 120) :
     new T.PlaneGeometry(2050, 2050, 82, 82)).rotateX(-Math.PI / 2)
+  let cullFields
   if (site.height) {
     const p = ground.attributes.position
     for (let i = 0; i < p.count; i++) p.setY(i, site.height(p.getX(i), p.getZ(i)))
-    const indices = []
+    const indices = [], outer = []
     for (let i = 0; i < ground.index.count; i += 6) {
       const k = ground.index.getX(i)
-      if (Math.hypot(p.getX(k), p.getZ(k)) < 1120) indices.push(...ground.index.array.subarray(i, i + 6))
+      const radius = Math.hypot(p.getX(k), p.getZ(k))
+      // Keep the entire 512 m shadow atlas on the inner material.
+      const list = radius < 400 ? indices : outer
+      if (radius < 1120) list.push(...ground.index.array.subarray(i, i + 6))
     }
     ground.setIndex(indices)
+    cullFields = distantFields(scene, p, outer, mat.uniforms)
   }
   const floor = mesh(scene, ground, mat)
   floor.renderOrder = -4
@@ -266,6 +314,7 @@ export function meadow(scene, u, shade, site, tools) {
     shadow.material.opacity = (0.67 / (1 + 0.08 * p.y)) * Math.min(1, Math.max(0, (limit - p.y) / 3))
     shadow.visible = !shadow.userData.off && p.y < limit
     blades.cull(frustum, camera)
+    cullFields?.(frustum, camera)
   }
   const detail = (level) => {
     mat.defines.DETAIL = level.index
@@ -306,6 +355,8 @@ function grass(scene, uniforms, site, { paved }) {
     const x = (rand() - 0.5) * (near ? 22 : 187)
     const z = side * (runway.halfWidth + 0.02 + (near ? rand() ** 1.3 * 12 : rand() ** 2 * 8))
     if (site.strips && paved(site, x, z)) continue
+    const slab = site.slab
+    if (slab && Math.abs(x - slab.x) < slab.width / 2 && Math.abs(z - slab.y) < slab.depth / 2) continue
     const h = (0.04 + rand() ** 2 * 0.106) * (Math.abs(z) < runway.halfWidth + 0.35 ? 0.64 : 1)
     const width = h * 1.56
     const yaw = rand() * Math.PI

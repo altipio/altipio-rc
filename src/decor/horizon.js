@@ -1,6 +1,9 @@
 import * as T from 'three'
 import { mesh } from './shapes.js'
 
+// Three full-width strips of 160 rows and a 112-row detail strip.
+const atlasHeight = 592
+
 // Optional, same version as the page. Fill the offline cache even on the first
 // visit when the service worker may not yet control the page.
 async function image({ asset, version }) {
@@ -29,11 +32,19 @@ export function panorama(scene, uniforms, layout, tools) {
   const material = new T.ShaderMaterial({
     uniforms: { panorama: map, sun: uniforms.sun },
     side: T.DoubleSide,
+    blending: T.CustomBlending,
+    blendSrc: T.SrcAlphaFactor,
+    blendDst: T.OneMinusSrcAlphaFactor,
     vertexShader: `
       varying vec2 coord;
+      varying float opacity;
       attribute float compression;
       void main(){
         coord=uv;
+        // The two lower bands separate in flat country as the camera rises.
+        // Feather only the low edge, leaving the skyline and hills intact.
+        float low=1.-smoothstep(0.,24.,abs(position.y-1.7));
+        opacity=1.-step(${1 - 160 / atlasHeight},uv.y)*low*smoothstep(12.,105.,cameraPosition.y);
         vec3 p=(position-cameraPosition)*compression;
         gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*p,1.);
       }`,
@@ -41,28 +52,61 @@ export function panorama(scene, uniforms, layout, tools) {
       uniform sampler2D panorama;
       uniform vec3 sun;
       varying vec2 coord;
+      varying float opacity;
       void main(){
         vec4 c=texture2D(panorama,coord);
         if(c.a<.45)discard;
-        gl_FragColor=vec4(c.rgb*(.43+.64*min(1.,sun.y*1.65)),1.);
+        gl_FragColor=vec4(c.rgb*(.43+.64*min(1.,sun.y*1.65)),opacity);
         #include <colorspace_fragment>
       }`,
   })
   const pos = [], uv = [], indices = [], scale = []
   const segments = 512
-  for (const [layer, radius] of [1550, 4900, 62000].entries()) {
+  // Preserve the measured skyline. Below it, distribute the agricultural
+  // foreground over the angles revealed in flight instead of extruding
+  // the last row of the atlas into vertical lines.
+  const ridgeRadius = 4900
+  const base = [[-.18, 158], [-.11, 156], [-.015, 112.64]]
+  // Paint the nearest band last so it can blend over the valley.
+  for (const [layer, radius] of [[1, ridgeRadius], [2, 62000], [0, 2110]]) {
+    const rows = [...base]
+    if (layer === 0) rows.push([0, 93.44], [.015, 74.24])
+    rows.push([.069, 5.12])
     for (let i = 0; i <= segments; i++) {
       const t = i / segments
       const angle = (360 * t - layout.heading) * Math.PI / 180
       const k = pos.length / 3
-      for (const [slope, row] of [[-.28, 156.16], [-.049, 156.16], [.069, 5.12]]) {
+      for (const [slope, row] of rows) {
         pos.push(layout.pilotX + radius * Math.cos(angle), 1.7 + slope * radius, -7 + radius * Math.sin(angle))
-        uv.push(t, 1 - (layer * 160 + row) / 480)
+        uv.push(t, 1 - (layer * 160 + row) / atlasHeight)
         scale.push((1340 + layer * 180) / radius)
       }
-      if (i) for (const j of [k, k+1]) indices.push(j-3, j, j+1, j-3, j+1, j-2)
+      if (i) for (let j = k; j < k + rows.length - 1; j++) {
+        const previous = j - rows.length
+        indices.push(previous, j, j + 1, previous, j + 1, previous + 1)
+      }
     }
   }
+  // The small industrial skyline needs more than the ten pixels available
+  // vertically in the valley strip. Set the hall in front of the ridge
+  // and keep the pylons on the ridge as the camera rises.
+  function detail(start, span, column, radius, depth) {
+    const steps = Math.ceil(span * 2)
+    for (let i = 0; i <= steps; i++) {
+      const degrees = span * i / steps
+      const angle = (start + degrees - layout.heading) * Math.PI / 180
+      const k = pos.length / 3
+      for (const row of [111, 1]) {
+        const slope = (1.8 - (row - 4) / 70) * Math.PI / 180
+        pos.push(layout.pilotX + radius * Math.cos(angle), 1.7 + slope * radius, -7 + radius * Math.sin(angle))
+        uv.push((column + 70 * degrees) / 8192, 1 - (480 + row) / atlasHeight)
+        scale.push(depth / radius)
+      }
+      if (i) indices.push(k - 2, k, k + 1, k - 2, k + 1, k - 1)
+    }
+  }
+  detail(190, 10, 4, 4010, 1420)
+  detail(196.6, 3.5, 710, ridgeRadius, 1480)
   const geometry = new T.BufferGeometry()
   geometry.setIndex(indices)
   geometry.setAttribute('position', new T.Float32BufferAttribute(pos, 3))

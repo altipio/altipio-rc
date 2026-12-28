@@ -893,6 +893,7 @@
         "Hauptpiste",
         "Weitere Piste"
       ],
+      "west": "Üblicher Start nach Westen.",
       "hard": "befestigt",
       "grass": "Gras",
       "altitude": "Höhe",

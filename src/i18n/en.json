@@ -893,6 +893,7 @@
         "Main runway",
         "Other runway"
       ],
+      "west": "Usual takeoff direction is west.",
       "hard": "hard surface",
       "grass": "grass",
       "altitude": "Elevation",

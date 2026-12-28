@@ -893,6 +893,7 @@
         "Pista principale",
         "Altra pista"
       ],
+      "west": "Decollo abituale verso ovest.",
       "hard": "fondo duro",
       "grass": "erba",
       "altitude": "Altitudine",

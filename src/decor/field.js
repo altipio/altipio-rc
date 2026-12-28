@@ -69,19 +69,23 @@ function markings(scene, u, { halfLength: L, halfWidth: W, aim }) {
   }
 }
 
-function fixtures(scene, { hangars, pole, runway, blocks, fence, height, gliders }) {
+function fixtures(scene, { hangars, pole, runway, blocks, slab, height, gliders }) {
   const group = new T.Group()
   scene.add(group)
   const chalk = '#fffbec',
     orange = '#ff5323',
     charcoal = '#34434a'
   if (blocks) {
-    for (const [x, up, z, w, h, d, colour] of blocks) box(group, colour, x, up, z, w, h, d)
-    const [x, first, last, h] = fence
-    for (let j = 0.1; j <= h; j += 0.13)
-      box(group, '#405744', x, j, (first + last) / 2, .009, .009, last - first)
-    for (let y = first; y < last; y += 0.16)
-      box(group, '#405744', x, h / 2, y, .009, h, .009)
+    for (const [x, up, z, w, h, d, colour] of blocks) {
+      if (colour !== 'wire') box(group, colour, x, up, z, w, h, d)
+      else {
+        for (let j = 1; j <= 6; j++)
+          box(group, '#405744', x, up - h / 2 + h * j / 6, z, w, d, d)
+        for (let u = -w / 2; u < w / 2; u += 0.1)
+          box(group, '#405744', x + u, up, z, .003, h, .003)
+      }
+    }
+    if (slab) box(group, '#dfc7a6', slab.x, 0, slab.y, slab.width, .012, slab.depth)
     // Parked sailplanes near the hangars.
     for (const x of gliders) {
       const y = 755, up = height(x, y)

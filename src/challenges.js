@@ -60,7 +60,9 @@ export function written(kind, value) {
 }
 const log = () => load('records', {}) || {}
 // Version 0.4.0 had no field tag. Keep those keys on the original field.
-const key = (category, kind, field) => (field ? field.id + '.' : '') + category + '.' + kind
+// The eastern road limits westbound finals. Keep old eastbound results intact.
+const key = (category, kind, field) =>
+  (field ? field.id + '.' : '') + (field?.course.records ? field.course.records + '.' : '') + category + '.' + kind
 export const record = (category, kind, field) => log()[key(category, kind, field)]
 export function available(category, away, field) {
   return Object.entries(allOf(category, away)).filter(([kind]) =>
@@ -108,7 +110,7 @@ export class Challenge {
     this.course = this.away ? slope : field?.course ?? home
     const speed = this.rule.calm ? 0 : cards[category][this.away ? 'slope' : 'wind']
     // Always the same air, so that two results can be compared.
-    this.wind = { speed, fromDeg: this.away ? 270 : 0, turbulence: speed ? 0.15 : 0, seed: 271, referenceHeight: 2 }
+    this.wind = { speed, fromDeg: this.away ? 270 : field?.reverse ? 180 : 0, turbulence: speed ? 0.15 : 0, seed: 271, referenceHeight: 2 }
     if (kind === 'thermal') this.wind.thermal = this.course.thermal
     this.aloft = this.rule.start === 'aloft' ? this.course.release : null
     this.final = this.rule.start === 'final'

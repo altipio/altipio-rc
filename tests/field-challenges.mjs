@@ -11,8 +11,8 @@ const storage = globalThis.localStorage = {
   setItem: (key, value) => data.set(key, value),
   removeItem: key => data.delete(key),
 }
-// A 0.4.0 file can have Vinon selected but cannot tell us where a score was won.
-const legacy = { 'alouette.pass': 81, 'sillage.race': 120, 'mesange.precision': 4 }
+// Preserve both the original untagged results and eastbound Vinon results.
+const legacy = { 'alouette.pass': 81, 'sillage.race': 120, 'mesange.precision': 4, 'vinon.alouette.pass': 102 }
 const old = JSON.stringify({ format: 'vol-rc-backup', version: 1, data: { settings: { site: 2 }, records: legacy } })
 restore(storage, parse(old).data)
 assert.equal(record('alouette', 'pass', vinon), undefined)
@@ -26,21 +26,28 @@ assert.deepEqual(total('alouette', vinon), [3, 9])
 const exported = collect(storage)
 data.clear()
 restore(storage, parse(exported).data)
-assert.deepEqual(parse(collect(storage)).data.records, { ...legacy, 'vinon.alouette.pass': 96 })
+assert.deepEqual(parse(collect(storage)).data.records, { ...legacy, 'vinon.west.alouette.pass': 96 })
 new Challenge('alouette', 'pass').end(103)
 assert.equal(record('alouette', 'pass', vinon), 96)
 assert.equal(record('alouette', 'pass'), 103)
 restore(storage, parse(old).data)
 assert.deepEqual(parse(collect(storage)).data.records, legacy)
 
-const { area, mark, pylons, thermal, pass: gate } = vinon.course
+const { area, mark, start, release, pylons, thermal, pass: gate } = vinon.course
+assert.equal(pass().wind.fromDeg, 180)
+assert(start > mark && mark > 0 && start < vinon.runway.halfLength)
+assert(release.x > thermal.x && release.y > 0)
+assert(vinon.strips[0].x < 0 && mark > vinon.strips[0].x + vinon.strips[0].length / 2)
 assert.deepEqual(available('alouette', false, { course: { short: true } }).map(([k]) => k), ['short'])
 assert(mapOf('precision', vinon.course).includes('cx="' + mark + '"'))
 assert(mapOf('pylons', vinon.course).includes('cy="' + pylons.y + '"'))
 assert(mapOf('thermal', vinon.course).includes('cy="' + thermal.y + '"'))
 assert(gate.half < vinon.runway.halfLength && gate.side <= vinon.runway.halfWidth)
 assert(thermal.y - thermal.radius > 0 && thermal.y + thermal.radius < area.far)
-assert(area.near > vinon.bounds.front && area.near > vinon.pole[1] + 2)
+// The collision search extends 3 m beyond the actual fixtures. Measure
+// clearance to the surfaces, including the posts and the wire itself.
+for (const [, , y, , , depth] of vinon.blocks) assert(area.near >= y + depth / 2 + 2)
+assert(area.near > vinon.pole[1] + 2)
 for (const { x, y, h } of vinon.trees)
   assert(x + h < area.left || x - h > area.right || y + h < area.near || y - h > area.far)
 for (const { x, y, w, d } of vinon.buildings) {
