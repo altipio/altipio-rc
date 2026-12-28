@@ -345,7 +345,7 @@ export function view(canvas, detail) {
     if (s.broken) plane.rotation.z -= 0.12
     eye.x = layout.pilotX ?? 0
     eye.z = site ? site.stand : (layout.pilotSide ?? 1) * (settings.setback ?? 7)
-    const floor = site ? site.height(s.x, s.y) : 0
+    const floor = (site ?? layout).height?.(s.x, s.y) ?? 0
     const distance = plane.position.distanceTo(eye)
     const mode = preview ? 4 : s.broken ? 0 : settings.camera
     const onboard = mode === 3
@@ -379,7 +379,7 @@ export function view(canvas, detail) {
       if (newShot) chase.copy(offset)
       else chase.lerp(offset, 1 - Math.exp(-elapsed * 5))
       camera.position.copy(plane.position).add(chase)
-      const under = site ? Math.max(floor, site.height(camera.position.x, camera.position.z)) : 0
+      const under = Math.max(floor, (site ?? layout).height?.(camera.position.x, camera.position.z) ?? 0)
       camera.position.y = Math.max(under + 0.35, camera.position.y)
       camera.up.copy(up)
       camera.lookAt(plane.position)
@@ -513,6 +513,7 @@ export function view(canvas, detail) {
       groundInFrame: onboard || groundInFrame,
     }
   }
+  draw.ready = updateField.ready
   draw.sync = sync
   draw.context = () => renderer.getContext()
   draw.memory = () => ({ ...renderer.info.memory, programs: renderer.info.programs.length })

@@ -187,7 +187,7 @@ export function grove(scene, uniforms, site) {
     indices = []
   let near
   const world = imprint(atlas, objects, site)
-  objects.forEach(({ x, y, h, tile }, order) => {
+  objects.forEach(({ x, y, h, tile, z = 0 }, order) => {
     if (order === solid) near = indices.length
     const base = pos.length / 3,
       tone = 0.76 + rand() * 0.45
@@ -195,7 +195,7 @@ export function grove(scene, uniforms, site) {
     const steps = x * x + y * y < 220 ** 2 ? 5 : 1
     for (let i = 0; i <= steps; i++) {
       for (const side of [-0.5, 0.5]) {
-        pos.push(x, (h * i) / steps, y)
+        pos.push(x, z + (h * i) / steps, y)
         uv.push(side, i / steps)
         kind.push(tile, h, tone)
       }
@@ -226,6 +226,7 @@ export function grove(scene, uniforms, site) {
       vec3 location=position;
       location.xz+=right*kind.y*uv.x+breeze*(.42+.32*wave)*uv.y*uv.y*kind.y*.007;
       fog=mist(location-cameraPosition);
+      ${site.buildings ? "fog.a*=.36;" : ""}
       shade=kind.z*(.57+.59*uv.y);
       tex=vec2((mod(kind.x,4.)+uv.x+.5)*.25,(1.-floor(kind.x*.25)+uv.y)*.5);
       gl_Position=projectionMatrix*viewMatrix*vec4(location,1.);

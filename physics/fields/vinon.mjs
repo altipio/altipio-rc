@@ -1,3 +1,4 @@
+import surroundings from './vinon-surroundings.json' with { type: 'json' }
 // Metres along the main runway towards the east, then across it towards the south.
 export const heading = 112.6
 const angle = (heading - 90) * Math.PI / 180
@@ -67,6 +68,10 @@ for (const [x, colour] of [[-27, '#526785'], [-24, '#8e3932'], [-12, white], [-4
     for (const axle of [-1.35, 1.35]) block(x + side * 0.81, 0.25, -34.5 + axle, 0.23, 0.5, 0.52, '#26282b')
   }
 }
+// Low green posts and wire mesh beside the paved access path.
+export const fence = [-19.15, -25, -13, 0.75]
+for (let y = fence[1]; y <= fence[2]; y += 3)
+  block(fence[0], 0.42, y, 0.055, 0.84, 0.055, '#21553b')
 // Low rail separating the parking area, with an opening at the path.
 for (const start of [-33.5, -16.5]) {
   for (let i = 0; i <= 5; i++) block(start + 3 * i, 0.5, -31, 0.08, 1, 0.08, steel)
@@ -100,4 +105,48 @@ export const roads = [
   [6, [[953,739],[1140,834],[1600,1080]]],
   [3.5, [[628,527],[619,540],[600,544],[587,557]]],
 ]
-export const relief = { height: 0.21, distance: 1.28 }
+// Ground samples are relative to the field, spaced 20 m apart. Match the
+// two triangles of each rendered cell. The club itself stays level.
+export const { airfield, woods } = surroundings
+const samples = Uint8Array.from(atob(surroundings.grid), c => c.charCodeAt(0))
+export function height(x, y) {
+  const u = Math.max(0, Math.min(120, x / 20 + 60))
+  const v = Math.max(0, Math.min(120, y / 20 + 60))
+  const i = Math.min(119, Math.floor(u)), j = Math.min(119, Math.floor(v))
+  const a = u - i, b = v - j, k = i + j * 121
+  const z = a + b < 1
+    ? samples[k] * (1 - a - b) + samples[k + 1] * a + samples[k + 121] * b
+    : samples[k + 122] * (a + b - 1) + samples[k + 1] * (1 - b) + samples[k + 121] * (1 - a)
+  return (z - 64) / 2
+}
+for (const [x, y] of surroundings.trees)
+  trees.push({ x, y, z: height(x, y), h: 5 + 2.2 * Math.cos(x * y), pine: false })
+
+// Simplified footprints from BD TOPO. The parking positions of gliders
+// on the apron are illustrative, unlike the mapped hangar footprints.
+export const buildings = surroundings.buildings.map(([x, y, w, d, h, angle, kind]) =>
+  ({ x, y, w, d, h, z: height(x, y), angle: angle * Math.PI / 180, kind }))
+// The head house rises above the storage bins. The IGN surface grid
+// reaches 323 m here, about 25 m above ground.
+buildings.push({ x: 643, y: -148, w: 8, d: 9, h: 25, z: height(643, -148), angle: 0, kind: 2 })
+export const gliders = [-192, -169, -146]
+for (const x of gliders) {
+  const y = 755, z = height(x, y)
+  for (const [w, d, h, offset] of [[16, 1.1, 1.1, 0], [.72, 7, 1.28, 0], [3, .7, 1.95, 3]])
+    buildings.push({ x, y: y + offset, w, d, h, z, angle: 0, kind: 3 })
+}
+const cells = new Map()
+const cell = (x, y) => Math.floor(x / 50) * 1024 + Math.floor(y / 50)
+for (const house of buildings) {
+  const { x, y, w, d, angle } = house
+  house.cos = Math.cos(angle)
+  house.sin = Math.sin(angle)
+  const r = Math.hypot(w, d) / 2 + 3
+  for (let u = x - r; u <= x + r + 50; u += 50)
+    for (let v = y - r; v <= y + r + 50; v += 50) {
+      const key = cell(u, v)
+      if (!cells.has(key)) cells.set(key, [])
+      cells.get(key).push(house)
+    }
+}
+export const nearby = (x, y) => cells.get(cell(x, y))

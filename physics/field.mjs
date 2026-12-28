@@ -59,6 +59,9 @@ export function forestHit(tree, x, y, h, r) {
   )
 }
 function fixtureHit(s, x, y, h, r, { hangars, pole, blocks }) {
+  const fence = s.field?.fence
+  if (fence && Math.abs(x - fence[0]) < r + 0.02 && y >= fence[1] - r && y <= fence[2] + r && h < fence[3] + r)
+    return 'obstacle'
   if (blocks) for (const [cx, up, cy, w, height, depth] of blocks) {
     if (Math.abs(x - cx) < w / 2 + r && Math.abs(y - cy) < depth / 2 + r && Math.abs(h - up) < height / 2 + r)
       return 'obstacle'
@@ -82,7 +85,7 @@ function fixtureHit(s, x, y, h, r, { hangars, pole, blocks }) {
     return 'windsock'
 }
 export function collision(s) {
-  if (-s.z > 13) return
+  if (-s.z > (s.field ? 40 : 13)) return
   const field = s.field ?? home
   const { pole, hangars, trees, bounds } = field
   const nearFixture =
@@ -91,7 +94,8 @@ export function collision(s) {
       (Math.abs(s.x - pole[0]) < 3 && Math.abs(s.y - pole[1]) < 3) ||
       hangars.some(([x, y, d]) => Math.abs(s.x - x) < d * 0.5 + 2 && Math.abs(s.y - y) < 6))
   const nearby = forestIndex(trees).get(cell(s.x, s.y))
-  if (!nearFixture && !nearby) return
+  const buildings = field.nearby?.(s.x, s.y)
+  if (!nearFixture && !nearby && !buildings) return
   const { m } = s
   for (const [u, v, w, r] of s.probes) {
     const x = s.x + m[0] * u + m[1] * v + m[2] * w
@@ -101,6 +105,13 @@ export function collision(s) {
       const hit = fixtureHit(s, x, y, h, r, field)
       if (hit) return hit
     }
-    if (nearby) for (const obj of nearby) if (forestHit(obj, x, y, h, r)) return 'tree'
+    const up = h + (s.field ? s.floor : 0)
+    if (nearby) for (const obj of nearby) if (forestHit(obj, x, y, up - (obj.z ?? 0), r)) return 'tree'
+    if (buildings) for (const b of buildings) {
+      if (up > b.z + b.h + r) continue
+      const u = x - b.x, v = y - b.y
+      if (Math.abs(u * b.cos + v * b.sin) < b.w / 2 + r && Math.abs(v * b.cos - u * b.sin) < b.d / 2 + r)
+        return 'obstacle'
+    }
   }
 }

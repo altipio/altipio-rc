@@ -155,6 +155,16 @@ export function slopeContacts(s, add, dt) {
   s.z = z
 }
 export function contacts(s, add, dt) {
+  if (!s.field?.height) return flatContacts(s, add, dt)
+  // The flying area stays level. Outside it, use local ground for the
+  // undercarriage and absolute elevations for buildings and trees.
+  s.floor = s.field.height(s.x, s.y)
+  const z = s.z
+  s.z += s.floor
+  flatContacts(s, add, dt)
+  s.z = z
+}
+function flatContacts(s, add, dt) {
   const { a, m, legs, damage } = s,
     b = a.gear
   s.wasOnGround = s.ground

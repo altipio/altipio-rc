@@ -29,6 +29,16 @@ const tree = vinon.trees[0]
 assert.equal(hit(tree.x, tree.y, tree.h / 2), 'tree')
 assert.equal(hit(-58, -38, 1), undefined)
 
+assert.equal(hit(-19.15, -20.5, 0.4), 'obstacle')
+assert.equal(hit(-19.15, -20.5, 1), undefined)
+const silo = vinon.buildings.find(b => b.kind === 2)
+assert(silo.h > 15 && silo.z > 10)
+s.floor = silo.z
+assert.equal(hit(silo.x, silo.y, 10), 'obstacle')
+assert.equal(hit(silo.x, silo.y, 30), undefined)
+assert.equal(vinon.height(0, 0), 0)
+assert(readFileSync('src/decor/vinon.webp').length <= 400000)
+
 function circuit(field) {
   const state = begin({ model, field, demo: true })
   const flight = new Session(state, true)

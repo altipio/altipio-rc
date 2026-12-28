@@ -107,12 +107,12 @@ export function meadow(scene, u, shade, site) {
     vertexShader: `
     ${palette}
     varying vec3 location;
-    #if DETAIL<2
+    #if DETAIL<2 || defined(STRIPS)
     varying vec4 fog;
     #endif
     void main(){
       location=position;
-      #if DETAIL<2
+      #if DETAIL<2 || defined(STRIPS)
       fog=mist(position-cameraPosition);
       #endif
       gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);
@@ -122,7 +122,7 @@ export function meadow(scene, u, shade, site) {
     varying vec3 location;
     uniform sampler2D noise,shadowAtlas,tarmac,sward;
     uniform vec2 stripSize;
-    #if DETAIL<2
+    #if DETAIL<2 || defined(STRIPS)
     varying vec4 fog;
     #endif
     #ifdef STRIPS
@@ -140,7 +140,7 @@ export function meadow(scene, u, shade, site) {
       }
       vec3 large=texture2D(noise,p*.006).rgb;
       vec3 small=texture2D(noise,p*.055+large.rg*.3).rgb;
-      vec3 land=texture2D(landscape,.5+vec2(p.x,-p.y)/800.).rgb;
+      vec3 land=texture2D(landscape,.5+vec2(p.x,-p.y)/2400.).rgb;
       land*=.51+.55*large.r+.48*small.g;
       #if DETAIL>0
       float close=1.-smoothstep(10.,45.,length(p-cameraPosition.xz));
@@ -151,13 +151,14 @@ export function meadow(scene, u, shade, site) {
       land=mix(land,vec3(.59,.51,.34),.6*(1.-smoothstep(.0,1.1,abs(edge)))*small.r);
       vec3 road=texture2D(tarmac,p*vec2(.05,.1)+.5).rgb*vec3(1.33,1.28,1.38)*(.84+.31*small.r);
       vec3 albedo=mix(road,land,smoothstep(-aa,aa,edge));
+      // Yellow stop bar and two rows of paving marks across the access.
+      vec2 m=abs(p-vec2(-18.,-12.));
+      if(m.x<.99 && (m.y<.09 || (abs(m.y-.42)<.26 && p.y< -12. && fract(p.x*4.)<.7)))
+        albedo=vec3(.92,.56,.05);
       float shadow=texture2D(shadowAtlas,.5+vec2(p.x,-p.y)/512.).r;
       shadow=mix(shadow,1.,smoothstep(223.,255.,max(abs(p.x),abs(p.y))));
       vec3 shade=skyLight*.59+beam*sun.y*.89*(.12+.88*shadow);
-      #if DETAIL>1
-      vec4 fog=mist(location-cameraPosition);
-      #endif
-      gl_FragColor=vec4(mix(albedo*shade,fog.rgb,fog.a),1.);
+      gl_FragColor=vec4(mix(albedo*shade,fog.rgb,.28*fog.a),1.);
       #include <colorspace_fragment>
     }
     #elif DETAIL<1
@@ -234,7 +235,19 @@ export function meadow(scene, u, shade, site) {
   })
   // Depth is rounded over the size of a triangle, so one immense square would hide the
   // lowest part of the wheels and of the grass.
-  const floor = mesh(scene, new T.PlaneGeometry(2050, 2050, 82, 82).rotateX(-Math.PI / 2), mat)
+  const ground = (site.height ? new T.PlaneGeometry(2400, 2400, 120, 120) :
+    new T.PlaneGeometry(2050, 2050, 82, 82)).rotateX(-Math.PI / 2)
+  if (site.height) {
+    const p = ground.attributes.position
+    for (let i = 0; i < p.count; i++) p.setY(i, site.height(p.getX(i), p.getZ(i)))
+    const indices = []
+    for (let i = 0; i < ground.index.count; i += 6) {
+      const k = ground.index.getX(i)
+      if (Math.hypot(p.getX(k), p.getZ(k)) < 1120) indices.push(...ground.index.array.subarray(i, i + 6))
+    }
+    ground.setIndex(indices)
+  }
+  const floor = mesh(scene, ground, mat)
   floor.renderOrder = -4
   // Restrict the PCF pass to the small receiver under the projected aircraft.
   const shadow = mesh(

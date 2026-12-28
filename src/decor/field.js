@@ -4,6 +4,7 @@ import { texture, mesh, tube, box } from './shapes.js'
 import { daylight } from './light.js'
 import { grove } from './grove.js'
 import { meadow, laid } from './meadow.js'
+import { panorama, village } from './horizon.js'
 import { ridge } from './ridge.js'
 import { hillside } from './hill.js'
 import { USUAL } from './levels.js'
@@ -68,7 +69,7 @@ function markings(scene, u, { halfLength: L, halfWidth: W, aim }) {
   }
 }
 
-function fixtures(scene, { hangars, pole, runway, blocks }) {
+function fixtures(scene, { hangars, pole, runway, blocks, fence, height, gliders }) {
   const group = new T.Group()
   scene.add(group)
   const chalk = '#fffbec',
@@ -76,6 +77,20 @@ function fixtures(scene, { hangars, pole, runway, blocks }) {
     charcoal = '#34434a'
   if (blocks) {
     for (const [x, up, z, w, h, d, colour] of blocks) box(group, colour, x, up, z, w, h, d)
+    const [x, first, last, h] = fence
+    for (let j = 0.1; j <= h; j += 0.13)
+      box(group, '#405744', x, j, (first + last) / 2, .009, .009, last - first)
+    for (let y = first; y < last; y += 0.16)
+      box(group, '#405744', x, h / 2, y, .009, h, .009)
+    // Parked sailplanes near the hangars.
+    for (const x of gliders) {
+      const y = 755, up = height(x, y)
+      box(group, chalk, x, up + 1, y, 16, .16, 1.1)
+      box(group, chalk, x, up + .7, y, .72, .68, 7)
+      box(group, charcoal, x, up + 1.08, y - 2, .64, .4, 1.9)
+      box(group, chalk, x, up + 1.2, y + 3, .15, 1.5, 1)
+      box(group, chalk, x, up + 1.9, y + 3, 3, .1, .7)
+    }
   } else for (const s of [-1, 1]) {
     for (let i = -5; i <= 5; i++) {
       const x = i * 17,
@@ -146,7 +161,8 @@ export function field(scene, site) {
     const world = grove(scene, uniforms, layout)
     const grass = meadow(scene, uniforms, world.shade, layout)
     const paint = layout.strips ? null : markings(scene, uniforms, layout.runway)
-    const mountains = ridge(scene, uniforms, layout.relief)
+    if (layout.buildings) village(scene, layout)
+    const mountains = layout.buildings ? panorama(scene, uniforms, layout) : ridge(scene, uniforms)
     const sock = fixtures(scene, layout)
     const objects = scene.children.slice(start)
     return { world, grass, mountains, sock, objects, parts: [world, grass, paint, mountains].filter(Boolean) }
@@ -216,6 +232,7 @@ export function field(scene, site) {
     sock.position.set(x, h, z)
   }
   update.detail(USUAL)
+  update.ready = () => current.mountains.ready
   update.sun = uniforms.sun
   // Where the shadow of the aircraft falls on the hill.
   update.contact = () => hill.contact

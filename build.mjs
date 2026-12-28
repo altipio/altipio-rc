@@ -127,8 +127,11 @@ const assets = [
   'icon-apple.png',
   ...thumbnails,
 ].map((file) => [file, hash(readFileSync(output + '/' + file))])
+// Optional scenery is versioned, but not preloaded during installation.
+copyFileSync('src/decor/vinon.webp', output + '/vinon.webp')
+const horizon = hash(readFileSync(output + '/vinon.webp'))
 const worker = readFileSync('src/sw.js', 'utf8').replace('__LANGUAGES__', JSON.stringify(codes))
-const version = hash(JSON.stringify([page, worker, assets])).slice(0, 12)
+const version = hash(JSON.stringify([page, worker, assets, horizon])).slice(0, 12)
 const files = [
   ['./', null],
   ...assets.map(([file, sum]) => [
@@ -146,7 +149,7 @@ writeFileSync(
 // A restrictive developer umask must not make a static upload unreadable.
 chmodSync(output, 0o755)
 export const siteFiles = [
-  'index.html', 'sw.js', 'share.jpg', 'THREE-LICENSE.txt', ...notices,
+  'index.html', 'sw.js', 'vinon.webp', 'share.jpg', 'THREE-LICENSE.txt', ...notices,
   ...assets.map(([file]) => file),
 ]
 for (const file of siteFiles) chmodSync(output + '/' + file, 0o644)
