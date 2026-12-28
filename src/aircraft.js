@@ -173,7 +173,7 @@ export function aircraft(a) {
   plane.update = (s, elapsed) => {
     gear.forEach(({ leg, z, swing, fold }, i) => {
       leg.visible = s.damage[i] !== 2
-      if (!i && a.style === 'oriole') swing.rotation.y = a.gear.steer * s.surfAngle.rud / a.json.rudder.control.travelDeg
+      if (!i && a.style === 'oriole') swing.rotation.y = -a.gear.steer * s.surfAngle.rud / a.json.rudder.control.travelDeg
       leg.position.y = z - s.wheels[i][2]
       if (fold) {
         swing.quaternion.identity().slerp(fold, 1 - s.gearDown)

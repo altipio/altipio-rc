@@ -37,6 +37,11 @@ const pilots = {
     const hands = new Hands(m, h)
     let flare = 0
     return (s) => {
+      // Follow the centre line with the steerable tailwheel throughout the rollout.
+      if (s.ground && m.category === 'loriot') {
+        const rudder = clamp(1.4 * wrap(-atan(s.y / 14) - angles(s)[2]) - 0.3 * s.r, -0.6, 0.6)
+        return { elevator: 0.2, rudder, throttle: 0, flaps: 1 }
+      }
       const height = -s.z - s.clearance,
         togo = course.mark - 0.55 * s.speed - s.x
       if (s.ground) return { elevator: s.a.gear.tailwheel ? 0.2 : 0, throttle: 0, flaps: 1 }

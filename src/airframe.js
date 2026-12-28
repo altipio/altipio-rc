@@ -140,9 +140,9 @@ export function airframe(a) {
     const pow = (x) => sign(x) * abs(x) ** exponent
     for (const side of [-1, 1]) {
       const part = grid(plane, material, n, m, (u, v) => {
-        const { x, w, h, z } = ring(u),
+        const { x, y = 0, w, h, z } = ring(u),
           angle = v * PI
-        return [...at(x, side * pow(sin(angle)) * w, z - pow(cos(angle)) * h), ...uv(u, v, side)]
+        return [...at(x, y + side * pow(sin(angle)) * w, z - pow(cos(angle)) * h), ...uv(u, v, side)]
       })
       // The two halves share their normals along the seams.
       const normal = part.geometry.attributes.normal
@@ -209,9 +209,13 @@ export function airframe(a) {
       let pivot = [0, 0, 0],
         folded
       if (!i) {
-        if (a.style === 'oriole') pivot = hub
         const s = hull(w.x)
-        tube(swing, metal, at(w.x - 0.05 * length * 0.6, 0, s.z - s.h * 0.7), [hub[0], hub[1] + r * 1.05, 0], 0.0035)
+        if (a.style === 'oriole') {
+          // Fixed bearing on the tail boom. The fork turns with the rudder.
+          pivot = [hub[0] + 0.005, hub[1] + r, 0]
+          tube(leg, metal, at(w.x - 0.005, 0, s.z), pivot, 0.0026)
+          tube(swing, look.leg, pivot, [hub[0], hub[1] + r * 1.05, 0], 0.003)
+        } else tube(swing, metal, at(w.x - 0.05 * length * 0.6, 0, s.z - s.h * 0.7), [hub[0], hub[1] + r * 1.05, 0], 0.0035)
         for (const side of [-1, 1]) tube(swing, metal, [hub[0], hub[1] + r * 1.05, side * r * 0.45], [hub[0], hub[1], side * r * 0.45], 0.0025)
         wheel(swing, hub, r, r * 0.34)
       } else {
@@ -345,15 +349,15 @@ export function airframe(a) {
     { x: px, z: pz } = a.json.propulsion.axis
   if (style === 'oriole') {
     // Two swept supports leave daylight below the raised motor fairing.
-    const slope = Math.tan(a.json.propulsion.axis.downDeg * PI / 180)
+    const slope = a.prop.a[2] / a.prop.a[0], offset = a.prop.a[1] / a.prop.a[0]
     for (const side of [-1, 1])
-      tube(plane, a.paint[1], at(px - 0.12, side * 0.035, 0.044), at(px - 0.04, side * 0.009, pz - 0.01), 0.012, 0.008)
+      tube(plane, a.paint[1], at(px - 0.12, side * 0.035, 0.044), at(px - 0.04, 0.04 * offset + side * 0.009, pz - 0.01), 0.012, 0.008)
     loft(paint, 14, 8, (u) => {
       const dx = 0.117 - 0.111 * u
       const r = 0.021 * sqrt(1 - (u - 0.62) ** 2 * 2.58)
-      return { x: px - dx, w: r, h: r, z: pz - dx * slope }
+      return { x: px - dx, y: dx * offset, w: r, h: r, z: pz - dx * slope }
     }, (u, v) => place('tail', 0.18 + u * 0.53, 1 - v), 0.9)
-    tube(plane, metal, at(px - 0.011, 0, pz - 0.011 * slope), at(px, 0, pz), 0.013, 0.011)
+    tube(plane, metal, at(px - 0.011, 0.011 * offset, pz - 0.011 * slope), at(px, 0, pz), 0.013, 0.011)
   }
   if (style === 'foam') {
     // Motor pod on a pylon.

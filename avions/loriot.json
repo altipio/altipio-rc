@@ -64,11 +64,12 @@
       { "name": "esc", "mass": 0.022, "x": 0.31, "z": 0.009 },
       { "name": "battery", "mass": 0.185, "x": 0.15, "z": -0.02, "size": [0.106, 0.034, 0.026] },
       { "name": "electronics", "mass": 0.085, "x": 0.338, "z": 0.018, "size": [0.18, 0.52, 0.024] },
-      { "name": "gear", "mass": 0.069, "x": 0.288, "z": -0.092, "size": [0.27, 0.25, 0.09] }
+      { "name": "tailwheel", "mass": 0.008, "x": 0.895, "z": -0.014 },
+      { "name": "gear", "mass": 0.049, "x": 0.264, "z": -0.081, "size": [0.06, 0.29, 0.08] }
     ]
   },
   "propulsion": {
-    "axis": { "x": 0.511, "z": 0.146, "downDeg": 9, "rightDeg": 0 },
+    "axis": { "x": 0.511, "z": 0.146, "downDeg": 9, "rightDeg": 2.5 },
     "motor": { "kv": 1400, "resistance": 0.105, "idleAmps": 1.1, "poles": 14, "inertia": 0.000006 },
     "escResistance": 0.008,
     "brake": false,
@@ -80,14 +81,15 @@
   "trims": { "elevator": 0.075, "aileron": 0.015, "rudderMix": 0.32 },
   "servos": { "degreesPerSecond": 360 },
   "gear": {
+    "tailwheel": true,
     "wire": 0.0035,
     "arm": 0.1,
     "tire": 6200,
     "damping": 9,
     "wheels": [
-      { "x": 0.108, "z": -0.118, "radius": 0.024, "steerDeg": 18 },
-      { "x": 0.368, "y": 0.126, "z": -0.112, "radius": 0.028 },
-      { "x": 0.368, "y": -0.126, "z": -0.112, "radius": 0.028 }
+      { "x": 0.895, "z": -0.019, "radius": 0.0125, "steerDeg": 23 },
+      { "x": 0.264, "y": 0.145, "z": -0.084, "radius": 0.031 },
+      { "x": 0.264, "y": -0.145, "z": -0.084, "radius": 0.031 }
     ]
   },
   "appearance": { "number": "27", "paint": ["#ffca24", "#123746", "#f25a42"], "style": "oriole" }
