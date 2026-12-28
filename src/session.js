@@ -2,7 +2,8 @@ import { clubs } from '../physics/fields/clubs.mjs'
 import { runway } from '../physics/fields/home.mjs'
 // One flight, from its first state to its log entry. The page and the flight worker
 // both run this code, so the location of the calculation cannot change a flight.
-import { create, ready, release, step, dt } from '../physics/flight.mjs'
+import { direction, opposite, runwayPilot } from './runway.js'
+import { create, ready, release, step, dt, evaluate } from '../physics/flight.mjs'
 import { stallPoint } from '../physics/analysis.js'
 import { circuit } from '../physics/pilot.mjs'
 import { tour } from '../physics/navigator.mjs'
@@ -16,9 +17,12 @@ import { Memory } from './rewind.js'
 const breeze = (speed) => ({ speed, fromDeg: 270, turbulence: 0.15, seed: 3, referenceHeight: 2 })
 export function begin({ model, solution, demo, habits, final, aside, aloft, wind, brake, guarded, steady, site, field, unpowered, advised, contest }) {
   if (solution) prepareApproach(model, solution)
+  const layout = !site && clubs.get(field)
+  const sign = direction(layout, contest ? null : wind)
+  const incoming = sign < 0 && wind?.fromDeg == null ? { ...wind, fromDeg: 180 } : wind
   let s
   if (final) {
-    s = approach(model, wind, site ? hill : true, brake)
+    s = approach(model, sign < 0 ? { ...incoming, fromDeg: opposite(incoming.fromDeg) } : wind, site ? hill : true, brake)
     s.brake = !!(s.a.prop.folding || brake)
     if (aside) {
       // Further on the same slope, then a little high and beside the runway.
@@ -48,10 +52,22 @@ export function begin({ model, solution, demo, habits, final, aside, aloft, wind
     if (demo) s.wind = { speed: 0, fromDeg: 0, turbulence: 0 }
     else if (!s.a.prop.folding) s.brake = brake
   }
-  const layout = !site && clubs.get(field)
   if (layout) {
     s.field = layout
-    if (contest && final) s.x += layout.course.mark - runway.aim
+    s.runwaySign = sign
+    if (sign < 0) {
+      // The approach was solved facing +x, with wind in that same frame.
+      if (!aloft) s.x = -s.x
+      s.vx = -s.vx
+      s.vy = -s.vy
+      const [roll, pitch, yaw] = s.euler()
+      s.setAttitude(roll, pitch, yaw + Math.PI)
+      s.wind = demo ? { ...s.wind, fromDeg: 180 } : incoming
+      if (aloft || final) evaluate(s)
+    }
+    const usual = layout.reverse ? -1 : 1
+    s.aim = contest && final ? layout.course.mark : sign * usual * layout.runway.aim
+    if (final) s.x += s.aim - sign * runway.aim
     else if (contest && !aloft) s.x = layout.course.start
   }
   s.protectedGear = guarded
@@ -61,8 +77,14 @@ export function begin({ model, solution, demo, habits, final, aside, aloft, wind
   return s
 }
 // Pilot actions outside the four sticks.
+function launch(s) {
+  if (!s.held || s.runwaySign !== -1) return release(s)
+  release(s)
+  s.vx = -s.vx
+  evaluate(s)
+}
 export const actions = {
-  release,
+  release: launch,
   trim(s) {
     if (!s.approachTrim) return
     s.trimActive = !s.trimActive
@@ -87,8 +109,9 @@ export function straight(s, cmd) {
     return cmd
   }
   if (Math.abs(cmd.rudder) > 0.1 || cmd.throttle < 0.1) return cmd
-  const heading = Math.atan2(s.m[3], s.m[0]),
-    wanted = clamp(-0.06 * s.y, -0.2, 0.2)
+  const sign = s.runwaySign ?? 1
+  const heading = Math.atan2(sign * s.m[3], sign * s.m[0]),
+    wanted = clamp(-0.06 * sign * s.y, -0.2, 0.2)
   // Turned around on the ground, the aircraft follows its pilot.
   if (Math.abs(heading) > 1) return cmd
   const rudder = clamp(2.2 * (wanted - heading) - 0.35 * s.r, -1, 1) * clamp((4 - height) / 3, 0, 1)
@@ -102,6 +125,10 @@ export class Session {
     this.state = state
     // The trainer keeps its own pilot. The others share one, told how each of them answers.
     this.pilot = !demo ? null : state.site ? soar(state.a.json, habits, { seconds: 75 }) : habits ? tour(state.a.json, habits) : circuit()
+    // Keep the circuit south of the runway even when an easterly wind was selected.
+    if (demo && state.field?.reverse && state.runwaySign === 1)
+      this.pilot = tour(state.a.json, habits ?? undefined, 0, 1)
+    if (this.pilot) this.pilot = runwayPilot(this.pilot, state.runwaySign)
     this.recorder = new Recorder(state, demo)
     if (!demo) this.memory = new Memory()
   }
@@ -127,10 +154,16 @@ export class Session {
     this.acc += elapsed
     while (this.acc >= dt) {
       if (pilot) cmd = pilot(state)
+      if (state.held && state.runwaySign === -1 && cmd.throttle >= 0.55) launch(state)
       step(state, state.steady && !pilot ? straight(state, cmd) : cmd)
       if (this.memory && state.ticks % 100 === 0) this.memory.watch(state)
       this.acc -= dt
-      if (this.recorder.update(state, cmd)) {
+      const done = this.recorder.update(state, cmd)
+      if (state.field && state.touchdown && this.recorder.result.landing) {
+        const d = this.recorder.result.landing
+        d.long = state.runwaySign * (d.x - state.aim)
+      }
+      if (done) {
         const { result } = this.recorder
         finished(result)
         if (result.goAround) {

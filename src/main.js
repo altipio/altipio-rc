@@ -6,6 +6,7 @@ import { supportPages } from './support.js'
 import { address as gameAddress, copyDrawing, copyLink, downward, shareLinks, systemSheet } from './share.js'
 import { Workshop, savedModel } from './workshop.js'
 import { clamp, ready } from '../physics/flight.mjs'
+import { direction, opposite } from './runway.js'
 import { begin, actions, Session } from './session.js'
 import { Remote } from './remote.js'
 import { BACK } from './rewind.js'
@@ -257,7 +258,8 @@ let info = '',
 const away = () => (challenge ? challenge.away : settings.site === 1 && !!originals[settings.plane].launch)
 const wind = () => challenge?.wind || ({
   speed: away() ? settings.slopeWind : settings.wind,
-  fromDeg: away() ? 270 : settings.direction,
+  // The conditions menu measures wind from the usual departure, not map north.
+  fromDeg: away() ? 270 : !tuning && clubAt(settings.site)?.reverse ? opposite(settings.direction) : settings.direction,
   turbulence: settings.gust,
   seed: 271,
   referenceHeight: 2,
@@ -517,7 +519,8 @@ function reset(auto = false, final = false) {
   $('status').classList.toggle('slope', !!state.site)
   climbing = 0
   coach = final || state.held ? 'done' : ''
-  $('course').innerHTML = challenge ? mapOf(challenge.kind, challenge.course) : ''
+  $('course').innerHTML = challenge ? mapOf(challenge.kind, challenge.course) :
+    state.field && final ? mapOf('precision', { mark: state.aim }) : ''
   set('model', state.a.name)
   label()
 }
@@ -1109,6 +1112,13 @@ function rows() {
     })
   const env = () => {
     if (!pilot) {
+      // A new wind can move an aircraft waiting to depart, never one in flight.
+      if (state.field?.reverse && !challenge && !recorder.active && !recorder.done && !state.broken &&
+          (state.held || (state.ground && Math.hypot(state.vx, state.vy) < 0.3 && !state.climbed)) &&
+          direction(state.field, wind()) !== state.runwaySign) {
+        reset()
+        return
+      }
       act('conditions', {
         wind: wind(),
         guarded: !challenge && !!settings.school && !settings.schoolDamage,
@@ -2525,7 +2535,7 @@ function hud({ distance, groundInFrame, marker, loupe, heading }, now) {
   set('charge', pct(s.charge))
   $('battery').setAttribute('d', 'M4 10h' + s.charge * 15)
   set('hour', hours())
-  const from = s.wind.fromDeg
+  const from = s.runwaySign === -1 ? opposite(s.wind.fromDeg) : s.wind.fromDeg
   const label = s.site ? ui.headwind : { 0: ui.headwind, 90: ui.rightWind, 180: ui.tailwind, 270: ui.left }[from] || from + '°'
   set(
     'windValue',
@@ -2610,7 +2620,7 @@ function hud({ distance, groundInFrame, marker, loupe, heading }, now) {
     !recorder.active &&
     !Object.keys(s.damage).length &&
     !pilot &&
-    s.x < 0 &&
+    (s.runwaySign ?? 1) * s.x < 0 &&
     Math.hypot(s.vx, s.vy) < 1.5 &&
     cmd.throttle < 0.04 &&
     !s.broken &&
@@ -2672,6 +2682,7 @@ function show(elapsed) {
     turn: hangar ? turning : null,
     // Birds always soar in front of the crest.
     course: (hangar ? null : challenge?.kind) ?? (there ? 'lift' : null),
+    aim: !hangar && !challenge && state.field && state.approachTrim ? state.aim : null,
     place: there,
     layout: hangar ? clubAt(hangar.place) ?? home : state.field,
     detail: level(),

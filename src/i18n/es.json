@@ -893,6 +893,7 @@
         "Pista principal",
         "Otra pista"
       ],
+      "west": "Despegue habitual hacia el oeste.",
       "hard": "firme duro",
       "grass": "hierba",
       "altitude": "Altitud",

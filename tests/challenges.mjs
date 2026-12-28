@@ -15,7 +15,9 @@ const { soar, usual } = await import('../physics/soarer.mjs')
 const vinon = await import('../physics/fields/vinon.mjs')
 const field = (isMainThread ? process.argv.includes('--vinon') : workerData.vinon) ? vinon : undefined
 const { course } = field ?? await import('../physics/fields/home.mjs')
-const side = Math.sign(course.pylons.y)
+const { runwayPilot } = await import('../src/runway.js')
+const sign = field?.reverse ? -1 : 1
+const side = sign * Math.sign(course.pylons.y)
 const { abs, atan, atan2, hypot, sin, cos, sqrt, PI, min, max } = Math
 const wrap = (x) => atan2(sin(x), cos(x))
 const model = (name) => JSON.parse(readFileSync(new URL('../avions/' + name + '.json', import.meta.url)))
@@ -38,7 +40,7 @@ const pilots = {
     let flare = 0
     return (s) => {
       const height = -s.z - s.clearance,
-        togo = course.mark - 0.55 * s.speed - s.x
+        togo = sign * course.mark - 0.55 * s.speed - s.x
       if (s.ground) return { elevator: s.a.gear.tailwheel ? 0.2 : 0, throttle: 0, flaps: 1 }
       const bank = steer(s, h, line(s, 0, 1), 0, height < 1 ? 0.12 : 0.5)
       if (flare || height < 0.09 * h.Vs) {
@@ -59,14 +61,16 @@ const pilots = {
     return (s) => {
       const c = usual(s),
         height = -s.z - s.clearance,
-        R = 28
+        R = 28,
+        turn = field?.reverse ? -99 : -135
       if (!leg && c.phase < 3) return c
       leg ||= 1
-      if (leg === 1 && s.x < -135) leg = 2
-      if (leg === 2 && s.x > -135 && side * s.y < 20) leg = 3
-      const [heading, feed] = leg === 2 ? circle(s, -135, side * R, R, side) : [line(s, leg === 1 ? side * 2 * R : -drift, leg === 1 ? -1 : 1), 0]
+      if (leg === 1 && s.x < turn) leg = 2
+      if (leg === 2 && s.x > turn && side * s.y < 20) leg = 3
+      const [heading, feed] = leg === 2 ? circle(s, turn, side * R, R, side) : [line(s, leg === 1 ? side * 2 * R : -drift, leg === 1 ? -1 : 1), 0]
       if (leg === 3) drift = clamp(drift + 0.0008 * s.y, -8, 8)
-      const climb = clamp(1.2 * ((leg < 3 ? 16 : s.x < 32 ? 2.2 : 25) - height), -5, 5)
+      const low = field?.reverse && m.category === 'epervier' ? 1.7 : 2.2
+      const climb = clamp(1.2 * ((leg < 3 ? 16 : s.x < 32 ? low : 25) - height), -5, 5)
       return { ...hands.climb(s, steer(s, h, heading, feed, leg === 3 ? 0.5 : 1), climb), throttle: leg === 3 ? 1 : clamp(0.4 + 0.1 * (1.7 * h.Vs - s.speed), 0, 1) }
     }
   },
@@ -74,12 +78,14 @@ const pilots = {
     const usual = tour(m, h, 0, side),
       hands = new Hands(m, h)
     let far = 0
-    const { half, y } = course.pylons
+    const { half } = course.pylons, y = sign * course.pylons.y
     return (s) => {
       const c = usual(s)
       if (!far && c.phase === 2) far = 1
       if (!far) return c
       const height = -s.z - s.clearance
+      // Leave space to turn inside the road on the eastern end.
+      const tight = field?.reverse && m.category !== 'etincelle'
       const R = clamp(s.speed ** 2 / (g * 2.6), 12, 40)
       const turn = half + 2
       if (far === 1 && s.x < turn && side * (s.y - y) > 0) far = 2
@@ -87,12 +93,12 @@ const pilots = {
       if (far === 3 && s.x > -turn && side * (s.y - y) < 0) far = 4
       if (far === 4 && s.x > turn) far = 1
       const [heading, feed] = far === 1 ? circle(s, turn, y, R, side) : far === 3 ? circle(s, -turn, y, R, side) : [line(s, far === 2 ? y + side * R : y - side * R, far === 2 ? -1 : 1), 0]
-      return { ...hands.climb(s, steer(s, h, heading, feed, far % 2 ? 1.2 : 0.6), clamp(0.8 * (18 - height), -4, 5)), throttle: field && s.speed > 30 ? 0.24 : s.speed > 3.7 * h.Vs ? 0.5 : 1 }
+      return { ...hands.climb(s, steer(s, h, heading, feed, far % 2 ? 1.2 : 0.6), clamp(0.8 * (18 - height), -4, 5)), throttle: tight ? clamp(0.5 + 0.1 * (21 - s.speed), 0.12, 1) : field && s.speed > 30 ? 0.24 : s.speed > 3.7 * h.Vs ? 0.5 : 1 }
     }
   },
   thermal(m, h) {
     const hands = new Hands(m, h)
-    const { x, y } = course.thermal
+    const x = sign * course.thermal.x, y = sign * course.thermal.y
     return (s) => {
       const away = hypot(s.x - x, s.y - y),
         R = 12
@@ -115,7 +121,7 @@ const pilots = {
       const [, pitch] = angles(s)
       if (phase === 1 && (height > 30 || abs(s.x) > (field ? 66 : 90))) phase = 2
       if (phase === 2 && pitch > 0.3 && s.speed > 1.7 * h.Vs) phase = 3
-      if (phase === 1) return { ...hands.climb(s, steer(s, h, line(s, 0, 1), 0, 0.5), 0.35 * h.Vs), throttle: 1 }
+      if (phase === 1) return { ...hands.climb(s, steer(s, h, line(s, field?.reverse ? -18 : 0, 1), 0, 0.5), 0.35 * h.Vs), throttle: 1 }
       if (phase === 2) return { ...hands.sticks(s, 0, 0.35), throttle: 1 }
       return { aileron: 1, elevator: 0, rudder: 0, throttle: 0.7 }
     }
@@ -136,12 +142,12 @@ const pilots = {
       if (!leg && c.phase < 1) return c
       leg ||= 1
       if (leg === 1 && -s.z > 12) leg = 2
-      if (leg === 1) return { ...hands.climb(s, 0, 4), throttle: 0.5 }
+      if (leg === 1) return { ...hands.climb(s, field?.reverse ? -0.3 : 0, 4), throttle: 0.5 }
       if (leg === 2 && theta > 1.1) leg = 3
       if (leg === 2) return { ...hands.sticks(s, 0, 1.3), throttle: 0.45 }
       // Where the nose should point, seen from the body. It leans against the sideways speed.
       const a = s.m,
-        w = [-0.1 * s.vx, -0.1 * s.vy, -1],
+        w = [-0.1 * s.vx, -0.1 * s.vy - (field?.reverse ? 0.025 : 0), -1],
         z = s.z + 14
       const u = [0, 1, 2].map((k) => (a[k] * w[0] + a[3 + k] * w[1] + a[6 + k] * w[2]) / hypot(...w))
       gas = clamp(gas + (0.15 * s.vz + 0.02 * z) * 0.004, 0.1, 0.9)
@@ -163,7 +169,7 @@ export function fly(category, kind, { log = false, pace = 1 / 60, alone = false 
   const path = []
   assert.equal(state.field?.id, field?.id)
   const session = new Session(state)
-  session.pilot = alone ? () => ({ throttle: 0 }) : pilots[kind](m, handling(m))
+  session.pilot = alone ? () => ({ throttle: 0 }) : runwayPilot(pilots[kind](m, handling(m)), sign)
   for (let t = 0, i = 0; t < 220 && !challenge.over; t += pace, i++) {
     let done
     const cmd = session.advance(pace, {}, (result) => (done = result))

@@ -22,6 +22,7 @@ export function placeSheet(text, place) {
   place.runways.forEach((runway, i) => {
     add('h2', text.runways[Math.min(i, 1)])
     add('p', runwayText(text, runway))
+    if (!i && clubs.get(place.id)?.reverse) add('p', text.west)
   })
   add('h2', text.altitude + ' (' + place.provider + ')')
   add('p', lengthValue(place.altitude, 0))

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { begin, Session } from '../src/session.js'
+import { begin, actions, Session } from '../src/session.js'
 import { pilotY } from '../src/framing.js'
 import { collision, paved } from '../physics/field.mjs'
 import * as vinon from '../physics/fields/vinon.mjs'
@@ -8,6 +8,19 @@ import * as vinon from '../physics/fields/vinon.mjs'
 const model = JSON.parse(readFileSync('avions/alouette.json'))
 const s = begin({ model, field: 'vinon', wind: {} })
 assert.equal(s.field, vinon)
+assert(s.x > 0 && s.m[0] < 0 && s.wind.fromDeg === 180)
+const glider = JSON.parse(readFileSync('avions/mesange.json'))
+for (const sign of [-1, 1]) {
+  const options = { field: 'vinon', wind: { speed: 2, fromDeg: sign < 0 ? 180 : 0 } }
+  const start = begin({ model, ...options })
+  assert(sign * start.x < 0 && sign * start.m[0] > 0)
+  const final = begin({ model, ...options, final: true })
+  assert.equal(final.aim, -sign * 35)
+  assert(sign * final.x < -35 && sign * final.vx > 0 && sign * final.windAtCG[0] < 0)
+  const held = begin({ model: glider, ...options })
+  actions.release(held)
+  assert(sign * held.vx > 0 && sign * held.m[0] > 0)
+}
 const branch = vinon.strips[0]
 assert(paved(vinon, branch.x, branch.y))
 assert(!paved(null, branch.x, branch.y))
@@ -71,7 +84,10 @@ function circuit(field) {
   console.log(field ?? 'home', data)
   return data
 }
-assert.deepEqual(circuit('vinon'), circuit())
+const west = circuit('vinon'), home = circuit()
+assert(west.x > 0 && home.x < 0)
+for (const key of ['peak', 'sink', 'run']) assert(Math.abs(west[key] - home[key]) < 0.01)
+for (const key of ['x', 'y', 'stop']) assert(Math.abs(west[key] + home[key]) < 0.05)
 
 // Give only the demonstration pilot an offset reference for the circuit.
 // Fly the real aircraft over the grass margin, touching down next to the mesh.
@@ -81,13 +97,13 @@ const steer = session.pilot
 const guide = Object.create(wide, { x: { writable: true }, y: { writable: true } })
 let approach = false, finish
 session.pilot = state => {
-  guide.x = state.x - 32
-  if (guide.x < -80) approach = true
+  guide.x = state.x + 47
+  if (guide.x > 80) approach = true
   guide.y = state.y + (approach ? vinon.runway.halfWidth + 0.4 : 0)
   return steer(guide)
 }
 for (let i = 0; i < 1500 && !finish; i++) session.advance(0.05, {}, result => { finish = result })
-assert(finish?.landed && !wide.broken && wide.x > cx + width / 2)
+assert(finish?.landed && !wide.broken && wide.x < cx - width / 2)
 assert.deepEqual(wide.damage, {})
 const { x, y } = finish.landing
 assert(Math.abs(x - cx) < width / 2)

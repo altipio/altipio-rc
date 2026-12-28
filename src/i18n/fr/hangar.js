@@ -32,6 +32,7 @@ export const hangar = {
     club: 'Club',
     independent: 'Altipio est un projet indépendant de ce club.',
     runways: ['Piste principale', 'Autre piste'],
+    west: 'Départ habituel vers l’ouest.',
     hard: 'en dur',
     grass: 'en herbe',
     altitude: 'Altitude',

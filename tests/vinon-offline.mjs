@@ -26,7 +26,7 @@ try {
   await page.addInitScript(undrawn)
   await page.addInitScript(stepped)
   await page.addInitScript(() => {
-    localStorage['volrc.records'] ||= JSON.stringify({ 'alouette.precision': 1.5, 'vinon.alouette.pass': 90 })
+    localStorage['volrc.records'] ||= JSON.stringify({ 'alouette.precision': 1.5, 'vinon.alouette.precision': 1, 'vinon.west.alouette.pass': 90 })
     localStorage['volrc.settings'] ||= JSON.stringify({ detail: 0, plane: 0, modeAsked: 1, windRatio: true })
   })
   const advance = () => page.evaluate(() => window.advance(2, 100))

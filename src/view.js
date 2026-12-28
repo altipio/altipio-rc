@@ -158,7 +158,7 @@ export function view(canvas, detail) {
     lastMode,
     ratio,
     scale = 1,
-    course = { group: null, kind: null },
+    course = { group: null, kind: null, aim: null },
     sized,
     programs = 0,
     layout = home,
@@ -321,11 +321,14 @@ export function view(canvas, detail) {
       display.y = site ? 1.2 : 0
     }
     const kind = settings.course ?? null
-    if (kind !== course.kind || (kind && moved)) {
+    const aim = settings.aim ?? null
+    if (kind !== course.kind || course.aim !== aim || ((kind || aim != null) && moved)) {
+      course.aim = aim
       course.kind = kind
-      if (course.kind) {
+      if (course.kind || aim != null) {
         if (course.group) removeCourse(course.group)
-        scene.add((course.group = courseOf(course.kind, layout.course)))
+        scene.add((course.group = aim == null ? courseOf(course.kind, layout.course) :
+          courseOf('precision', { ...layout.course, mark: aim })))
         cold = true
       } else course.group.visible = false // still known to the graphics chip, for the next one
     }
