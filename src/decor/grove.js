@@ -240,6 +240,10 @@ export function grove(scene, uniforms, site) {
       fog=mist(location-cameraPosition);
       ${site.buildings ? "fog.a*=.36;" : ""}
       shade=kind.z*(.57+.59*uv.y);
+      ${site.foliage ? `
+      // Light the sunward edge of the whole crown, even at small mip levels.
+      shade*=1.+.95*dot(right,sun.xz)*uv.x+.55*(uv.y-.5);
+      ` : ''}
       tex=vec2((mod(kind.x,4.)+uv.x+.5)*.25,(1.-floor(kind.x*.25)+uv.y)*.5);
       gl_Position=projectionMatrix*viewMatrix*vec4(location,1.);
     }`,

@@ -40,10 +40,10 @@ export const pilotSide = -1
 // Evergreen oaks in the two plantations, with a few muted brown crowns.
 // Each palette runs from the shaded interior to the tips in direct sun.
 export const foliage = [
-  ['#081510', '#0e211b', '#192f25', '#35493a'],
-  ['#0e1914', '#17261d', '#24392b', '#415442'],
-  ['#191814', '#352922', '#4b3830', '#71584b'],
-  ['#0b1717', '#122421', '#1d3129', '#35473c'],
+  ['#1b2b24', '#30452c', '#526637', '#889357'],
+  ['#202e21', '#3c502b', '#64753e', '#9ca562'],
+  ['#302d26', '#574737', '#80654b', '#ac9069'],
+  ['#182c27', '#294534', '#476441', '#7f935f'],
 ]
 export const trees = []
 // Rows run roughly perpendicular to the northern road. Keep gaps in the western orchard.
