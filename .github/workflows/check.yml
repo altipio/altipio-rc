@@ -24,3 +24,5 @@ jobs:
       - run: npm run release
       - run: npm run credits
       - run: npm run share
+      - run: npm run contribute
+      - run: npm run pseudo
