@@ -9,7 +9,7 @@ import { stallPoint } from '../physics/analysis.js'
 
 // Throttle that holds the height with the sticks released. Sillage keeps the trim of its glide,
 // the 6S twin has more than four times its weight in thrust.
-const cruise = { alouette: 0.57, mesange: 0.52, loriot: 0.52, tourbillon: 0.5, epervier: 0.52, raie: 0.46, etincelle: 0.42, ritournelle: 0.5, percheron: 0.55, fleche: 0.5, sillage: 0.4, rafale4s: 0.5, rafale6s: 0.355 }
+const cruise = { alouette: 0.57, mesange: 0.52, loriot: 0.53, tourbillon: 0.5, epervier: 0.52, raie: 0.46, etincelle: 0.42, ritournelle: 0.5, percheron: 0.55, fleche: 0.5, sillage: 0.4, rafale4s: 0.5, rafale6s: 0.355 }
 const clamp = (x, a) => Math.max(-a, Math.min(a, x))
 function climb(model, throttle, start) {
   const s = create(model, { altitude: 400, speed: start, pitchDeg: 2 })

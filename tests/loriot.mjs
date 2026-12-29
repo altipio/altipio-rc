@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { analyse, polarPoint } from '../physics/analysis.js'
 import { clamp, create, ready, step, angles, dt, rad, restPitch, evaluate } from '../physics/flight.mjs'
 import { Hands, handling } from '../physics/navigator.mjs'
+import { propulsion } from '../physics/power.js'
 import { Simulation } from '../physics/sim.js'
 import { approach } from '../physics/approach.mjs'
 import { begin, Session } from '../src/session.js'
@@ -13,6 +14,24 @@ const model = load('loriot')
 const { mass, xcg, amps } = analyse(model, true)
 assert(Math.abs(mass - 0.878) < 0.005 && Math.abs(xcg - 0.334) < 0.002)
 assert(amps <= model.propulsion.ratedAmps)
+// A comparable 1400 Kv / 8 x 4 bench at 12 V gives 9.12 N at 12020 rpm.
+// Compare with the axial inflow used by the propeller tables, at full charge.
+for (const [speed, reference] of [[0, 9.12], [12, 6.14], [16, 5]]) {
+  const s = create(model, { altitude: 20 })
+  const axis = s.a.prop
+  assert(Math.abs(-axis.r[2] - 0.12) < 0.003)
+  const flow = axis.a.map(x => speed * x)
+  s.throttle = 1
+  for (let i = 0; i < 2 / dt; i++) {
+    s.charge = 1
+    propulsion(s, dt, flow, false)
+    assert(s.amps <= 20 + 1e-6)
+  }
+  const thrust = s.engines[0].prop.T, rpm = s.omega * 30 / Math.PI
+  console.log('Axial speed, thrust, rpm, A', speed, thrust, rpm, s.amps)
+  assert(Math.abs(thrust / reference - 1) < 0.07)
+  if (!speed) assert(Math.abs(rpm - 12020) < 500 && Math.abs(s.amps - 16.4) < 1)
+}
 assert(ready(load('mesange')).held)
 const habits = handling(model)
 const state = begin({ model, habits, demo: true, field: 'vinon' })
@@ -145,13 +164,13 @@ function fly(s, throttle, seconds, flaps = 0, charge = 0.8) {
 }
 const cruise = create(model, { altitude: 25, speed: 12.7, pitchDeg: 1.4 })
 cruise.omega = 760
-fly(cruise, 0.52, 18)
-const levelRun = fly(cruise, 0.52, 10)
+fly(cruise, 0.53, 18)
+const levelRun = fly(cruise, 0.53, 10)
 console.log('Cruise, m/s', cruise.speed, levelRun.gain / 10)
 assert(Math.abs(levelRun.gain) < 1 && cruise.speed > 12 && cruise.speed < 14)
 const climb = fly(cruise, 1, 7)
 console.log('Full power from cruise', climb)
-assert(climb.dip < -1 && climb.dip > -6 && climb.low > -1 && climb.gain > 10 && climb.slow > 9)
+assert(climb.dip < -1 && climb.dip > -6 && climb.low > -1 && climb.gain > 10 && climb.slow > 9 && climb.highest < 45)
 
 const glide = create(model, { altitude: 100, speed: 11.6 })
 fly(glide, 0, 20)
@@ -169,7 +188,7 @@ for (const throttle of [0.75, 1]) {
   assert(s.surfAngle.flap > 29 * rad && s.trimActive)
   const start = -s.z, up = fly(s, throttle, 9, 1, 1)
   console.log('Go-around', throttle, start, up)
-  assert(start + up.low > 0.5 && up.gain > 12 && up.slow > 7 && up.highest < 85)
+  assert(start + up.low > 1 && up.gain > 12 && up.slow > 7 && up.highest < 45)
   assert(!s.trimActive && s.surfAngle.flap > 29 * rad)
 }
 console.log('Loriot OK')

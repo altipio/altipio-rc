@@ -78,5 +78,15 @@ export function step(s, cmd = {}) {
   c.rudder = cmd.rudder ?? cmd.derive ?? 0
   c.throttle = s.unpowered ? 0 : cmd.throttle ?? cmd.gaz ?? 0
   c.flaps = cmd.flaps ?? cmd.volets ?? 0
+  // Optional transmitter mix for a high pusher. Subtract a delayed copy of
+  // the throttle channel, so only opening the throttle adds temporary up
+  // elevator. The gain follows flap travel, with no attitude or speed input.
+  const rise = s.a.json.trims?.throttleRise
+  if (rise) {
+    const throttle = clamp(c.throttle, 0, 1)
+    const change = throttle - (c.delayedThrottle ?? 0)
+    c.delayedThrottle = throttle - change * (1 - dt / Math.max(dt, rise.seconds))
+    c.elevator += Math.max(0, change) * (rise.clean + (rise.flapped - rise.clean) * s.servo.flaps)
+  }
   s.step()
 }
