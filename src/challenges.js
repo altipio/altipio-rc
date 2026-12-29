@@ -33,11 +33,11 @@ export const offers = {
   alouette: { precision: [20, 10, 4], short: [65, 48, 36], pass: [55, 75, 90] },
   loriot: { precision: [20, 10, 4], short: [65, 48, 36], pass: [55, 75, 90] },
   sillage: { thermal: [40, 65, 95], precision: [20, 10, 4], pass: [60, 80, 95] },
-  percheron: { short: [45, 34, 25], precision: [20, 10, 4], pass: [70, 95, 115] },
+  percheron: { short: [45, 34, 25], precision: [20, 10, 4], pass: [60, 80, 96] },
   raie: { pylons: [48, 38, 30], rolls: [5, 3, 2.1], pass: [80, 110, 132] },
   fleche: { rolls: [5.5, 3.5, 2.5], pass: [70, 90, 108], precision: [20, 10, 4] },
   ritournelle: { rolls: [5.5, 3.5, 2.5], precision: [20, 10, 4], short: [68, 50, 37] },
-  epervier: { pass: [85, 110, 132], precision: [20, 10, 4], pylons: [48, 38, 30] },
+  epervier: { pass: [65, 85, 102], precision: [20, 10, 4], pylons: [48, 38, 30] },
   tourbillon: { hover: [3, 10, 25], rolls: [5.5, 3.5, 2.5], precision: [20, 10, 4] },
   etincelle: { pylons: [38, 29, 22], pass: [120, 165, 205], precision: [20, 10, 4] },
 }
@@ -62,9 +62,14 @@ export function written(kind, value) {
 const log = () => load('records', {}) || {}
 // Version 0.4.0 had no field tag. Keep those keys on the original field.
 // The eastern road limits westbound finals. Keep old eastbound results intact.
-const key = (category, kind, field) =>
+const past = (category, kind, field) =>
   (field ? field.id + '.' : '') + (field?.course.records ? field.course.records + '.' : '') + category + '.' + kind
+// Two aircraft received a smaller motor. Their fast pass starts a new record, the old one stays.
+const remotored = { percheron: ['pass'], epervier: ['pass'] }
+const changed = (category, kind) => !!remotored[category]?.includes(kind)
+const key = (category, kind, field) => past(category, kind, field) + (changed(category, kind) ? '.2' : '')
 export const record = (category, kind, field) => log()[key(category, kind, field)]
+export const formerRecord = (category, kind, field) => changed(category, kind) ? log()[past(category, kind, field)] : undefined
 export function available(category, away, field) {
   return Object.entries(allOf(category, away)).filter(([kind]) =>
     !field || (kind === 'precision' ? field.course.final && field.course.mark != null : field.course[kind]))
@@ -73,7 +78,7 @@ export function available(category, away, field) {
 export const list = (category, away = false, field) =>
   available(category, away, field).map(([kind, limits]) => {
     const best = record(category, kind, field)
-    return { kind, limits, best, stars: stars(kind, limits, best) }
+    return { kind, limits, best, former: formerRecord(category, kind, field), stars: stars(kind, limits, best) }
   })
 // Stars won and stars offered by one aircraft.
 export const total = (category, field) => {

@@ -137,7 +137,7 @@
       },
       {
         "name": "propeller",
-        "mass": 0.045,
+        "mass": 0.04,
         "x": -0.03,
         "z": 0
       },
@@ -191,8 +191,8 @@
       "rightDeg": 2.5
     },
     "motor": {
-      "kv": 720,
-      "resistance": 0.022,
+      "kv": 590,
+      "resistance": 0.027,
       "idleAmps": 1.7,
       "poles": 14,
       "inertia": 3.6e-05
@@ -200,21 +200,21 @@
     "escResistance": 0.004,
     "brake": false,
     "propeller": {
-      "diameter": 0.305,
+      "diameter": 0.279,
       "pitch": 0.203,
       "blades": 3,
-      "mass": 0.045
+      "mass": 0.04
     },
     "battery": {
       "elements": 4,
       "capacityAh": 3.3,
       "resistance": 0.015
     },
-    "limitAmps": 46,
-    "ratedAmps": 46
+    "limitAmps": 45,
+    "ratedAmps": 45
   },
   "trims": {
-    "elevator": 0.019,
+    "elevator": 0.029,
     "aileron": -0.006
   },
   "servos": {

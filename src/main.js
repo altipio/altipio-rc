@@ -1886,7 +1886,7 @@ addEventListener('scroll', showMore, true)
 // What the chosen challenge asks for, and the values of the stars.
 function challengeNote(chosen) {
   if (!chosen) return ''
-  const { kind, limits, best } = chosen
+  const { kind, limits, best, former } = chosen
   const { speed } = new Challenge(originals[challenged].category, kind, clubAt(settings.site)).wind
   return (
     '<div class="goal"><img alt="" src="' + asset('avion-' + originals[challenged].category + '.webp') + '"><div><p>' +
@@ -1894,7 +1894,8 @@ function challengeNote(chosen) {
     limits.map((value, i) => '<span>' + starsOf(i + 1) + ' ' + score(kind, value).replace(/[.,]0+ /, ' ') + '</span>').join('') +
     '</p><p class="small">' + challengeText.conditions +
     (speed ? hangarText.windOf + speedValue(speed) : hangarText.calmAir) + '. ' +
-    (best == null ? challengeText.noRecord : challengeText.record + score(kind, best) + '.') + '</p></div></div>'
+    (best == null ? challengeText.noRecord : challengeText.record + score(kind, best) + '.') +
+    (former == null ? '' : ' ' + challengeText.formerRecord + score(kind, former) + '.') + '</p></div></div>'
   )
 }
 function challengeResult() {

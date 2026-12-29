@@ -247,11 +247,13 @@
     "motor": {
       "kv": 2300,
       "resistance": 0.08,
+      "underLoad": true,
       "idleAmps": 1,
       "poles": 14,
       "inertia": 0.0000016
     },
     "escResistance": 0.004,
+    "escCurve": 1,
     "brake": true,
     "propeller": {
       "diameter": 0.1016,

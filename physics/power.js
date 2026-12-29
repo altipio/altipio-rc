@@ -86,7 +86,9 @@ function turn(state, engine, p, broken, others, dt, U, frozen) {
   // The air crosses a small disc in less than one step.
   for (let i = 0; i < p.substeps; i++) P.step(engine.omega, Va, V1, V2, w1, w2, state.atm.rho, dt / p.substeps)
   if (!frozen) {
-    let duty = state.charge > 0.01 ? state.throttle : 0,
+    // A controller gives the motor more than the stick asks between the two ends. Benches of three
+    // makers keep 31, 37 and 43 % of the thrust at half throttle, a plain proportion 30 %.
+    let duty = state.charge > 0.01 ? state.throttle ** p.curve : 0,
       emf = engine.omega * p.kt,
       voc = ocv(state.charge) * p.cells - others * p.Rb
     let I = 0

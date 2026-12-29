@@ -1024,6 +1024,7 @@
       "lift": "Has tocado el suelo antes de tiempo."
     },
     "record": "Mejor marca: ",
+    "formerRecord": "Con el motor anterior: ",
     "newRecord": "¡Nueva mejor marca!",
     "noRecord": "Aún no hay marca.",
     "need": " para {stars}",

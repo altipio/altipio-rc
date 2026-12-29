@@ -80,7 +80,10 @@ async function check(code) {
         assert(line.startsWith(cat.challenges.names[kind]),line)
         const text = await p.textContent('.goal')
         assert(!/undefined|NaN|\{\w+\}/.test(text),text)
-        assert(text.includes(cat.challenges.record),text)
+        // The record of a former motor stays in sight, beside the one to set again.
+        const again = kind==='pass' && ['percheron','epervier'].includes(category)
+        assert.equal(text.includes(cat.challenges.record),!again,text)
+        assert.equal(text.includes(cat.challenges.formerRecord),again,text)
         const goal = await p.textContent('.goal p')
         for (const phrase of cat.challenges.goals[kind].split(/\{\w+\}/))
           assert(goal.includes(phrase),code+' '+kind+' '+goal)
@@ -96,7 +99,7 @@ async function check(code) {
           return [tooWide?.textContent || '', b.left>=0 && b.right<=innerWidth && b.bottom<=innerHeight+1]
         })
         if(metrics[0] || !metrics[1]) errors.push([code,category,kind,metrics])
-        if (kind==='pass') assert(line.includes(code==='en'?'mph':'m/s'),line)
+        if (kind==='pass') assert((again ? text : line).includes(code==='en'?'mph':'m/s'),line)
         if (kind==='precision') assert(line.includes(code==='en'?'ft':' m'),line)
         if (category==='sillage' && kind==='thermal' && process.env.SHOTS && ['de','en'].includes(code))
           await picture(p, process.env.SHOTS+'/challenge-'+code+'.jpg')

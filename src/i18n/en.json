@@ -1024,6 +1024,7 @@
       "lift": "You touched down before time was up."
     },
     "record": "Personal best: ",
+    "formerRecord": "With the former motor: ",
     "newRecord": "New personal best!",
     "noRecord": "No score yet.",
     "need": " for {stars}",

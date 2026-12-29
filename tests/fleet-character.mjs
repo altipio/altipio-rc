@@ -53,7 +53,7 @@ export default function check(fleet) {
   assert(first('thrust') === 'tourbillon')
 
   // Epervier: heavy, drops a wing without warning, wheels away in flight and down to land.
-  within('epervier', 'top', 36, 45)
+  within('epervier', 'top', 27, 33)
   within('epervier', 'drop', 45, 180)
   assert(first('drop') === 'epervier' && f.epervier.calm.retracted && f.epervier.calm.gear === 1)
   assert(added.every((n) => n === 'epervier' || !f[n].calm.retracted))

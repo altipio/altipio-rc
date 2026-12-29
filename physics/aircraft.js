@@ -11,6 +11,18 @@ function profile(json, name) {
 }
 
 // Mean aerodynamic chord of a straight-tapered wing, and where its leading edge sits.
+// The files give the winding resistance of a catalogue, measured cold and without a propeller. On
+// the bench, turning a propeller at full throttle, a motor loses about 2.3 times as much: 90 tests
+// of T-Motor with measured torque and 585 of Scorpion. The catalogue value follows from Kv and mass,
+// kt / sqrt(R) = 0.418 m^0.98 for 46 motors of 35 to 906 g. A file that gives more is kept.
+// `underLoad` marks a resistance already set from a bench or a flight.
+function underLoad({ motor }, elements) {
+  const mass = elements.find((e) => e.name === 'motor')?.mass
+  if (motor.underLoad || !(mass > 0)) return motor.resistance
+  const kt = 60 / (2 * Math.PI * motor.kv)
+  return Math.max(motor.resistance, 2.3 * (kt / (0.418 * mass ** 0.98)) ** 2)
+}
+
 export function planform(w) {
   const b = w.span,
     cr = w.rootChord,
@@ -336,8 +348,9 @@ export function buildAircraft(json) {
     chord: num(p.propeller.relativeChord, 1),
     J: p.propeller.mass * (2 * Rp) ** 2 * 0.045 + num(p.motor.inertia, 6e-6),
     kt: 60 / (2 * Math.PI * p.motor.kv),
-    Rm: p.motor.resistance,
+    Rm: underLoad(p, json.masses.elements),
     Resc: num(p.escResistance, 0.005),
+    curve: num(p.escCurve, 0.8), // see turn() in power.js
     I0: p.motor.idleAmps,
     brake: !!p.brake,
     cells: p.battery.elements,

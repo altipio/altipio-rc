@@ -70,7 +70,7 @@
   },
   "propulsion": {
     "axis": { "x": 0.534, "z": 0.146, "downDeg": 15, "rightDeg": 0.18 },
-    "motor": { "kv": 1400, "resistance": 0.2, "idleAmps": 1.1, "poles": 14, "inertia": 0.000006 },
+    "motor": { "kv": 1400, "resistance": 0.2, "underLoad": true, "idleAmps": 1.1, "poles": 14, "inertia": 0.000006 },
     "escResistance": 0.008,
     "brake": false,
     "propeller": { "diameter": 0.2032, "pitch": 0.1016, "blades": 2, "relativeChord": 1.2, "mass": 0.009 },

@@ -64,7 +64,7 @@ for (const side of [-1, 1]) {
   const start = angles(s)[2]
   let turn = 0
   for (let i = 0; i < 5 / dt && turn < 178 * rad; i++) {
-    const throttle = Math.max(0.05, Math.min(0.4, 0.25 + 0.1 * (1.7 - s.speed)))
+    const throttle = Math.max(0.05, Math.min(0.4, 0.25 + 0.1 * (1.7 - s.speed))) ** 1.25
     step(s, { throttle, rudder: s.time > 0.9 ? side : 0, elevator: 0.35 })
     const yaw = angles(s)[2] - start
     turn = side * Math.atan2(Math.sin(yaw), Math.cos(yaw))
@@ -164,8 +164,8 @@ function fly(s, throttle, seconds, flaps = 0, charge = 0.8) {
 }
 const cruise = create(model, { altitude: 25, speed: 12.7, pitchDeg: 1.4 })
 cruise.omega = 760
-fly(cruise, 0.53, 18)
-const levelRun = fly(cruise, 0.53, 10)
+fly(cruise, 0.46, 18)
+const levelRun = fly(cruise, 0.46, 10)
 console.log('Cruise, m/s', cruise.speed, levelRun.gain / 10)
 assert(Math.abs(levelRun.gain) < 1 && cruise.speed > 12 && cruise.speed < 14)
 const climb = fly(cruise, 1, 7)

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import * as vinon from '../physics/fields/vinon.mjs'
-import { Challenge, available, list, mapOf, record, total } from '../src/challenges.js'
+import { Challenge, available, list, mapOf, record, formerRecord, total } from '../src/challenges.js'
 import { collect, parse, restore } from '../src/backup.js'
 
 const data = new Map()
@@ -82,5 +82,19 @@ assert.equal(record('mesange', 'precision'), 4)
 assert.equal(record('mesange', 'precision', vinon), undefined)
 assert.equal(record('loriot', 'precision'), 3)
 assert.equal(record('loriot', 'precision', vinon), 2)
+
+// Two aircraft received a smaller motor: a new record for the fast pass, the old one still shown.
+const kept = JSON.parse(storage.getItem('volrc.records'))
+storage.setItem('volrc.records', JSON.stringify({ ...kept, 'percheron.pass': 107, 'percheron.short': 33, 'vinon.west.percheron.pass': 106 }))
+assert.equal(record('percheron', 'pass'), undefined)
+new Challenge('percheron', 'pass').end(89)
+assert.equal(record('percheron', 'pass'), 89)
+assert.equal(formerRecord('percheron', 'pass'), 107)
+assert.equal(formerRecord('percheron', 'pass', vinon), 106)
+assert.equal(record('percheron', 'short'), 33)
+assert.equal(formerRecord('percheron', 'short'), undefined)
+assert.equal(formerRecord('alouette', 'pass'), undefined)
+const both = list('percheron').find((c) => c.kind === 'pass')
+assert.deepEqual([both.best, both.former, both.stars], [89, 107, 2])
 
 console.log('Challenge area, records, old and new backups OK')

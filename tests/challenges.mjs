@@ -140,24 +140,28 @@ const pilots = {
     const usual = tour(m, h, 0, side),
       hands = new Hands(m, h)
     let leg = 0,
-      gas = 0.4
+      gas = 0.44,
+      top // height to hold, a little above the one where the nose comes up
     return (s) => {
       const c = usual(s),
         [, theta] = angles(s)
       if (!leg && c.phase < 1) return c
       leg ||= 1
       if (leg === 1 && -s.z > 12) leg = 2
-      if (leg === 1) return { ...hands.climb(s, field?.reverse ? -0.3 : 0, 4), throttle: 0.5 }
-      if (leg === 2 && theta > 1.1) leg = 3
-      if (leg === 2) return { ...hands.sticks(s, 0, 1.3), throttle: 0.45 }
+      if (leg === 1) return { ...hands.climb(s, field?.reverse ? -0.3 : 0, 4), throttle: 0.42 }
+      if (leg === 2 && theta > 1.1) {
+        leg = 3
+        top = 3 - s.z
+      }
+      if (leg === 2) return { ...hands.sticks(s, 0, 1.3), throttle: 0.37 }
       // Where the nose should point, seen from the body. It leans against the sideways speed.
       const a = s.m,
         w = [-0.1 * s.vx, -0.1 * s.vy - (field?.reverse ? 0.025 : 0), -1],
-        z = s.z + 14
+        z = s.z + top
       const u = [0, 1, 2].map((k) => (a[k] * w[0] + a[3 + k] * w[1] + a[6 + k] * w[2]) / hypot(...w))
       gas = clamp(gas + (0.15 * s.vz + 0.02 * z) * 0.004, 0.1, 0.9)
       return {
-        throttle: clamp(gas + 0.12 * s.vz + 0.05 * z, 0.12, 1),
+        throttle: clamp(gas + 0.12 * s.vz + 0.05 * z, 0.3, 1),
         elevator: clamp(-2.5 * u[2] - 0.35 * s.q),
         rudder: clamp(6 * u[1] - 1.5 * s.r - 0.2),
         aileron: clamp(-0.4 * s.p),

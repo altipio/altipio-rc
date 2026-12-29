@@ -48,7 +48,7 @@ for (const angle of [0, 38, 90]) {
 const staticRun = (limit) => {
   const j = structuredClone(school)
   j.propulsion.limitAmps = limit
-  j.propulsion.ratedAmps = 20
+  j.propulsion.ratedAmps = 16
   const x = create(j, { altitude: 50 })
   x.controls.throttle = 1
   for (let i = 0; i < 2000; i++) {

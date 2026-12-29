@@ -1024,6 +1024,7 @@
       "lift": "Hai toccato terra prima dello scadere del tempo."
     },
     "record": "Record: ",
+    "formerRecord": "Con il motore precedente: ",
     "newRecord": "Nuovo record!",
     "noRecord": "Ancora nessun record.",
     "need": " per {stars}",

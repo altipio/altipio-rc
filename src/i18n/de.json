@@ -1024,6 +1024,7 @@
       "lift": "Du hast vor Ablauf der Zeit aufgesetzt."
     },
     "record": "Bestleistung: ",
+    "formerRecord": "Mit dem früheren Motor: ",
     "newRecord": "Neue Bestleistung!",
     "noRecord": "Noch kein Ergebnis.",
     "need": " für {stars}",
