@@ -2,7 +2,7 @@ import { readFileSync as read } from 'node:fs'
 import assert from 'node:assert/strict'
 import { design } from '../src/workshop.js'
 import { analyse } from '../physics/analysis.js'
-import { ready, step } from '../physics/flight.mjs'
+import { create, ready, step } from '../physics/flight.mjs'
 import { Recorder, medianSheet } from '../physics/recorder.mjs'
 const source = JSON.parse(read('avions/alouette.json'))
 const draft = design(source, { span: 10, cg: 2, ballast: 50, cells: 1, limit: 20 })
@@ -44,3 +44,12 @@ assert(limited.batteryLimited)
 assert(Math.abs(pack.x - pack.sx / 2 - source.fuselage.sections[0].x) < 1e-10)
 assert(Math.abs(limited.elements.reduce((m, e) => m + e.m * e.x, 0) / limited.mass - limited.xcg) < 1e-10)
 console.log('Pack stop, achieved CG', pack.x, (100 * (limited.xcg - limited.wing.xLe)) / limited.wing.mac)
+
+// Workshop changes saved with an earlier version: the new trims still climb at full throttle, sticks released.
+const racer = JSON.parse(read('avions/etincelle.json'))
+for (const edits of [{ cg: -8 }, { span: 20 }, { span: 35 }]) {
+  const s = create(design(racer, edits), { altitude: 400, speed: 23 })
+  while (s.time < 14) step(s, { throttle: 1, aileron: Math.max(-0.6, Math.min(0.6, -1.2 * Math.atan2(s.m[7], s.m[8]) - 0.12 * s.p)) })
+  console.log('Saved change', edits, 'height after 14 s', Math.round(-s.z))
+  assert(-s.z > 500, JSON.stringify(edits))
+}

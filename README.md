@@ -4,7 +4,7 @@
 
 Stand at the edge of a model runway. Keep the wings level, turn onto final and try to touch down between the white bars. Missed the approach? Rewind and try the last few seconds again.
 
-Altipio RC is a free, open-source model flying simulator for the browser. Fly twelve aircraft at the field or take a glider to the ridge. No account or installation needed. Start with a keyboard or a phone.
+Altipio RC is a free, open-source model flying simulator for the browser. Fly thirteen aircraft at the field or take a glider to the ridge. No account or installation needed. Start with a keyboard or a phone.
 
 [![Altipio RC start screen with Fly now, Choose an aircraft and Watch demo](docs/welcome.png)](https://altipio.github.io/altipio-rc/)
 

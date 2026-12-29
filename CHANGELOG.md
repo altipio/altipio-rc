@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0 · 2026-12-29
+
+- A new school aircraft, the Loriot: pusher propeller, steerable tailwheel and flaps.
+- Motors and throttle now follow bench measurements. The simulated motors gave about 30 % more static thrust than the benches at full throttle, and too little at part throttle. The Rafales keep their settings. SOURCES.md gives the benches and the remaining differences.
+- Percheron and Épervier have a smaller motor, 1.24 times their weight in thrust. Their fast pass has new limits and a new record to set. The former one stays displayed beside it.
+- With the sticks released, most aircraft hold their height near half throttle. Étincelle, Raie and Sillage still climb there. Trims set on a transmitter for an earlier version should be centred again.
+- Vinon-sur-Verdon: the usual departure is to the west, a single fence stands beside the runway, and the skyline, orchards and distant fields are redrawn. Challenges there run the other way and start new records. Results of 0.4.1 stay displayed.
+- Flaps can be seen moving, in the hand too, and a gauge shows their angle.
+- Workshop changes, radio settings and all other records are kept.
+
 ## 0.4.1 · 2026-12-28
 
 - The challenges have a course of their own at Vinon-sur-Verdon, away from the public, the shelter and the roads. A green frame on the map shows the area. Leaving it, or landing beside the main runway, ends the attempt.

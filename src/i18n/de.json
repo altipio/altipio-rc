@@ -1024,7 +1024,7 @@
       "lift": "Du hast vor Ablauf der Zeit aufgesetzt."
     },
     "record": "Bestleistung: ",
-    "formerRecord": "Mit dem früheren Motor: ",
+    "formerRecord": "Vor Version 0.5.0: ",
     "newRecord": "Neue Bestleistung!",
     "noRecord": "Noch kein Ergebnis.",
     "need": " für {stars}",
@@ -1115,6 +1115,14 @@
     "start": "Einstieg"
   },
   "news": {
+    "0.5.0": [
+      "Ein neues Schulflugzeug, der Loriot: Propeller hinten, Spornrad und Klappen.",
+      "Motoren und Gas folgen jetzt Messungen auf dem Prüfstand. Die Flugzeuge ziehen bei Vollgas etwas weniger und reagieren bei Halbgas besser.",
+      "Percheron und Épervier haben einen schwächeren Motor: Ihr tiefer Überflug hat neue Grenzen und eine neue Bestleistung zu holen. Die alte bleibt daneben stehen.",
+      "Mit losgelassenen Knüppeln halten die meisten Flugzeuge bei etwa Halbgas ihre Höhe. Étincelle, Raie und Sillage steigen noch. Wenn dein Sender Trimmungen hat, stelle sie wieder in die Mitte.",
+      "In Vinon-sur-Verdon startet man jetzt gewöhnlich nach Westen. Zaun und Horizont sind korrigiert. Die Aufgaben dort beginnen neu, deine alten Ergebnisse bleiben sichtbar.",
+      "Man sieht am Flugzeug, wie sich die Klappen bewegen, und ihr Winkel erscheint auf dem Bildschirm."
+    ],
     "0.4.1": [
       "In Vinon-sur-Verdon haben die Aufgaben eine eigene Strecke, abseits der Zuschauer. Bleib im grünen Rahmen.",
       "Deine Rekorde aus Vinon werden jetzt getrennt geführt. Die mit Version 0.4.0 in Vinon erflogenen bleiben bei denen des ursprünglichen Platzes.",

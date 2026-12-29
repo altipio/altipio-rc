@@ -64,7 +64,7 @@ export const challenges = {
     "lift": "Vous avez touché le sol avant la fin."
   },
   "record": "Record : ",
-  "formerRecord": "Avec l’ancien moteur : ",
+  "formerRecord": "Avant la version 0.5.0 : ",
   "newRecord": "Nouveau record !",
   "noRecord": "Pas encore de record.",
   "need": " pour {stars}",

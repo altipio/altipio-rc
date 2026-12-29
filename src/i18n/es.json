@@ -1024,7 +1024,7 @@
       "lift": "Has tocado el suelo antes de tiempo."
     },
     "record": "Mejor marca: ",
-    "formerRecord": "Con el motor anterior: ",
+    "formerRecord": "Antes de la versión 0.5.0: ",
     "newRecord": "¡Nueva mejor marca!",
     "noRecord": "Aún no hay marca.",
     "need": " para {stars}",
@@ -1115,6 +1115,14 @@
     "start": "Primeros pasos"
   },
   "news": {
+    "0.5.0": [
+      "Un nuevo entrenador, el Loriot: hélice trasera, rueda de cola y flaps.",
+      "Los motores y el gas siguen ahora mediciones en banco. Los aviones tiran un poco menos a pleno gas y responden mejor a medio gas.",
+      "Percheron y Épervier tienen un motor menos potente: su pasada rápida tiene nuevos límites y una nueva marca por conseguir. La anterior sigue al lado.",
+      "Con los mandos sueltos, la mayoría de los aviones mantienen la altura hacia medio gas. Étincelle, Raie y Sillage aún suben. Si tu emisora tiene trims, vuelve a centrarlos.",
+      "En Vinon-sur-Verdon se despega ahora normalmente hacia el oeste. La valla y el horizonte están corregidos. Los retos empiezan allí de cero y tus resultados antiguos siguen a la vista.",
+      "Se ve cómo se mueven los flaps en el avión, y su ángulo aparece en la pantalla."
+    ],
     "0.4.1": [
       "En Vinon-sur-Verdon los retos tienen su propio recorrido, lejos del público. Quédate dentro del marco verde.",
       "Tus récords de Vinon se guardan ahora aparte. Los conseguidos en Vinon con la versión 0.4.0 siguen con los del campo original.",

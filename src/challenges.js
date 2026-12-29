@@ -69,7 +69,10 @@ const remotored = { percheron: ['pass'], epervier: ['pass'] }
 const changed = (category, kind) => !!remotored[category]?.includes(kind)
 const key = (category, kind, field) => past(category, kind, field) + (changed(category, kind) ? '.2' : '')
 export const record = (category, kind, field) => log()[key(category, kind, field)]
-export const formerRecord = (category, kind, field) => changed(category, kind) ? log()[past(category, kind, field)] : undefined
+// The result of 0.4.1, no longer comparable: another motor, or the other way at Vinon.
+export const formerRecord = (category, kind, field) =>
+  field?.course.records ? log()[field.id + '.' + category + '.' + kind]
+    : changed(category, kind) ? log()[past(category, kind, field)] : undefined
 export function available(category, away, field) {
   return Object.entries(allOf(category, away)).filter(([kind]) =>
     !field || (kind === 'precision' ? field.course.final && field.course.mark != null : field.course[kind]))

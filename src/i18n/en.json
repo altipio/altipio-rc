@@ -1024,7 +1024,7 @@
       "lift": "You touched down before time was up."
     },
     "record": "Personal best: ",
-    "formerRecord": "With the former motor: ",
+    "formerRecord": "Before version 0.5.0: ",
     "newRecord": "New personal best!",
     "noRecord": "No score yet.",
     "need": " for {stars}",
@@ -1115,6 +1115,14 @@
     "start": "Get started"
   },
   "news": {
+    "0.5.0": [
+      "A new trainer, the Loriot: propeller at the back, tailwheel and flaps.",
+      "Motors and throttle now follow bench measurements. Aircraft pull a little less at full throttle and answer better at half throttle.",
+      "Percheron and Épervier have a less powerful motor: their fast pass has new limits and a new record to set. The old one stays beside it.",
+      "With the sticks released, most aircraft hold their height near half throttle. Étincelle, Raie and Sillage still climb. If your transmitter has trims, centre them again.",
+      "At Vinon-sur-Verdon the usual takeoff is now to the west. The fence and the skyline are corrected. Challenges there start afresh, and your old results stay on display.",
+      "You can see the flaps move on the aircraft, and their angle appears on the screen."
+    ],
     "0.4.1": [
       "At Vinon-sur-Verdon the challenges have their own course, away from the public. Stay inside the green frame.",
       "Your Vinon records are now kept apart. Those made at Vinon with version 0.4.0 stay with the records of the original field.",

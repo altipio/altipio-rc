@@ -1,5 +1,13 @@
 // Short notes for players, one list per release of CHANGELOG.md, newest first.
 export const news = {
+  "0.5.0": [
+    "Un nouvel avion-école, le Loriot : hélice à l’arrière, roulette de queue et volets.",
+    "Moteurs et gaz sont recalés sur des mesures au banc. Les avions tirent un peu moins fort plein gaz et répondent mieux à mi-gaz.",
+    "Percheron et Épervier ont un moteur moins puissant : leur passage rapide a de nouvelles limites et un nouveau record à faire. L’ancien reste affiché à côté.",
+    "Manche lâché, la plupart des avions tiennent leur hauteur vers mi-gaz. L’Étincelle, la Raie et le Sillage montent encore. Si votre émetteur a des trims, remettez-les au centre.",
+    "À Vinon-sur-Verdon, on décolle d’habitude vers l’ouest. La clôture et l’horizon sont corrigés. Les défis y repartent de zéro, vos anciens résultats restent affichés.",
+    "Les volets se voient bouger sur l’avion, et leur angle s’affiche à l’écran."
+  ],
   "0.4.1": [
     "À Vinon-sur-Verdon, les défis ont leur propre parcours, loin du public. Restez dans le cadre vert.",
     "Vos records de Vinon sont désormais à part. Ceux faits à Vinon avec la version 0.4.0 restent avec ceux du terrain d’origine.",

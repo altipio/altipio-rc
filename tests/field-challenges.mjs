@@ -85,7 +85,7 @@ assert.equal(record('loriot', 'precision', vinon), 2)
 
 // Two aircraft received a smaller motor: a new record for the fast pass, the old one still shown.
 const kept = JSON.parse(storage.getItem('volrc.records'))
-storage.setItem('volrc.records', JSON.stringify({ ...kept, 'percheron.pass': 107, 'percheron.short': 33, 'vinon.west.percheron.pass': 106 }))
+storage.setItem('volrc.records', JSON.stringify({ ...kept, 'percheron.pass': 107, 'percheron.short': 33, 'vinon.percheron.pass': 106 }))
 assert.equal(record('percheron', 'pass'), undefined)
 new Challenge('percheron', 'pass').end(89)
 assert.equal(record('percheron', 'pass'), 89)
@@ -94,6 +94,9 @@ assert.equal(formerRecord('percheron', 'pass', vinon), 106)
 assert.equal(record('percheron', 'short'), 33)
 assert.equal(formerRecord('percheron', 'short'), undefined)
 assert.equal(formerRecord('alouette', 'pass'), undefined)
+// Results of 0.4.1 at Vinon, flown the other way, stay in sight as well.
+assert.equal(formerRecord('alouette', 'pass', vinon), 102)
+assert.equal(list('alouette', false, vinon).find((c) => c.kind === 'pass').former, 102)
 const both = list('percheron').find((c) => c.kind === 'pass')
 assert.deepEqual([both.best, both.former, both.stars], [89, 107, 2])
 
