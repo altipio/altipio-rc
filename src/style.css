@@ -1700,6 +1700,8 @@ footer {
 #fly { color: #09292b; background: #ffd455; border-color: #ffd455 }
 #firstTip { color: #b6d6d4; font-size: clamp(13px,1.28vw,23px); margin-bottom: 5vh }
 .depart select { padding: .35em; border: none; font-size: inherit; font-weight: normal }
+/* A finger needs 44 points. A mouse and a remote control do not. */
+@media (pointer: coarse) { .depart select { min-height: 44px } }
 #welcome :focus-visible, .depart .actions button:hover { outline: 3px solid white; outline-offset: 4px }
 @media (orientation:portrait) {
   #welcome { flex-direction: column; justify-content: center }

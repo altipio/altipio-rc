@@ -2861,6 +2861,8 @@ function frame(now) {
   followQuality(now, real * 1000, running)
   if (running) {
     messageTime -= elapsed
+    // Asking for a closed throttle makes no sense once the pilot has opened it.
+    if (info === ui.radioReady && radio.ready && cmd.throttle > 0.05) messageTime = 0
     if (remote) remote.show(now)
     else {
       if (!pilot) cmd = commands(elapsed)
