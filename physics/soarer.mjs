@@ -38,8 +38,9 @@ export function soar(model, power = handling(model), { seconds = 300, phase = 0,
       limit = 0.8,
       flaps = 0
     if (phase === 0 && since > 1.2 && v > 1.15 * Vs) phase++
-    // Time to land: leave the ridge at one end, towards the middle of the flat top.
-    if (phase === 1 && since > seconds && turned && x * side < -0.55 * beat.half && y < beat.y + 4 && h < beat.height + 0.8 * Vs) {
+    // Time to land: leave the ridge at one end, towards the middle of the flat top. A fast aircraft
+    // needs height for the last turn.
+    if (phase === 1 && since > seconds && turned && (!slide || low > 1.7 * Vs) && x * side < -0.55 * beat.half && y < beat.y + 4 && h < beat.height + 0.8 * Vs) {
       phase = 2
       line = -side
     }
@@ -53,10 +54,12 @@ export function soar(model, power = handling(model), { seconds = 300, phase = 0,
     // The last turn takes time, and the wind carries the aircraft back meanwhile.
     const steep = clamp(Math.acos(min(1, (1.2 * Vs) / v) ** 2), 0.5, 1),
       radius = (v * v) / (g * tan(steep)),
-      back = (wind * 2 * radius) / v + 0.3 * (v + wind),
+      // Coming in with the wind behind, it first has to turn across it.
+      behind = slide && phase === 2 ? 1.5 * radius * max(0, 0.77 - sin(min(abs(west), PI)) + ((abs(west) - 2.25) * wind) / v) : 0,
+      back = (wind * 2 * radius) / v + 0.3 * (v + wind) + behind,
       // A fast aircraft loses much height in it.
       late = max(0, v - 13),
-      gate = clamp(reach - back - 3 * late, -14 - 3 * late, 32)
+      gate = clamp(reach - back - 3 * late + 0.5 * slide, -14 - 3 * late, 32)
     if (phase === 2 && along > gate && (x * line < 1.6 * radius + 12 + 3 * late || along > 30)) phase = 3
     if (phase === 3 && along < -22 && abs(west) < 0.8 && (h > 3 || along < -30)) {
       // Too high: once more round.
@@ -106,15 +109,17 @@ export function soar(model, power = handling(model), { seconds = 300, phase = 0,
       hands.lift -= 5 * hands.lift * dt
     }
     if (phase === 4) {
-      const c = hands.climb(s, clamp((v * (aim - west)) / g, -limit, limit), -(0.2 + 0.6 * clamp(low / (0.16 * Vs), 0, 1)))
+      const c = hands.climb(s, clamp((v * (aim - west)) / g, -limit, limit), -(slide ? 1.6 : 1) * (0.2 + 0.6 * clamp(low / (0.16 * Vs), 0, 1)))
       return { ...c, throttle: 0, flaps, phase, turns }
     }
     const error = aim - west
     const bank = clamp((1.3 * v * error) / g, -limit, limit)
     const load = 1 / max(0.5, Math.cos(bank))
     const free = (target) => rise - (v / power.glide) * load + clamp(0.7 * (v - target * Math.sqrt(load)), -0.35 * Vs, (phase === 2 ? 0.6 : 0.35) * Vs)
-    // On the last line it aims at the mark, as far as its speed allows.
-    const vertical = phase === 3 && abs(west) < 0.6 ? clamp((-(low - 0.3) * max(3.5, hypot(s.vx, s.vy))) / max(3, along - slide - 2), free(1.75 * Vs), free(1.18 * Vs)) : free(target)
+    // On the last line it aims at the mark, as far as its speed allows. A slow aircraft keeps more in
+    // hand, for the gusts near the ground. A fast one spreads the height it has left over its turn.
+    let vertical = phase === 3 && abs(west) < 0.6 ? clamp((-(low - 0.3) * max(3.5, hypot(s.vx, s.vy))) / max(3, along - slide - 2), free(1.75 * Vs), free((slide ? 1.18 : 1.3) * Vs)) : free(target)
+    if (slide && phase === 3 && abs(angles(s)[0]) > 0.25) vertical = max(vertical, min(free(1.2 * Vs), -max(0.5, low - 0.2 * Vs) / (0.3 + (abs(west) * radius) / v + 0.8 * abs(angles(s)[0]))))
     return { ...hands.climb(s, bank, vertical), throttle: 0, flaps, phase, turns }
   }
 }

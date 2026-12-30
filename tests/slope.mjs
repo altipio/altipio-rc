@@ -32,6 +32,18 @@ if (!isMainThread) {
       used = max(used, s.throttle)
     }
     parentPort.postMessage({ name, what, time: s.time, low, high, used, crash: s.crash, charge: s.charge })
+  } else if (typeof what === 'number') {
+    // The same demonstration in other gusts than those of the game.
+    const s = ready(m, { speed: cards[name].slope, fromDeg: 270, turbulence: 0.15, seed: what, referenceHeight: 2 }, hill)
+    s.unpowered = true
+    const fly = soar(m, power, { seconds: 75 })
+    let still = 0
+    while (s.time < 220 && !s.broken && still < 1) {
+      const sticks = fly(s)
+      step(s, sticks)
+      still = sticks.phase === 5 && s.ground && hypot(s.vx, s.vy) < 0.4 ? still + 0.001 : 0
+    }
+    parentPort.postMessage({ name, what, time: s.time, result: { landed: still >= 1 }, damage: s.damage, x: s.x, y: s.y, crash: s.crash })
   } else {
     const s = begin({ model: m, demo: true, habits: power, site: 'slope', advised: cards[name].slope, wind: {} })
     const session = new Session(s, true, power)
@@ -122,7 +134,7 @@ if (!isMainThread) {
     assert(hypot(...s.vel) < 8, 'grass holds it back')
   }
 
-  const work = [...names.map((n) => [n, 'long']), ...names.map((n) => [n, 'demo'])]
+  const work = [...names.map((n) => [n, 'long']), ...names.map((n) => [n, 'demo']), ...[5, 6, 10, 14].map((n) => ['sillage', n]), ...[14, 15, 17, 24].map((n) => ['etincelle', n])]
   const results = []
   const next = () => {
     const job = work.shift()
@@ -135,12 +147,12 @@ if (!isMainThread) {
     }).then(next)
   }
   await Promise.all([next(), next(), next(), next()])
-  results.sort((a, b) => a.what.localeCompare(b.what) || names.indexOf(a.name) - names.indexOf(b.name))
+  results.sort((a, b) => String(a.what).localeCompare(String(b.what)) || names.indexOf(a.name) - names.indexOf(b.name))
   for (const r of results)
     if (r.what === 'long')
       console.log(r.name.padEnd(10), 'five minutes, motor stopped, wind', cards[r.name].slope, 'm/s: between', r.low.toFixed(0), 'and', r.high.toFixed(0), 'm above the crest', r.crash)
     else
-      console.log(r.name.padEnd(10), 'demonstration:', r.time.toFixed(0), 's, landed', hypot(r.x - hill.mark.x, r.y - hill.mark.y).toFixed(0), 'm from the cross', r.crash, JSON.stringify(r.damage))
+      console.log(r.name.padEnd(10), (r.what === 'demo' ? '' : 'gusts ' + r.what + ', ') + 'demonstration:', r.time.toFixed(0), 's, landed', hypot(r.x - hill.mark.x, r.y - hill.mark.y).toFixed(0), 'm from the cross', r.crash, JSON.stringify(r.damage))
   for (const r of results)
     if (r.what === 'long') {
       assert(r.time >= 300 && !r.crash && r.low > 4 && r.used === 0 && r.charge === 1, r.name + ' does not stay up')
