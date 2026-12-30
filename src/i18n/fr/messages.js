@@ -31,6 +31,7 @@ export const ui = {
   "keepStill": "Ne touchez plus à rien. Bouge encore : ",
   "releaseCenter": "Lâchez le manche, il doit revenir seul au centre",
   "radioReady": "Radio prête · Gaz en bas pour commencer",
+  "trimCentred": "L’Étincelle a changé de réglage : l’ancien trim de profondeur de votre émetteur compte maintenant comme le centre pour cet avion.",
   "leaving": "Plus rien ne bouge. Bougez un manche pour continuer. Sortie dans ",
   "setupLeft": "Assistant quitté, plus rien ne bougeait. Radio non réglée.",
   "radioUnset": "Radio non réglée · Un manche à fond trois fois pour ouvrir l’assistant",

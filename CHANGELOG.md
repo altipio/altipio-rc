@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.6.0 · 2026-12-30
+## 0.6.1 · 2026-12-30
+
+Replaces version 0.6.0, online for a few minutes on the same day.
 
 - Vertical gusts now have their published share near the ground, about half of the gusts along the wind. They were twice too strong. Every aircraft is shaken about 30 % less in a breeze.
 - Étincelle no longer loops with the sticks released. Its motor points further down, its tailplane sits higher and the transmitter mix is replaced by a short launch phase. A swing remains beyond 80 % throttle, in a climb steeper than 40 degrees.
@@ -9,7 +11,7 @@
 - Raie damps its own pitching, and its induced drag no longer beats the theoretical minimum: best glide 10.2 instead of 11.2.
 - The demonstration pilot keeps tailwheel aircraft straight after a landing in a cross wind.
 - Phones: larger lists on the welcome page, and the version line stays inside the menu. The request to lower the throttle disappears once the throttle is open.
-- Records, radio settings and workshop changes are kept. Trims set on a transmitter for Étincelle should be centred again. SOURCES.md gives the figures.
+- No record has to be flown again. Records, radio settings and workshop changes are kept. An elevator trim left on a transmitter for an earlier Étincelle would make it dive: before the first flight of this aircraft, the game takes it once as the new centre, for this aircraft and this transmitter only, and says so. The former value stays in the radio profile, which earlier versions still read. SOURCES.md gives the figures.
 
 ## 0.5.0 · 2026-12-29
 

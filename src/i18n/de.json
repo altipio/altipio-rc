@@ -36,6 +36,7 @@
     "keepStill": "Knüppel loslassen. Noch in Bewegung ",
     "releaseCenter": "Knüppel loslassen und zurückfedern lassen",
     "radioReady": "Sender bereit · Gas ganz zurück",
+    "trimCentred": "Étincelle ist neu abgestimmt: Die alte Höhenrudertrimmung Ihres Senders gilt bei diesem Flugzeug jetzt als Mitte.",
     "leaving": "Knüppel bewegen zum Fortfahren. Ende in ",
     "setupLeft": "Zeit abgelaufen. Sender nicht eingerichtet.",
     "radioUnset": "Sender einrichten · Knüppel dreimal bis zum Anschlag bewegen",
@@ -1115,14 +1116,14 @@
     "start": "Einstieg"
   },
   "news": {
-    "0.6.0": [
+    "0.6.1": [
       "In Bodennähe drücken Böen weniger nach oben und unten, wie im echten Wind. Alle Modelle werden bei Brise weniger geschüttelt.",
       "Étincelle fliegt mit losgelassenen Knüppeln keinen Looping mehr von allein. Motorsturz und Höhenleitwerk sind geändert. Über 80 % Gas bleibt im sehr steilen Steigflug ein langsames Pendeln.",
       "Étincelle ruckt bei voller Geschwindigkeit nicht mehr, und ihre Vorführung am Hang landet auf dem Plateau.",
       "Raie liegt ruhiger um die Querachse und gleitet etwas weniger weit.",
       "In der Vorführung rollen Modelle mit Spornrad nach der Landung bei Seitenwind geradeaus.",
       "Auf dem Telefon lassen sich die Listen der Startseite leichter antippen, und die Version bleibt im Menü.",
-      "Rekorde, Einstellungen und Werkstattänderungen bleiben erhalten. Falls Sie Étincelle am Sender getrimmt haben, stellen Sie die Trimmung wieder auf Mitte."
+      "Kein Rekord muss neu geflogen werden. Einstellungen und Werkstattänderungen bleiben erhalten. Steht die Höhenrudertrimmung Ihres Senders nicht in der Mitte, nimmt das Spiel sie bei Étincelle einmalig als Mitte und sagt es Ihnen."
     ],
     "0.5.0": [
       "Ein neues Schulflugzeug, der Loriot: Propeller hinten, Spornrad und Klappen.",

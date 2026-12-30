@@ -36,6 +36,7 @@
     "keepStill": "Suelta los sticks. Aún se mueve ",
     "releaseCenter": "Suelta el stick para que vuelva solo al centro",
     "radioReady": "Emisora lista · Baja el gas para empezar",
+    "trimCentred": "Étincelle tiene un nuevo ajuste: el antiguo trim de profundidad de tu emisora cuenta ahora como el centro para este avión.",
     "leaving": "Mueve un stick para seguir. Se cierra en ",
     "setupLeft": "Se agotó el tiempo. Emisora sin configurar.",
     "radioUnset": "Configura la emisora · Lleva un stick al tope tres veces",
@@ -1115,14 +1116,14 @@
     "start": "Primeros pasos"
   },
   "news": {
-    "0.6.0": [
+    "0.6.1": [
       "Cerca del suelo, las ráfagas empujan menos hacia arriba y hacia abajo, como en el viento real. Todos los aviones se sacuden menos con brisa.",
       "Étincelle ya no hace un rizo por sí sola con los mandos sueltos. Han cambiado el ángulo del motor y el estabilizador. Por encima del 80 % de gas queda una oscilación lenta en su subida muy empinada.",
       "Étincelle ya no da sacudidas a máxima velocidad, y su demostración en la ladera aterriza en la meseta.",
       "Raie es más tranquila en cabeceo y planea un poco menos lejos.",
       "En la demostración, los aviones con rueda de cola ruedan rectos tras aterrizar con viento cruzado.",
       "En el teléfono, las listas de la portada se tocan con más facilidad y la versión queda dentro del menú.",
-      "Se conservan los récords, los ajustes y los cambios del taller. Si había ajustado los trims de Étincelle en su emisora, vuelva a centrarlos."
+      "No hay que repetir ningún récord. Se conservan los ajustes y los cambios del taller. Si el trim de profundidad de tu emisora no está centrado, el juego lo toma una sola vez como centro para Étincelle, y te lo dice."
     ],
     "0.5.0": [
       "Un nuevo entrenador, el Loriot: hélice trasera, rueda de cola y flaps.",
