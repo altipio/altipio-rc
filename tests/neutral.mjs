@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
 import { fileURLToPath } from 'node:url'
-import { create, step, angles } from '../physics/flight.mjs'
+import { create, ready, release, step, angles } from '../physics/flight.mjs'
 import { stallPoint } from '../physics/analysis.js'
 
 // Throttle that holds the height with the sticks released. Sillage keeps the trim of its glide,
@@ -31,12 +31,25 @@ function climb(model, throttle, start, pitchDeg = 2) {
 }
 if (!isMainThread) {
   const model = JSON.parse(readFileSync(new URL('../avions/' + workerData + '.json', import.meta.url))), { Vs } = stallPoint(model), t = cruise[workerData]
-  // Steep climb of the racer: its thrust line once passed below the balance point and fed a growing swing.
+  // Steep climb of the racer: with 1 degree of downthrust the swing used to grow into loops.
   if (workerData === 'etincelle')
     for (const [gas, speed, pitch, limit] of [[0.6, 26, 20, 1.2], [0.7, 26, 30, 1.4]]) {
       const [rate, swing] = climb(model, gas, speed, pitch)
       console.log('Steep climb at', gas, rate.toFixed(1), 'm/s, swing', swing.toFixed(2))
       assert(rate > 7 && swing < limit, `Steep climb at ${gas}: ${rate} m/s, swing ${swing}`)
+    }
+  if (workerData === 'etincelle')
+    for (const gas of [0.6, 0.8, 1]) {
+      const s = ready(model, {}, true)
+      s.omega = 900
+      release(s)
+      let low = 9
+      while (s.time < 4 && !s.ground) {
+        step(s, { throttle: gas, aileron: clamp(-1.2 * angles(s)[0] - 0.12 * s.p, 0.6) })
+        low = Math.min(low, -s.z)
+      }
+      console.log('Hand launch with the elevator released at', gas, 'lowest', low.toFixed(2), 'm')
+      assert(low > 1.3, `Hand launch at ${gas} sinks to ${low} m`)
     }
   parentPort.postMessage([workerData, ...[t - 0.1, t, t + 0.1].map((gas) => climb(model, gas, (1.1 + 1.8 * t) * Vs))])
 } else {

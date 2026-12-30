@@ -219,6 +219,8 @@
   },
   "launch": {
     "height": 1.7,
+    "powerMix": 0.22,
+    "transitionSeconds": 2.5,
     "speed": 15,
     "elevation": 6,
     "pitch": 8
