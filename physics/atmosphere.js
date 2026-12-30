@@ -79,6 +79,10 @@ export class Atmosphere {
       for (let j = 0; j < 3; j++) this.u[3 * i + j] *= a
     }
   }
+  // MIL-F-8785C, low altitude: near the ground, air moves up and down about half as much as along the wind.
+  upright(h) {
+    return Math.min(1, Math.pow(0.177 + 0.0027 * h, 0.4))
+  }
   // With no reference height, use uniform flow for isolated benchmarks.
   shear(h) {
     return this.reference ? Math.log1p(Math.max(h, 0) / 0.03) / Math.log1p(this.reference / 0.03) : 1
@@ -116,6 +120,7 @@ export class Atmosphere {
         w += U[3 * i + 2] * c * g
       }
     }
+    w *= this.upright(h)
     if (site) {
       // The wind follows the hill: it climbs in front of it and goes down behind.
       o[0] = this.wx * site[0] + u * sg

@@ -31,7 +31,8 @@ export default function check(fleet) {
       assert(c.landed, `${name} did not land, ${wind}`)
       assert(c.sink < 1.2 && c.air < 1.65 && c.offset < 3 && c.at > -60 && c.at < 20, `${name} ${wind} ${JSON.stringify(c)}`)
       assert(!Object.keys(c.damage).length, `${name} damaged, ${wind}`)
-      assert(Math.abs(c.stop[1]) < 5)
+      // The cross wind alone moves the rollout of Epervier by 2.8 m. One gust pattern adds up to 3.5 m.
+      assert(Math.abs(c.stop[1]) < (wind === 'calm' ? 5 : 7), `${name} ${wind} stops ${c.stop[1]} m from the axis`)
     }
     // The circuit is flown slower than the cruise of the trim (tests/neutral.mjs): the pilot holds
     // the nose up a little, never more than a quarter of the stick.
