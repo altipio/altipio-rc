@@ -357,7 +357,9 @@ export function buildAircraft(json) {
     cap: p.battery.capacityAh * 3600,
     Rb: p.battery.resistance,
     poles: num(p.motor.poles, 14),
-    substeps: p.axis.y ? Math.max(3, Math.ceil(0.15 / Rp)) : 1,
+    // The air crosses a small disc within two steps of a fast flight: the inflow then needs a finer
+    // step, or it rings from one step to the next and shakes the wing and the tail behind.
+    substeps: p.axis.y ? Math.max(3, Math.ceil(0.15 / Rp)) : Math.ceil(0.1 / Rp),
     spin: 1, // clockwise seen from behind, as every single propeller here
     blow: num(p.propeller.strikeMass, 0.012), // blade mass that meets the ground
   }

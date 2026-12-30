@@ -156,3 +156,15 @@ for (const [h, low, high] of [[1, 0.42, 0.58], [2, 0.44, 0.58], [6, 0.45, 0.62],
   console.log('Best glide of the flying wing', LD.toFixed(1))
   assert(LD > 9.7 && LD < 10.8)
 }
+// The inflow of a small propeller in fast flight settles: no ringing from one step to the next.
+for (const name of ['etincelle', 'raie', 'mesange']) {
+  const s = new Simulation(JSON.parse(read('avions/' + name + '.json'))).reset({ altitude: 200 })
+  const { substeps, R } = s.a.prop, blades = s.engines[0].prop, seen = []
+  for (let i = 0; i < 2000; i++) {
+    for (let k = 0; k < substeps; k++) blades.step((2600 * 0.076) / R, 70, 1, 0, 0, 0, 1.225, 0.001 / substeps)
+    if (i > 1900) seen.push(blades.Q)
+  }
+  const ripple = (Math.max(...seen) - Math.min(...seen)) / Math.abs(seen[0])
+  console.log('Ripple of the propeller torque at 70 m/s', name, ripple.toFixed(4))
+  assert(ripple < 0.001, name + ' ' + ripple)
+}
