@@ -99,6 +99,7 @@ export class Radio {
   soft = 0
   // Mode of the only stick setting, used until this device has its own channels.
   preferred = 1
+  still = 0
   motion = { count: 0, still: 0, flicks: [] }
   disarm() {
     this.lowTime = 0
@@ -217,6 +218,42 @@ export class Radio {
     if (this.motion.flicks.length < 3) return false
     this.motion.flicks = []
     return true
+  }
+  // A trim lives on the transmitter: the game only sees a stick that rests beside its centre.
+  // One set for an aircraft before its settings changed is taken once as the new centre, for this
+  // aircraft and this transmitter. `craft` is that aircraft in flight, `parked` before take-off.
+  // Channels measured by version 0.6.1 or later carry `trims`, so nothing is due for them.
+  // Earlier versions ignore this entry and fly with the trim as before.
+  centred(map, dt) {
+    const { craft, config } = this,
+      c = map.elevator
+    if (!craft || config.type === 'game') return map
+    const raw = this.axes[c.index],
+      off = scale(raw, c.center, c.high) - scale(raw, c.center, c.low)
+    this.still = Math.abs(raw - this.resting) < 0.004 ? this.still + dt : 0
+    if (!this.still) this.resting = raw
+    let own = config.trims?.[craft]
+    // Measured again since, by an earlier version too: the new centre already holds the trim.
+    if (own && (own.index !== c.index || own.center !== c.center)) own = undefined
+    const idle = ({ index, center }) => Math.abs(this.axes[index] - center) < 0.1
+    if (this.parked && this.still >= 0.5 && this.lowTime > 0 && idle(map.aileron) && idle(map.rudder)) {
+      const middle = Math.abs(off) < 0.01
+      if (!config.trims) {
+        // Further away, a hand holds the stick.
+        if (middle) config.trims = {}
+        else if (Math.abs(off) < 0.15) {
+          own = { index: c.index, center: c.center, rest: raw, old: +off.toFixed(3) }
+          config.trims = { [craft]: own }
+          this.recentred = true
+        }
+        if (config.trims) this.store()
+      } else if (own && !own.over && middle) {
+        // The trim itself is back in the middle.
+        own.over = true
+        this.store()
+      }
+    }
+    return own && !own.over ? { ...map, elevator: { ...c, center: own.rest } } : map
   }
   // Why a device that is present does not control anything, or null.
   trouble(menu) {
@@ -360,7 +397,7 @@ export class Radio {
         key = 'Calibrate'
       return key
     }
-    const input = read(this.axes, map, this.config.expo, this.config.centerDead, this.soft)
+    const input = read(this.axes, w || menu || trial ? map : this.centred(map, dt), this.config.expo, this.config.centerDead, this.soft)
     this.sample = input
     const game = (w?.type || this.config.type) === 'game'
     const { index, high, low, center } = map.throttle
@@ -647,6 +684,7 @@ export class Radio {
     if (!w?.done) return
     this.dormant = false
     this.config.map = w.map
+    this.config.trims = {}
     if (w.mode) this.config.mode = w.mode
     if (w.type) this.config.type = w.type
     for (const [key, b] of Object.entries(this.config.bindings))

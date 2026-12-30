@@ -330,3 +330,62 @@ console.log('Hesitant throttle without a spring OK')
   }
 }
 console.log('Expo of the aircraft OK')
+
+// A trim set for an earlier Étincelle becomes the centre once, for this aircraft alone.
+{
+  const calibrated = (more = {}) => ({ type: 'rc', mode: 2, expo: 0.3, map: Object.fromEntries(['throttle', 'elevator', 'aileron', 'rudder'].map((k, index) => [k, { index, low: -1, high: 0.98, center: k === 'throttle' ? 0 : 0.01 }])), ...more })
+  const stored = () => JSON.parse(storage.get('volrc.radio.old'))
+  const begin = (config) => config && storage.set('volrc.radio.old', JSON.stringify(config))
+  // A new visit: rest before take-off, then one second in flight.
+  const visit = (elevator, { craft = 'etincelle', rest = 60, throttle = -1, menu = false } = {}) => {
+    const radio = new Radio()
+    pad = { connected: true, id: 'old', axes: [throttle, elevator, 0.01, 0.01], buttons: [] }
+    Object.assign(radio, { craft, parked: true })
+    for (let i = 0; i < rest; i++) radio.poll(0.02, menu)
+    radio.parked = false
+    pad.axes[0] = 0.2
+    for (let i = 0; i < 50; i++) radio.poll(0.02, menu)
+    return radio
+  }
+  const trim = -0.0657 // seven and a half percent of the travel below the centre
+  begin(calibrated())
+  const before = storage.get('volrc.radio.old')
+  assert(visit(trim, { craft: null }).sample.elevator < -0.05 * 0.6)
+  assert.equal(storage.get('volrc.radio.old'), before, 'other aircraft change nothing')
+  assert(!visit(-0.6).recentred && !visit(trim, { throttle: 0.5 }).recentred && !visit(trim, { rest: 10 }).recentred && !visit(trim, { menu: true }).recentred)
+  assert.equal(storage.get('volrc.radio.old'), before, 'a held stick, an open throttle or a menu change nothing')
+  let r = visit(trim)
+  assert(r.recentred && r.sample.elevator === 0)
+  assert.equal(stored().trims.etincelle.old, -0.075)
+  assert.deepEqual({ ...stored(), trims: 0 }, { ...stored(), ...calibrated(), trims: 0 }, 'the calibration is untouched')
+  const after = storage.get('volrc.radio.old')
+  // Full travel both ways, and a second passage.
+  for (const [v, wanted] of [[-1, -1], [0.98, 1]]) {
+    pad.axes[1] = v
+    r.poll(0.02, false)
+    assert(Math.abs(r.sample.elevator - wanted) < 1e-9)
+  }
+  r = visit(trim)
+  assert(!r.recentred && r.sample.elevator === 0)
+  assert.equal(storage.get('volrc.radio.old'), after, 'the second passage changes nothing')
+  assert(visit(trim, { craft: 'raie' }).sample.elevator < 0)
+  // A new click of the trim counts from the new centre.
+  assert(visit(trim + 0.03).sample.elevator > 0.015)
+  // Measured again by an earlier version, which keeps the entry: the new centre already holds the trim.
+  begin({ ...stored(), map: { ...stored().map, elevator: { ...stored().map.elevator, center: trim } } })
+  assert.equal(visit(trim).sample.elevator, 0)
+  begin(JSON.parse(after))
+  // The player centres the trim itself: nothing is left over.
+  assert.equal(visit(0.01).sample.elevator, 0)
+  assert(stored().trims.etincelle.over && stored().trims.etincelle.old === -0.075)
+  assert(visit(trim).sample.elevator < 0)
+  // Already centred, or measured by this version: no message, now or later.
+  begin(calibrated())
+  assert(!visit(0.01).recentred && visit(0.01).sample.elevator === 0)
+  assert.deepEqual(stored().trims, {})
+  r = visit(trim)
+  assert(!r.recentred && r.sample.elevator < 0)
+  begin(calibrated({ type: 'game' }))
+  assert(!visit(trim).recentred)
+}
+console.log('Trim of an earlier version OK')

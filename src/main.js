@@ -2778,7 +2778,16 @@ function control(now, soon = false) {
 }
 const pollRadio = (elapsed) => {
   radio.soft = softness()
-  return radio.poll(elapsed, !!menu || paused || state.broken, !!trial || menu === 'diag')
+  // Version 0.6.1 moved the balance of this aircraft: an elevator trim set before would make it dive.
+  const { category } = originals[settings.plane]
+  radio.craft = !pilot && category === 'etincelle' ? category : null
+  radio.parked = state.held || (state.ground && Math.hypot(state.vx, state.vy) < 0.5)
+  const key = radio.poll(elapsed, !!menu || paused || state.broken, !!trial || menu === 'diag')
+  if (radio.recentred) {
+    radio.recentred = false
+    notify(ui.trimCentred, 9)
+  }
+  return key
 }
 function between() {
   if (remote && flying()) heldKey ??= control(performance.now(), true)
