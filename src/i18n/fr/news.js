@@ -3,6 +3,7 @@ export const news = {
   "0.6.0": [
     "Près du sol, les rafales poussent moins vers le haut et vers le bas, comme dans le vent réel. Tous les avions sont moins secoués dans la brise.",
     "L’Étincelle ne part plus en boucle toute seule, manches lâchés. Son calage moteur et son empennage ont changé. Au-delà de 80 % de gaz, il reste une lente oscillation dans sa montée très raide.",
+    "L’Étincelle n’a plus de secousses à pleine vitesse, et sa démonstration à la pente se pose sur le plateau.",
     "La Raie est plus calme en tangage et plane un peu moins loin.",
     "En démonstration, les avions à roulette de queue roulent droit après l’atterrissage par vent de travers.",
     "Sur téléphone, les listes de l’accueil se touchent plus facilement et la version reste dans le menu.",

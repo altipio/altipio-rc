@@ -1118,6 +1118,7 @@
     "0.6.0": [
       "Gusts push less up and down near the ground, as measured in real wind. Every aircraft is shaken less in a breeze.",
       "Étincelle no longer loops by itself when the sticks are released. Its motor angle and its tailplane have moved. Beyond 80 % throttle a slow swing remains in its very steep climb.",
+      "Étincelle no longer jolts at full speed, and its slope demonstration lands on the flat top.",
       "Raie is calmer in pitch and glides a little less far.",
       "In the demonstration, aircraft with a tailwheel keep straight after landing in a cross wind.",
       "On a phone, the lists of the welcome page are easier to touch and the version stays inside the menu.",
