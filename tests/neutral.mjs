@@ -9,10 +9,10 @@ import { stallPoint } from '../physics/analysis.js'
 
 // Throttle that holds the height with the sticks released. Sillage keeps the trim of its glide,
 // the 6S twin has more than four times its weight in thrust.
-const cruise = { alouette: 0.52, mesange: 0.44, loriot: 0.46, tourbillon: 0.46, epervier: 0.54, raie: 0.41, etincelle: 0.36, ritournelle: 0.49, percheron: 0.52, fleche: 0.49, sillage: 0.31, rafale4s: 0.5, rafale6s: 0.355 }
+const cruise = { alouette: 0.52, mesange: 0.44, loriot: 0.46, tourbillon: 0.46, epervier: 0.54, raie: 0.41, etincelle: 0.38, ritournelle: 0.49, percheron: 0.52, fleche: 0.49, sillage: 0.31, rafale4s: 0.5, rafale6s: 0.355 }
 const clamp = (x, a) => Math.max(-a, Math.min(a, x))
-function climb(model, throttle, start) {
-  const s = create(model, { altitude: 400, speed: start, pitchDeg: 2 })
+function climb(model, throttle, start, pitchDeg = 2) {
+  const s = create(model, { altitude: 400, speed: start, pitchDeg })
   s.brake = !!(s.a.prop.folding || s.a.prop.brake)
   s.omega = 60 * start
   const energy = () => -s.z + s.speed ** 2 / 19.62
@@ -31,6 +31,13 @@ function climb(model, throttle, start) {
 }
 if (!isMainThread) {
   const model = JSON.parse(readFileSync(new URL('../avions/' + workerData + '.json', import.meta.url))), { Vs } = stallPoint(model), t = cruise[workerData]
+  // Steep climb of the racer: its thrust line once passed below the balance point and fed a growing swing.
+  if (workerData === 'etincelle')
+    for (const [gas, speed, pitch, limit] of [[0.6, 26, 20, 1.2], [0.7, 26, 30, 1.4]]) {
+      const [rate, swing] = climb(model, gas, speed, pitch)
+      console.log('Steep climb at', gas, rate.toFixed(1), 'm/s, swing', swing.toFixed(2))
+      assert(rate > 7 && swing < limit, `Steep climb at ${gas}: ${rate} m/s, swing ${swing}`)
+    }
   parentPort.postMessage([workerData, ...[t - 0.1, t, t + 0.1].map((gas) => climb(model, gas, (1.1 + 1.8 * t) * Vs))])
 } else {
   const queue = readdirSync(new URL('../avions', import.meta.url)).map((f) => f.slice(0, -5))
