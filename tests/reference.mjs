@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { create, step, rho, dt } from '../physics/flight.mjs'
 import { Propeller } from '../physics/propeller.js'
 import { Atmosphere } from '../physics/atmosphere.js'
+import { Simulation } from '../physics/sim.js'
+import { polarPoint } from '../physics/analysis.js'
 const school = JSON.parse(read('avions/alouette.json'))
 const near = (x, y, tol = 1e-8) => assert(Math.abs(x - y) < tol, x + ' vs ' + y)
 const s = create(school)
@@ -141,4 +143,12 @@ for (const [h, low, high] of [[2, 0.38, 0.58], [6, 0.45, 0.62], [20, 0.5, 0.66],
   const ratio = Math.sqrt(sum[1] / sum[0])
   console.log('Vertical over longitudinal gusts at', h, 'm:', ratio.toFixed(2))
   assert(ratio > low && ratio < high, `${h} m: ${ratio}`)
+}
+// A flying wing has no tailplane to damp its pitching: the sections do it themselves.
+{
+  const wing = new Simulation(JSON.parse(read('avions/raie.json'))).reset({ altitude: 200 }), rate = 0.6, speed = 15
+  const cm = (q) => polarPoint(wing, speed, 3, { q }).Cm
+  const damping = (cm(rate) - cm(0)) / ((rate * wing.a.wing.mac) / 2 / speed)
+  console.log('Pitch damping of the flying wing', damping.toFixed(2))
+  assert(damping < -0.8 && damping > -2)
 }
