@@ -1115,15 +1115,6 @@
     "start": "Einstieg"
   },
   "news": {
-    "0.6.0": [
-      "In Bodennähe drücken Böen weniger nach oben und unten, wie im echten Wind. Alle Modelle werden bei Brise weniger geschüttelt.",
-      "Étincelle fliegt mit losgelassenen Knüppeln keinen Looping mehr von allein. Motorsturz und Höhenleitwerk sind geändert. Über 80 % Gas bleibt im sehr steilen Steigflug ein langsames Pendeln.",
-      "Étincelle ruckt bei voller Geschwindigkeit nicht mehr, und ihre Vorführung am Hang landet auf dem Plateau.",
-      "Raie liegt ruhiger um die Querachse und gleitet etwas weniger weit.",
-      "In der Vorführung rollen Modelle mit Spornrad nach der Landung bei Seitenwind geradeaus.",
-      "Auf dem Telefon lassen sich die Listen der Startseite leichter antippen, und die Version bleibt im Menü.",
-      "Rekorde, Einstellungen und Werkstattänderungen bleiben erhalten. Falls Sie Étincelle am Sender getrimmt haben, stellen Sie die Trimmung wieder auf Mitte."
-    ],
     "0.5.0": [
       "Ein neues Schulflugzeug, der Loriot: Propeller hinten, Spornrad und Klappen.",
       "Motoren und Gas folgen jetzt Messungen auf dem Prüfstand. Die Flugzeuge ziehen bei Vollgas etwas weniger und reagieren bei Halbgas besser.",

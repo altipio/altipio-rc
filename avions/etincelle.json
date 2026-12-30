@@ -34,7 +34,7 @@
     "incidenceDeg": 0,
     "position": {
       "x": 0.8,
-      "z": 0.06
+      "z": 0.03
     },
     "control": {
       "chord": 0.3,
@@ -156,8 +156,8 @@
   "propulsion": {
     "axis": {
       "x": -0.012,
-      "z": 0.006,
-      "downDeg": 5,
+      "z": 0,
+      "downDeg": 1,
       "rightDeg": 1
     },
     "motor": {
@@ -185,7 +185,8 @@
     "ratedAmps": 85
   },
   "trims": {
-    "elevator": 0.06,
+    "elevator": 0.1,
+    "powerMix": -0.09,
     "aileron": -0.008
   },
   "servos": {
@@ -219,8 +220,6 @@
   },
   "launch": {
     "height": 1.7,
-    "powerMix": 0.22,
-    "transitionSeconds": 2.5,
     "speed": 15,
     "elevation": 6,
     "pitch": 8

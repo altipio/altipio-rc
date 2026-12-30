@@ -74,7 +74,7 @@ const pilots = {
       if (leg === 2 && s.x > turn && side * s.y < 20) leg = 3
       const [heading, feed] = leg === 2 ? circle(s, turn, side * R, R, side) : [line(s, leg === 1 ? side * 2 * R : -drift, leg === 1 ? -1 : 1), 0]
       if (leg === 3) drift = clamp(drift + 0.0008 * s.y, -8, 8)
-      const low = m.category === 'etincelle' || (field?.reverse && m.category === 'epervier') ? 1.7 : 2.2
+      const low = field?.reverse && m.category === 'epervier' ? 1.7 : 2.2
       const climb = clamp(1.2 * ((leg < 3 ? 16 : s.x < 32 ? low : 25) - height), -5, 5)
       return { ...hands.climb(s, steer(s, h, heading, feed, leg === 3 ? 0.5 : 1), climb), throttle: leg === 3 ? 1 : clamp(0.4 + 0.1 * (1.7 * h.Vs - s.speed), 0, 1) }
     }

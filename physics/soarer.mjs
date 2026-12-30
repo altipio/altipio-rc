@@ -9,9 +9,7 @@ export const usual = { half: 62, y: -13, height: 16 }
 // `beat` is where it flies to and fro, `pace` how fast compared with the stall.
 export function soar(model, power = handling(model), { seconds = 300, phase = 0, beat = { ...usual, half: max(usual.half, 9 * power.Vs) }, pace = 1.5, boost = 0.9 } = {}) {
   const hands = new Hands(model, power),
-    { Vs } = power,
-    // A fast aircraft without brakes slides a long way on the grass: it touches down before the mark.
-    slide = 10 * max(0, 1.5 * Vs - 13)
+    { Vs } = power
   let side = 1,
     since = 0,
     turns = 0,
@@ -99,12 +97,6 @@ export function soar(model, power = handling(model), { seconds = 300, phase = 0,
       target = slow
       flaps = 1
     }
-    // It also leaves the steep turn with more speed than it needs. What was learnt there, kept with
-    // the wings level, would lift it again just above the ground.
-    if (slide && phase > 2 && abs(angles(s)[0]) < 0.6) {
-      hands.push -= 5 * hands.push * dt
-      hands.lift -= 5 * hands.lift * dt
-    }
     if (phase === 4) {
       const c = hands.climb(s, clamp((v * (aim - west)) / g, -limit, limit), -(0.2 + 0.6 * clamp(low / (0.16 * Vs), 0, 1)))
       return { ...c, throttle: 0, flaps, phase, turns }
@@ -114,7 +106,7 @@ export function soar(model, power = handling(model), { seconds = 300, phase = 0,
     const load = 1 / max(0.5, Math.cos(bank))
     const free = (target) => rise - (v / power.glide) * load + clamp(0.7 * (v - target * Math.sqrt(load)), -0.35 * Vs, (phase === 2 ? 0.6 : 0.35) * Vs)
     // On the last line it aims at the mark, as far as its speed allows.
-    const vertical = phase === 3 && abs(west) < 0.6 ? clamp((-(low - 0.3) * max(3.5, hypot(s.vx, s.vy))) / max(3, along - slide - 2), free(1.75 * Vs), free(1.18 * Vs)) : free(target)
+    const vertical = phase === 3 && abs(west) < 0.6 ? clamp((-(low - 0.3) * max(3.5, hypot(s.vx, s.vy))) / max(3, along - 2), free(1.75 * Vs), free(1.18 * Vs)) : free(target)
     return { ...hands.climb(s, bank, vertical), throttle: 0, flaps, phase, turns }
   }
 }

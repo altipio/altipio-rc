@@ -80,7 +80,6 @@ function surfaceLoads(state, frozen) {
   // At high incidence the tailplane shields the lower part of the fin (NACA tail-damping practice).
   const shield = clamp((Math.abs(Math.atan2(U[2], Math.abs(U[0]) + 1e-6)) - 0.35) / 0.45, 0, 1) * 0.6
   const s0fin = n - 5
-  const tailless = ac.elevons && !ac.vortex
   // Vortex of a sharp swept edge, for the aircraft that have one.
   let front = 1,
     keep = 1,
@@ -175,11 +174,7 @@ function surfaceLoads(state, frozen) {
       o.cl = cl + (o.cl - cl) * usual
       o.cd = cd + (o.cd - cd) * usual
       o.cm = cm + (o.cm - cm) * usual
-    } else {
-      section(al, attached[i], P, s, d, eta, da, o)
-      // Without a tailplane this is most of the pitch damping. With one it is a few percent, and is left out.
-      if (tailless) o.cm -= (0.125 * P.a * rot * attached[i]) / Math.max(V, 2)
-    }
+    } else section(al, attached[i], P, s, d, eta, da, o)
     const tau = clamp(c / V, s.lag * dt, 0.06)
     circulation[i] += ((0.5 * V * c * o.cl - circulation[i]) * dt) / tau
     const S = widths[i] * scale[i] * (s.surf === 4 ? 1 - (shield * (i - s0fin)) / 4 : 1),

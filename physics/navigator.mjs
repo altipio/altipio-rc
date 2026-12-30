@@ -155,15 +155,11 @@ export function tour(model, power = handling(model), phase = 0, side = -1) {
     }
     if (phase === 7) {
       const c = hands.sticks(s, 0, max(0, min(theta, 0.12)))
-      const { tailwheel, skid } = s.a.gear
-      // A tailwheel steers only under load, and the aircraft wants to swap ends: the stick comes
-      // fully back as soon as the wing has stopped flying, and the rudder answers at once.
-      const slow = v < 0.85 * Vs
-      const astray = wrap(-atan(y / 14) - psi)
+      const slow = v < 0.7 * Vs
       return {
         aileron: 0.4 * c.aileron,
-        elevator: tailwheel ? (slow ? 1 : clamp(0.12 - 0.1 * s.q, 0, 0.35)) : 0,
-        rudder: skid ? 0 : tailwheel ? clamp(4 * astray - 1.2 * s.r) : clamp(1.4 * astray - 0.3 * s.r, -0.6, 0.6),
+        elevator: s.a.gear.tailwheel ? (slow ? 0.35 : clamp(0.12 - 0.1 * s.q, 0, 0.35)) : 0,
+        rudder: s.a.gear.skid ? 0 : clamp(1.4 * wrap(-atan(y / 14) - psi) - 0.3 * s.r, -0.6, 0.6),
         throttle: 0,
         flaps: 1,
         phase,

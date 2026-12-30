@@ -126,11 +126,6 @@ try {
   await tap('[data-code=Escape]')
   assert.equal(await text('title'), 'Vol libre')
   await shot('menu')
-  // The version line stays inside the menu, it only leaves the text flow on the welcome page.
-  assert(await page.evaluate(() => {
-    const line = document.querySelector('#content .row.release').getBoundingClientRect(), panel = document.querySelector('#overlay article').getBoundingClientRect()
-    return line.left >= panel.left && line.right <= panel.right
-  }))
   await advance(22)
   assert.equal(await page.evaluate(() => window.locks), 0)
   // Every mode moves the expected control.

@@ -441,9 +441,8 @@ export class Simulation {
     this.windAtCG[2] = z
   }
   get normalElevator() {
-    const { launch, trim } = this.a,
-      powerMix = this.a.powerMix || 0
-    if (!powerMix && !launch?.powerMix) return trim.elevator
+    const { launch, trim, powerMix } = this.a
+    if (!powerMix) return trim.elevator
     // Transmitter launch phase, independent of flight state.
     const blend =
       this.launchTime !== undefined && launch?.transitionSeconds
