@@ -203,9 +203,8 @@ export function buildAircraft(json) {
         }
       }
       // Short lag of the lift. Neighbouring strips answer each other through their wash. Broad
-      // chords cut in narrow strips need more time to settle than one step allows. The first
-      // aircraft keep the constant they were checked with.
-      st.lag = w.strips ? Math.max(8, (13 * c) / (Math.PI * span)) : 8
+      // chords cut in narrow strips need more time to settle than one step allows.
+      st.lag = Math.max(8, (13 * c) / (Math.PI * span))
       const fc = flapConstants(st.e)
       st.tau = fc.tau
       st.cmf = fc.cm

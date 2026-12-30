@@ -15,6 +15,9 @@ for (const { name, pitchDeg, force, moment, rates } of JSON.parse(read('tests/da
     speed: 15,
     pitchDeg: pitchDeg,
   })
+  // It also used the shorter lag of the lift. These transient loads are compared with that lag.
+  for (const strip of s.a.strips) strip.lag = 8
+  s.reset({ altitude: 60, speed: 15, pitchDeg })
   for (let i = 0; i < 200; i++) step(s, { aileron: 0.3, elevator: 0.11, rudder: -0.15 })
   const ref = force.concat(moment, rates)
   const diff = Math.max(...[...s.F, ...s.moments, ...s.rates].map((x, i) => Math.abs(x - ref[i])))

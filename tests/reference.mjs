@@ -168,3 +168,27 @@ for (const name of ['etincelle', 'raie', 'mesange']) {
   console.log('Ripple of the propeller torque at 70 m/s', name, ripple.toFixed(4))
   assert(ripple < 0.001, name + ' ' + ripple)
 }
+// The steps of the flight add no drag of their own: a level pass at full throttle keeps the
+// drag that the settled lifting line gives at the same speed and incidence.
+for (const [name, least] of [['fleche', 33.5], ['sillage', 25.6], ['alouette', 22.5]]) {
+  const s = create(JSON.parse(read('avions/' + name + '.json')), { altitude: 100, speed: 18, pitchDeg: 2 })
+  const hold = (x, a) => Math.max(-a, Math.min(a, x))
+  let lean = 0,
+    height = 0
+  while (s.time < 12) {
+    const climb = -s.vz
+    height = -s.z - 100
+    lean += hold(-0.02 * height - 0.05 * climb, 0.2) * dt
+    const pitch = Math.asin(hold(-s.m[6], 1)),
+      bank = Math.atan2(s.m[7], s.m[8])
+    const want = hold(-0.15 * height - 0.25 * climb, 0.3) + lean
+    step(s, {
+      throttle: 1,
+      elevator: hold(1.5 * (want - pitch) - 0.12 * s.q, 1),
+      aileron: hold(-1.2 * bank - 0.1 * s.p, 0.6),
+      rudder: hold(s.beta, 0.4),
+    })
+  }
+  console.log('Level speed at full throttle', name, s.speed.toFixed(1), 'm/s, height kept within', Math.abs(height).toFixed(1), 'm')
+  assert(s.speed > least && Math.abs(height) < 1)
+}
