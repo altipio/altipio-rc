@@ -1,5 +1,5 @@
 // Sticks released: every aircraft holds its height at its own cruise power, sinks below it and
-// climbs above it. The wings are kept level by the ailerons, the elevator is never touched.
+// climbs above it, without swinging between a dive and a stall. The wings are kept level by the ailerons, the elevator is never touched.
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
@@ -9,21 +9,25 @@ import { stallPoint } from '../physics/analysis.js'
 
 // Throttle that holds the height with the sticks released. Sillage keeps the trim of its glide,
 // the 6S twin has more than four times its weight in thrust.
-const cruise = { alouette: 0.52, mesange: 0.44, loriot: 0.46, tourbillon: 0.46, epervier: 0.54, raie: 0.41, etincelle: 0.29, ritournelle: 0.49, percheron: 0.52, fleche: 0.49, sillage: 0.31, rafale4s: 0.5, rafale6s: 0.355 }
+const cruise = { alouette: 0.52, mesange: 0.44, loriot: 0.46, tourbillon: 0.46, epervier: 0.54, raie: 0.41, etincelle: 0.36, ritournelle: 0.49, percheron: 0.52, fleche: 0.49, sillage: 0.31, rafale4s: 0.5, rafale6s: 0.355 }
 const clamp = (x, a) => Math.max(-a, Math.min(a, x))
 function climb(model, throttle, start) {
   const s = create(model, { altitude: 400, speed: start, pitchDeg: 2 })
   s.brake = !!(s.a.prop.folding || s.a.prop.brake)
   s.omega = 60 * start
   const energy = () => -s.z + s.speed ** 2 / 19.62
-  let from
+  let from, slow = 99, fast = 0
   while (s.time < 34) {
     s.charge = 0.8
     const phi = angles(s)[0]
     step(s, { throttle, elevator: 0, aileron: clamp(-1.2 * phi - 0.12 * s.p, 0.6), rudder: clamp(s.beta, 0.4) })
     if (s.time > 12) from ??= energy()
+    if (s.time > 24) {
+      slow = Math.min(slow, s.speed)
+      fast = Math.max(fast, s.speed)
+    }
   }
-  return (energy() - from) / 22
+  return [(energy() - from) / 22, fast / slow]
 }
 if (!isMainThread) {
   const model = JSON.parse(readFileSync(new URL('../avions/' + workerData + '.json', import.meta.url))), { Vs } = stallPoint(model), t = cruise[workerData]
@@ -37,10 +41,11 @@ if (!isMainThread) {
         const w = new Worker(fileURLToPath(import.meta.url), { workerData: queue.shift() })
         w.on('error', fail)
         w.on('exit', done)
-        w.on('message', ([name, below, at, above]) => {
-          console.log(name.padEnd(12), Math.round(cruise[name] * 100) + ' %', [below, at, above].map((v) => v.toFixed(2)).join('  '), 'm/s')
+        w.on('message', ([name, [below], [at], [above, swing]]) => {
+          console.log(name.padEnd(12), Math.round(cruise[name] * 100) + ' %', [below, at, above].map((v) => v.toFixed(2)).join('  '), 'm/s', 'swing', swing.toFixed(2))
           try {
             assert(Math.abs(at) < 0.8, `${name} does not hold its height: ${at}`)
+            assert(swing < 1.35, `${name} swings from ${swing} to 1`)
             assert(below < at - 0.4 && above > at + 0.4, name)
           } catch (e) { fail(e) }
         })
