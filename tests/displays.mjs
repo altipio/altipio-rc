@@ -52,6 +52,8 @@ async function run(code,phone) {
   await p.goto(url)
   await p.waitForSelector('#fly')
   await check('welcome')
+  // A finger needs 44 points.
+  if (phone) assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.preferences select')].filter((e) => e.offsetHeight < 44).map((e) => e.id)), [])
   if(phone) {
     await p.setViewportSize({width:375,height:667})
     await check('portrait')

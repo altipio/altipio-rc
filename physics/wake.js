@@ -2,6 +2,10 @@
 // velocity sets the force direction. Mirroring the vortices adds ground effect.
 import { clamp } from './constants.js'
 export function buildAIC(state) {
+  if (state.a.inducedScale === undefined) {
+    state.a.inducedScale = 1
+    if (state.a.elevons && !state.a.vortex) state.a.inducedScale = farOverNear(state)
+  }
   const n = state.n,
     W = state.normalInfluence,
     Q = state.vectorInfluence,
@@ -14,7 +18,8 @@ export function buildAIC(state) {
     g2 = R[8] // world "down" in body axes
   const { centres, starts, ends, chords, surfaceIds, normals, chordAxes } = state,
     K = 1 / (4 * Math.PI)
-  const passes = ground ? 2 : 1
+  const passes = ground ? 2 : 1,
+    own1 = state.a.inducedScale
   for (let j = 0; j < n; j++) {
     const a = 3 * j,
       cj = surfaceIds[j] >> 1,
@@ -125,19 +130,51 @@ export function buildAIC(state) {
             if (pass === 0)
               W[e] = i === j ? w + 1 / (Math.PI * chords[i]) : w // the polar already holds its own 2D wash
             else W[e] += w
-          } else if (pass === 0) {
-            Q[3 * e] = sg * vx
-            Q[3 * e + 1] = sg * vy
-            Q[3 * e + 2] = sg * vz
           } else {
-            Q[3 * e] += sg * vx
-            Q[3 * e + 1] += sg * vy
-            Q[3 * e + 2] += sg * vz
+            const f = own && cj === 0 ? sg * own1 : sg
+            if (pass === 0) Q[3 * e] = Q[3 * e + 1] = Q[3 * e + 2] = 0
+            Q[3 * e] += f * vx
+            Q[3 * e + 1] += f * vy
+            Q[3 * e + 2] += f * vz
           }
         }
       }
     }
   }
+}
+// Munk: for a given lift distribution sweep does not change the induced drag, and the far wake gives
+// it exactly. On a short, strongly swept wing the wash read at the quarter chord gives less than the
+// possible minimum. This is the ratio of the two for an elliptic distribution, from the geometry alone.
+function farOverNear(state) {
+  const { n, starts, ends, centres, normals, widths, vectorInfluence: Q } = state,
+    m = state.a.wingStrips,
+    { wake, z } = state
+  state.wake = [-1, 0, 0]
+  state.z = -1e3
+  buildAIC(state)
+  state.wake = wake
+  state.z = z
+  const load = (i) => Math.sqrt(Math.max(0, 1 - ((2 * centres[3 * i + 1]) / state.a.wing.b) ** 2))
+  let near = 0,
+    far = 0
+  for (let i = 0; i < m; i++) {
+    const a = 3 * i
+    let wash = 0,
+      deep = 0
+    for (let j = 0; j < m; j++) {
+      const e = 3 * (i * n + j),
+        g = load(j)
+      wash += g * (Q[e] * normals[a] + Q[e + 1] * normals[a + 1] + Q[e + 2] * normals[a + 2])
+      for (const [leg, sign] of [[starts, 1], [ends, -1]]) {
+        const y = centres[a + 1] - leg[3 * j + 1],
+          h = centres[a + 2] - leg[3 * j + 2]
+        deep += (sign * g * y) / (4 * Math.PI * (y * y + h * h + 1e-9))
+      }
+    }
+    near += load(i) * widths[i] * wash
+    far += load(i) * widths[i] * deep
+  }
+  return Math.abs(far / near)
 }
 export function updateWake(state) {
   const U = state.U,

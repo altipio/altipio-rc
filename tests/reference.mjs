@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { create, step, rho, dt } from '../physics/flight.mjs'
 import { Propeller } from '../physics/propeller.js'
 import { Atmosphere } from '../physics/atmosphere.js'
+import { Simulation } from '../physics/sim.js'
+import { analyse, polarPoint } from '../physics/analysis.js'
 const school = JSON.parse(read('avions/alouette.json'))
 const near = (x, y, tol = 1e-8) => assert(Math.abs(x - y) < tol, x + ' vs ' + y)
 const s = create(school)
@@ -123,4 +125,46 @@ for (const name of ['alouette', 'fleche', 'sillage']) {
     if (setting) assert(peak <= limit + 1e-6 && peak > 0)
     else assert(peak > limit)
   }
+}
+// Near the ground the air moves up and down about half as much as along the wind (MIL-F-8785C, low altitude).
+for (const [h, low, high] of [[1, 0.42, 0.58], [2, 0.44, 0.58], [6, 0.45, 0.62], [20, 0.5, 0.66], [80, 0.62, 0.8]]) {
+  const sum = [0, 0]
+  for (let seed = 1; seed <= 40; seed++) {
+    const wind = new Atmosphere({ seed }), out = [0, 0, 0]
+    wind.reference = 2
+    wind.set(5, 0, 0.15)
+    const mean = -5 * wind.shear(h)
+    for (let i = 0; i < 300; i++) {
+      wind.at(i * 3.7, i * 1.3, -h, i * 2, out)
+      sum[0] += (out[0] - mean) ** 2
+      sum[1] += out[2] ** 2
+    }
+  }
+  const ratio = Math.sqrt(sum[1] / sum[0])
+  console.log('Vertical over longitudinal gusts at', h, 'm:', ratio.toFixed(2))
+  assert(ratio > low && ratio < high, `${h} m: ${ratio}`)
+}
+// A flying wing has no tailplane to damp its pitching: the sections do it themselves.
+{
+  const wing = new Simulation(JSON.parse(read('avions/raie.json'))).reset({ altitude: 200 }), rate = 0.6, speed = 15
+  const cm = (q) => polarPoint(wing, speed, 3, { q }).Cm
+  const damping = (cm(rate) - cm(0)) / ((rate * wing.a.wing.mac) / 2 / speed)
+  console.log('Pitch damping of the flying wing', damping.toFixed(2))
+  assert(damping < -0.8 && damping > -2)
+  // Munk: no planar wing does better than the elliptic one. Below the possible induced drag this was 11.2.
+  const { LD } = analyse(wing.a.json).best
+  console.log('Best glide of the flying wing', LD.toFixed(1))
+  assert(LD > 9.7 && LD < 10.8)
+}
+// The inflow of a small propeller in fast flight settles: no ringing from one step to the next.
+for (const name of ['etincelle', 'raie', 'mesange']) {
+  const s = new Simulation(JSON.parse(read('avions/' + name + '.json'))).reset({ altitude: 200 })
+  const { substeps, R } = s.a.prop, blades = s.engines[0].prop, seen = []
+  for (let i = 0; i < 2000; i++) {
+    for (let k = 0; k < substeps; k++) blades.step((2600 * 0.076) / R, 70, 1, 0, 0, 0, 1.225, 0.001 / substeps)
+    if (i > 1900) seen.push(blades.Q)
+  }
+  const ripple = (Math.max(...seen) - Math.min(...seen)) / Math.abs(seen[0])
+  console.log('Ripple of the propeller torque at 70 m/s', name, ripple.toFixed(4))
+  assert(ripple < 0.001, name + ' ' + ripple)
 }

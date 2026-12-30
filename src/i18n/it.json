@@ -1115,6 +1115,15 @@
     "start": "Per iniziare"
   },
   "news": {
+    "0.6.0": [
+      "Vicino al suolo le raffiche spingono meno verso l’alto e verso il basso, come nel vento reale. Tutti gli aerei sono meno scossi dalla brezza.",
+      "Étincelle non fa più un looping da sola a stick liberi. Sono cambiati l’angolo del motore e il piano di coda. Oltre l’80 % di gas resta una lenta oscillazione nella salita molto ripida.",
+      "Étincelle non ha più scossoni alla massima velocità, e la sua dimostrazione sul pendio atterra sul pianoro.",
+      "Raie è più tranquilla in beccheggio e plana un po’ meno lontano.",
+      "Nella dimostrazione gli aerei con ruotino di coda rullano dritti dopo l’atterraggio con vento al traverso.",
+      "Sul telefono gli elenchi della pagina iniziale si toccano più facilmente e la versione resta nel menu.",
+      "Record, impostazioni e modifiche dell’officina restano. Se avevi regolato i trim di Étincelle sulla radio, rimettili al centro."
+    ],
     "0.5.0": [
       "Un nuovo aereo scuola, il Loriot: elica posteriore, ruotino di coda e flap.",
       "Motori e gas seguono ora misure al banco. Gli aerei tirano un po’ meno a tutto gas e rispondono meglio a metà gas.",

@@ -1115,6 +1115,15 @@
     "start": "Get started"
   },
   "news": {
+    "0.6.0": [
+      "Gusts push less up and down near the ground, as measured in real wind. Every aircraft is shaken less in a breeze.",
+      "Étincelle no longer loops by itself when the sticks are released. Its motor angle and its tailplane have moved. Beyond 80 % throttle a slow swing remains in its very steep climb.",
+      "Étincelle no longer jolts at full speed, and its slope demonstration lands on the flat top.",
+      "Raie is calmer in pitch and glides a little less far.",
+      "In the demonstration, aircraft with a tailwheel keep straight after landing in a cross wind.",
+      "On a phone, the lists of the welcome page are easier to touch and the version stays inside the menu.",
+      "Records, settings and workshop changes are kept. If you had trimmed Étincelle on your transmitter, centre its trims again."
+    ],
     "0.5.0": [
       "A new trainer, the Loriot: propeller at the back, tailwheel and flaps.",
       "Motors and throttle now follow bench measurements. Aircraft pull a little less at full throttle and answer better at half throttle.",

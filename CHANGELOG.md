@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.0 · 2026-12-30
+
+- Vertical gusts now have their published share near the ground, about half of the gusts along the wind. They were twice too strong. Every aircraft is shaken about 30 % less in a breeze.
+- Étincelle no longer loops with the sticks released. Its motor points further down, its tailplane sits higher and the transmitter mix is replaced by a short launch phase. A swing remains beyond 80 % throttle, in a climb steeper than 40 degrees.
+- Fast flight with a small propeller no longer shakes: the airflow behind the propeller was computed in steps too long above about 45 m/s for Étincelle and 55 to 60 m/s for Raie and Mésange. The top speed of Étincelle is 58.4 m/s instead of 59.8.
+- The slope demonstration of Étincelle lands on the flat top instead of floating over it.
+- Raie damps its own pitching, and its induced drag no longer beats the theoretical minimum: best glide 10.2 instead of 11.2.
+- The demonstration pilot keeps tailwheel aircraft straight after a landing in a cross wind.
+- Phones: larger lists on the welcome page, and the version line stays inside the menu. The request to lower the throttle disappears once the throttle is open.
+- Records, radio settings and workshop changes are kept. Trims set on a transmitter for Étincelle should be centred again. SOURCES.md gives the figures.
+
 ## 0.5.0 · 2026-12-29
 
 - A new school aircraft, the Loriot: pusher propeller, steerable tailwheel and flaps.
