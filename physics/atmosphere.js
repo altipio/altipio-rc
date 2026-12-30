@@ -48,6 +48,7 @@ export class Atmosphere {
     this.ph = new Float64Array(N)
     this.kn = new Float64Array(N)
     this.om = new Float64Array(N)
+    this.share = new Float64Array(N)
     let sum = 0
     const amp = []
     for (let i = 0; i < N; i++) {
@@ -75,6 +76,7 @@ export class Atmosphere {
     }
     // Each mode contributes a^2/2 of variance spread over 3 axes.
     for (let i = 0; i < N; i++) {
+      this.share[i] = amp[i] / sum
       const a = Math.sqrt((6 * amp[i]) / sum)
       for (let j = 0; j < 3; j++) this.u[3 * i + j] *= a
     }
@@ -110,6 +112,7 @@ export class Atmosphere {
         Y = y - this.wy * t,
         K = this.k,
         U = this.u
+      let free = 0
       for (let i = 0; i < N; i++) {
         const c = Math.cos(
           K[3 * i] * X + K[3 * i + 1] * Y + K[3 * i + 2] * z + this.ph[i] + this.om[i] * this.speed * t,
@@ -118,9 +121,11 @@ export class Atmosphere {
         u += U[3 * i] * c
         v += U[3 * i + 1] * c
         w += U[3 * i + 2] * c * g
+        free += this.share[i] * g * g
       }
+      // What the ground already took away counts in the published ratio.
+      w *= Math.min(1, this.upright(h) / Math.sqrt(free + 1e-9))
     }
-    w *= this.upright(h)
     if (site) {
       // The wind follows the hill: it climbs in front of it and goes down behind.
       o[0] = this.wx * site[0] + u * sg

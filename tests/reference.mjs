@@ -127,7 +127,7 @@ for (const name of ['alouette', 'fleche', 'sillage']) {
   }
 }
 // Near the ground the air moves up and down about half as much as along the wind (MIL-F-8785C, low altitude).
-for (const [h, low, high] of [[2, 0.38, 0.58], [6, 0.45, 0.62], [20, 0.5, 0.66], [80, 0.62, 0.8]]) {
+for (const [h, low, high] of [[1, 0.42, 0.58], [2, 0.44, 0.58], [6, 0.45, 0.62], [20, 0.5, 0.66], [80, 0.62, 0.8]]) {
   const sum = [0, 0]
   for (let seed = 1; seed <= 40; seed++) {
     const wind = new Atmosphere({ seed }), out = [0, 0, 0]
