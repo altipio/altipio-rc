@@ -263,6 +263,7 @@ export class Simulation {
     this.gap = this.impact = 0
     this.phase = 0
     this.rim = [0, 0, 0]
+    this.bend = Array(2 * this.wheels.length).fill(0)
     this.brake = !!(this.a.prop.folding || this.a.prop.brake)
     this.wake = [-1, 0, 0]
     this.controls = { throttle: 0, aileron: 0, elevator: 0, rudder: 0, flaps: 0 }

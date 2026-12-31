@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { create, angles, rad, step } from '../physics/flight.mjs'
 import { trees, pole, hangars } from '../physics/field.mjs'
@@ -79,3 +79,15 @@ for (const sink of [2.9, 3.4, 3.6, 4, 6]) {
   console.log('Flat skid impact', sink, s.damage)
   assert.equal(!!s.damage.shell, sink >= 3.5)
 }
+// Motor stopped, a parked aircraft neither turns nor creeps in a crosswind that its tyres can hold.
+for (const file of readdirSync('avions')) {
+  const model = JSON.parse(readFileSync('avions/' + file))
+  const s = create(model, {}, { speed: 5, fromDeg: 90, turbulence: 0, referenceHeight: 2 })
+  // A glider rocks on its narrow skid for two seconds.
+  for (let i = 0; i < 3000; i++) step(s, { throttle: 0 })
+  const [heading, x, y] = [s.euler()[2], s.x, s.y]
+  for (let i = 0; i < 5000; i++) step(s, { throttle: 0 })
+  const turned = (Math.abs(s.euler()[2] - heading) * 180) / Math.PI
+  assert(!s.broken && turned < 0.2 && Math.hypot(s.x - x, s.y - y) < 0.005, `${file} turns ${turned} degrees when parked`)
+}
+console.log('Parked in a crosswind OK')

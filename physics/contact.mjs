@@ -164,6 +164,18 @@ export function contacts(s, add, dt) {
   flatContacts(s, add, dt)
   s.z = z
 }
+// At rest a tyre holds: its rubber bends by about 2 mm, then it slips. The bend grows with the
+// slightest movement, and disappears as soon as the wheel really moves.
+const BEND = 0.002,
+  SLOW = 0.25
+function hold(bend, i, along, lateral, dt) {
+  const still = max(0, 1 - hypot(along, lateral) / SLOW)
+  let x = bend[i] + (along * dt) / BEND,
+    y = bend[i + 1] + (lateral * dt) / BEND
+  const most = (2.5 * still) / max(2.5 * still, hypot(x, y), 1e-9)
+  bend[i] = x * most
+  bend[i + 1] = y * most
+}
 function flatContacts(s, add, dt) {
   const { a, m, legs, damage } = s,
     b = a.gear
@@ -182,14 +194,18 @@ function flatContacts(s, add, dt) {
   }
   for (let i = 0; i < s.wheels.length; i++) {
     if (damage[i] === 2 || s.gearDown < 0.97) continue
-    const [x, y, z] = s.wheels[i]
+    const [x, y, z] = s.wheels[i],
+      bend = s.bend
     const Xw = s.x + m[0] * x + m[1] * y + m[2] * z,
       Yw = s.y + m[3] * x + m[4] * y + m[5] * z
     const grass = !!s.site || !paved(s.field, Xw, Yw)
     const rough = grass ? 0.0025 * sin(Xw * 5 + Yw * 2) * sin(Yw * 7 - Xw * 3) : 0
     const depth = s.z + m[6] * x + m[7] * y + m[8] * z + rough
     s.gap = min(s.gap, -depth)
-    if (depth < 0) continue
+    if (depth < 0) {
+      bend[2 * i] = bend[2 * i + 1] = 0
+      continue
+    }
     const [dx, dy, dz] = velocity(s, x, y, z)
     touch(s, b.skid ? 'skid' : i === 0 ? (b.tailwheel ? 'tail' : 'front') : 'main', dz)
     const tail = b.tailwheel && i === 0
@@ -199,7 +215,8 @@ function flatContacts(s, add, dt) {
       d = sin(yaw)
     const along = c * dx + d * dy,
       lateral = c * dy - d * dx
-    const slip = lateral / (0.24 + 0.12 * abs(along))
+    hold(bend, 2 * i, along, lateral, dt)
+    const slip = lateral / (0.24 + 0.12 * abs(along)) + bend[2 * i + 1]
     const friction = (b.skid ? 0.42 : grass ? 0.52 : 0.83) * (tail ? 0.72 : 1)
     const corner = -friction * tanh(slip) * (1 - (0.32 * slip ** 2) / (4 + slip ** 2))
     const k = legs.k * (grass ? 0.7 : 1) * (tail ? 0.47 : 1)
@@ -224,7 +241,7 @@ function flatContacts(s, add, dt) {
     const normal = max(0, elastic + damping * dz)
     const side = normal * corner
     const resistance = b.skid ? (grass ? 0.38 : 0.23) : grass ? 0.136 : 0.053
-    let roll = -resistance * normal * tanh(along * 5)
+    let roll = -resistance * normal * tanh(along * 5 + bend[2 * i])
     if (!b.skid) {
       // Wheel inertia divided by radius squared. Limit the impulse to
       // reach pure rolling and the tyre's remaining friction circle.
