@@ -67,7 +67,7 @@ export function buildAircraft(json) {
     const l = wp.ct / wp.cr,
       // Mean square of the spanwise position, for a mass spread like the chord.
       square = (wp.b ** 2 / 24) * ((1 + 3 * l) / (1 + l))
-    carried += (((Math.PI / 4) * wp.cr ** 2 * wp.b ** 3) / 12) * ((1 + 3 * l + 6 * l * l) / 10) * (wp.AR / (wp.AR + 0.5 + 1.25 * l))
+    carried += (((Math.PI / 4) * wp.cr ** 2 * wp.b ** 3) / 12) * ((1 + 3 * l + 6 * l * l) / 10) * (wp.AR / (wp.AR + 0.5 + 1.25 * l)) * Math.cos(num(w.sweepDeg, 0) * D)
     const dih = Math.tan(num(w.dihedralDeg, 0) * D)
     const mw = num(json.masses.wingDensity, 0.6) * wp.S
     for (const s of [-1, 1])

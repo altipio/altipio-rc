@@ -99,7 +99,7 @@ let approach = false, finish
 session.pilot = state => {
   guide.x = state.x + 47
   if (guide.x > 80) approach = true
-  guide.y = state.y + (approach ? vinon.runway.halfWidth + 0.4 : 0)
+  guide.y = state.y + (approach ? vinon.runway.halfWidth + 0.33 : 0)
   return steer(guide)
 }
 for (let i = 0; i < 1500 && !finish; i++) session.advance(0.05, {}, result => { finish = result })

@@ -59,7 +59,7 @@ export function soar(model, power = handling(model), { seconds = 300, phase = 0,
       back = (wind * 2 * radius) / v + 0.3 * (v + wind) + behind,
       // A fast aircraft loses much height in it.
       late = max(0, v - 13),
-      gate = clamp(reach - back - 3 * late + 0.5 * slide, -14 - 3 * late, 32)
+      gate = clamp(reach - back - 3 * late + 0.8 * slide, -14 - 3 * late, 32)
     if (phase === 2 && along > gate && (x * line < 1.6 * radius + 12 + 3 * late || along > 30)) phase = 3
     if (phase === 3 && along < -22 && abs(west) < 0.8 && (h > 3 || along < -30)) {
       // Too high: once more round.

@@ -99,6 +99,18 @@ Original school aircraft, geometry and paint. The club brief and specification s
 - Mount estimate. The flight study quotes 120 mm vertically between the thrust line and the centre of gravity. We use this as a hub height estimate. The oblique views suggest downthrust but give no reliable angle. The trial setting of 15 degrees leaves a perpendicular moment arm of 65 mm.
 - Radio settings. The trim targets level flight at 46 percent throttle and 80 percent charge. Opening the throttle briefly adds up elevator. The transmitter subtracts a delayed copy of the throttle command with a 0.7 s time constant. Only a positive difference acts, with a gain of 0.18 clean and 0.50 at full flaps. It uses no speed or attitude feedback. The full-power go-around in `tests/loriot.mjs` starts with the approach trim, 30 degrees of flap and a full pack.
 
+## Inertia, damping and swirl
+
+Checked on the thirteen aircraft after 0.6.1. Unless a source is quoted, these are calculations.
+
+- Roll inertia. A tapered wing half now has the exact mean square distance of a mass spread like its chord. A rolling wing also moves air: a flat plate in two dimensions carries π/4 ρ c² per metre. The factor for a finite span, A / (A + 0.5 + 1.25 λ) times the cosine of the sweep, is fitted on our own potential flow lattice, which gives 1.07 times the exact value of a disc with 20 panels and converges towards 1. The delay of the roll changes by −5 to +8 ms: Alouette 48 to 53, Tourbillon 48 to 55, Percheron 72 to 79, Raie 92 to 87. The roll rates do not change.
+- Pitch damping. Every section now resists its own rotation, as the wing of Raie already did. The highest pitch rate falls by 3 to 6 %.
+- Downwash. It reaches the tail after the real distance between the quarter chords. The overshoot of Percheron in pitch falls from 27 to 21 %. The others hardly change.
+- Free tumble. The gyroscopic moment is integrated at the middle of the step. Without air, an aircraft in a tumble keeps its energy for ten seconds. It gained up to 20 % before. Normal flight does not change.
+- Swirl of the propeller, not changed. In the simulator the airflow near the disc carries 0.50 to 0.60 of the torque of the shaft, and 0.27 to 0.37 at the tail. The airframe takes back 0.04 to 0.94 of the torque depending on the aircraft and the speed, so a stronger swirl would exceed the torque on several of them. No source found gives the right share.
+- Fin, not changed. The slope of the side force of the fin is 0.76 to 0.87 times the handbook value on seven aircraft and 0.96 to 1.09 times on those with a high wing. The handbook method is itself good to [about 15 %](https://archive.aoe.vt.edu/lutze/AOE3134/YawMoment.pdf).
+- Pilot settings. The slope demonstration compensates 0.8 of its expected slide on the flat top. This value is a choice, checked by landings in many gust patterns.
+
 ## Model flying terminology
 
 Language references consulted on 26 December 2026 for the English and German interface.

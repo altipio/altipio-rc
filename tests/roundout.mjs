@@ -83,7 +83,8 @@ for (const name of ['alouette', 'fleche', 'sillage']) {
     bank = Math.max(bank, (Math.abs(phi) * 180) / Math.PI)
   }
   console.log(name, 'go-around pitch and bank', pitch, bank)
-  assert(-s.z > height && bank < 60 && pitch < 50)
+  // Back within half a metre of its height, and climbing.
+  assert(-s.z > height - 0.5 && s.vz < -2 && bank < 60 && pitch < 50)
   assert(Math.abs(s.servo.elevator - s.fastElevator) < 1e-8)
   let last = s.trimFade
   for (let i = 0; i < 2200; i++) {
