@@ -76,7 +76,7 @@ function surfaceLoads(state, frozen) {
   const speed = Math.hypot(U[0], U[1], U[2])
   const lag = Math.max(speed, 3) * dt
   for (let i = 0; i < n; i++)
-    delayedCirculation[i] += (circulation[i] - delayedCirculation[i]) * Math.min(1, lag / 0.6)
+    delayedCirculation[i] += (circulation[i] - delayedCirculation[i]) * Math.min(1, lag / ac.wakePath)
   // At high incidence the tailplane shields the lower part of the fin (NACA tail-damping practice).
   const shield = clamp((Math.abs(Math.atan2(U[2], Math.abs(U[0]) + 1e-6)) - 0.35) / 0.45, 0, 1) * 0.6
   const s0fin = n - 5

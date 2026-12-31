@@ -460,6 +460,8 @@ export function buildAircraft(json) {
     zcg,
     I: { xx: Ixx, yy: Iyy, zz: Izz, xz: Ixz },
     carried,
+    // From the quarter chord of the wing to that of the tail, or of the fin without a tailplane.
+    wakePath: Math.max(0.2, (h || f).position.x + (h || f).rootChord / 4 - w.position.x - w.rootChord / 4),
     elements: el,
     batteryShift,
     batteryLimited,
