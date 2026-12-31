@@ -595,16 +595,26 @@ export class Simulation {
       H += spin * J * engine.omega
       Hd += spin * J * engine.angularAcceleration
     }
-    const hx = I.xx * w[0] - I.xz * w[2] + H * p.a[0],
-      hy = I.yy * w[1] + H * p.a[1],
-      hz = -I.xz * w[0] + I.zz * w[2] + H * p.a[2]
-    const tx = M[0] - (w[1] * hz - w[2] * hy) - Hd * p.a[0],
-      ty = M[1] - (w[2] * hx - w[0] * hz) - Hd * p.a[1],
-      tz = M[2] - (w[0] * hy - w[1] * hx) - Hd * p.a[2]
-    const v = this.inv
-    w[0] += dt * (v.xx * tx + v.xz * tz)
-    w[1] += dt * v.yy * ty
-    w[2] += dt * (v.xz * tx + v.zz * tz)
+    // The gyroscopic moment is taken halfway through the step. Taken at its start, it would feed a tumble.
+    const v = this.inv,
+      [w0, w1, w2] = w
+    let a0 = w0,
+      a1 = w1,
+      a2 = w2
+    for (let k = 0; k < 2; k++) {
+      const hx = I.xx * a0 - I.xz * a2 + H * p.a[0],
+        hy = I.yy * a1 + H * p.a[1],
+        hz = -I.xz * a0 + I.zz * a2 + H * p.a[2]
+      const tx = M[0] - (a1 * hz - a2 * hy) - Hd * p.a[0],
+        ty = M[1] - (a2 * hx - a0 * hz) - Hd * p.a[1],
+        tz = M[2] - (a0 * hy - a1 * hx) - Hd * p.a[2]
+      w[0] = w0 + dt * (v.xx * tx + v.xz * tz)
+      w[1] = w1 + dt * v.yy * ty
+      w[2] = w2 + dt * (v.xz * tx + v.zz * tz)
+      a0 = (w0 + w[0]) / 2
+      a1 = (w1 + w[1]) / 2
+      a2 = (w2 + w[2]) / 2
+    }
     for (let i = 0; i < 3; i++) w[i] = clamp(w[i], -60, 60)
     const Q = this.quat,
       a = Q[0],
