@@ -60,7 +60,14 @@ export function buildAircraft(json) {
   const add = (name, m, x, y, z, sx = 0, sy = 0, sz = 0) => {
     el.push({ name, m, x, y, z, sx, sy, sz })
   }
+  // Air that a rolling wing carries along, per unit of density. A flat plate in two dimensions
+  // moves pi/4 c^2 per metre. The factor for the finite span is fitted on a potential flow lattice.
+  let carried = 0
   const panels = (w, wp) => {
+    const l = wp.ct / wp.cr,
+      // Mean square of the spanwise position, for a mass spread like the chord.
+      square = (wp.b ** 2 / 24) * ((1 + 3 * l) / (1 + l))
+    carried += (((Math.PI / 4) * wp.cr ** 2 * wp.b ** 3) / 12) * ((1 + 3 * l + 6 * l * l) / 10) * (wp.AR / (wp.AR + 0.5 + 1.25 * l))
     const dih = Math.tan(num(w.dihedralDeg, 0) * D)
     const mw = num(json.masses.wingDensity, 0.6) * wp.S
     for (const s of [-1, 1])
@@ -68,10 +75,10 @@ export function buildAircraft(json) {
         'wing',
         mw / 2,
         w.position.x + 0.42 * wp.cr + wp.yMac * Math.tan(num(w.sweepDeg, 0) * D),
-        (s * wp.b) / 4,
-        w.position.z + (wp.b / 4) * dih,
+        s * wp.yMac,
+        w.position.z + wp.yMac * dih,
         wp.mac * 0.8,
-        wp.b / 2,
+        Math.sqrt(12 * (square - wp.yMac ** 2)),
         0.02,
       )
   }
@@ -452,6 +459,7 @@ export function buildAircraft(json) {
     xcg,
     zcg,
     I: { xx: Ixx, yy: Iyy, zz: Izz, xz: Ixz },
+    carried,
     elements: el,
     batteryShift,
     batteryLimited,

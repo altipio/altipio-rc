@@ -51,8 +51,10 @@ export class Simulation {
     this.incidence = new Float64Array(n)
     this.re = new Float64Array(n)
     const I = this.a.I,
-      det = I.xx * I.zz - I.xz * I.xz
-    this.inv = { xx: I.zz / det, zz: I.xx / det, xz: I.xz / det, yy: 1 / I.yy }
+      // The air carried by the wing resists a change of roll rate like a mass, but does not turn with it.
+      xx = I.xx + 1.225 * this.a.carried,
+      det = xx * I.zz - I.xz * I.xz
+    this.inv = { xx: I.zz / det, zz: xx / det, xz: I.xz / det, yy: 1 / I.yy }
     // One entry for each motor: its propeller, speeds and current. `amps` below is their sum.
     this.engines = this.a.props.map((p) => ({
       prop: new Propeller(p),
