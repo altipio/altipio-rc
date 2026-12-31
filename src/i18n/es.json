@@ -1116,6 +1116,13 @@
     "start": "Primeros pasos"
   },
   "news": {
+    "0.6.2": [
+      "Flèche y Sillage son más rápidos a todo gas: el cálculo les añadía una resistencia que no existe. En vuelo nivelado, Flèche pasa de 109 a 124 km/h y Sillage de 90 a 94 km/h.",
+      "En parado, las ruedas se agarran al suelo: el viento cruzado ya no hace girar un avión estacionado.",
+      "El alabeo y el cabeceo se calculan de nuevo con el reparto real de las masas y el aire que arrastra el ala. La diferencia es leve, Percheron se pasa un poco menos en cabeceo.",
+      "En la ladera, las demostraciones aterrizan en la meseta con más ráfagas.",
+      "No hay que repetir ningún récord. Se conservan los récords, los ajustes, los trims y los cambios del taller."
+    ],
     "0.6.1": [
       "Cerca del suelo, las ráfagas empujan menos hacia arriba y hacia abajo, como en el viento real. Todos los aviones se sacuden menos con brisa.",
       "Étincelle ya no hace un rizo por sí sola con los mandos sueltos. Han cambiado el ángulo del motor y el estabilizador. Por encima del 80 % de gas queda una oscilación lenta en su subida muy empinada.",

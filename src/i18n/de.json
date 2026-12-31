@@ -1116,6 +1116,13 @@
     "start": "Einstieg"
   },
   "news": {
+    "0.6.2": [
+      "Flèche und Sillage sind mit Vollgas schneller: Die Berechnung gab ihnen einen Widerstand, den es nicht gibt. Im Horizontalflug erreicht Flèche 124 statt 109 km/h und Sillage 94 statt 90 km/h.",
+      "Im Stand halten die Räder am Boden: Seitenwind dreht ein abgestelltes Modell nicht mehr.",
+      "Rollen und Nicken sind mit der echten Verteilung der Massen und der vom Flügel mitgenommenen Luft neu berechnet. Der Unterschied ist gering, Percheron schwingt beim Nicken etwas weniger über.",
+      "Am Hang landen die Vorführungen bei mehr Böen auf dem Plateau.",
+      "Kein Rekord muss neu geflogen werden. Rekorde, Einstellungen, Trimmungen und Werkstattänderungen bleiben erhalten."
+    ],
     "0.6.1": [
       "In Bodennähe drücken Böen weniger nach oben und unten, wie im echten Wind. Alle Modelle werden bei Brise weniger geschüttelt.",
       "Étincelle fliegt mit losgelassenen Knüppeln keinen Looping mehr von allein. Motorsturz und Höhenleitwerk sind geändert. Über 80 % Gas bleibt im sehr steilen Steigflug ein langsames Pendeln.",

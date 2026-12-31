@@ -1116,6 +1116,13 @@
     "start": "Per iniziare"
   },
   "news": {
+    "0.6.2": [
+      "Flèche e Sillage sono più veloci a tutto gas: il calcolo aggiungeva una resistenza che non esiste. In volo livellato Flèche passa da 109 a 124 km/h e Sillage da 90 a 94 km/h.",
+      "Da fermo, le ruote tengono il terreno: il vento al traverso non fa più girare un aereo parcheggiato.",
+      "Rollio e beccheggio sono ricalcolati con la vera distribuzione delle masse e l’aria trascinata dall’ala. La differenza è lieve, Percheron oltrepassa un po’ meno in beccheggio.",
+      "Sul pendio, le dimostrazioni atterrano sul pianoro con più raffiche.",
+      "Nessun record è da rifare. Record, impostazioni, trim e modifiche dell’officina sono conservati."
+    ],
     "0.6.1": [
       "Vicino al suolo le raffiche spingono meno verso l’alto e verso il basso, come nel vento reale. Tutti gli aerei sono meno scossi dalla brezza.",
       "Étincelle non fa più un looping da sola a stick liberi. Sono cambiati l’angolo del motore e il piano di coda. Oltre l’80 % di gas resta una lenta oscillazione nella salita molto ripida.",

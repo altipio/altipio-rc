@@ -1,5 +1,12 @@
 // Short notes for players, one list per release of CHANGELOG.md, newest first.
 export const news = {
+  "0.6.2": [
+    "La Flèche et le Sillage vont plus vite plein gaz : le calcul leur ajoutait une traînée qui n’existe pas. En palier, la Flèche passe de 109 à 124 km/h et le Sillage de 90 à 94 km/h.",
+    "À l’arrêt, les roues tiennent le sol : un vent de travers ne fait plus pivoter un avion garé.",
+    "Le roulis et le tangage sont recalculés avec la vraie répartition des masses et l’air que l’aile entraîne. La différence est légère, le Percheron dépasse un peu moins en tangage.",
+    "À la pente, les démonstrations se posent sur le plateau dans davantage de rafales.",
+    "Aucun record n’est à refaire. Records, réglages, trims et modifications d’atelier sont gardés."
+  ],
   "0.6.1": [
     "Près du sol, les rafales poussent moins vers le haut et vers le bas, comme dans le vent réel. Tous les avions sont moins secoués dans la brise.",
     "L’Étincelle ne part plus en boucle toute seule, manches lâchés. Son calage moteur et son empennage ont changé. Au-delà de 80 % de gaz, il reste une lente oscillation dans sa montée très raide.",

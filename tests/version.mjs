@@ -81,17 +81,17 @@ async function start(page) {
 try {
   // The date in the language and the order of the player.
   for (const [locale, code, date] of [
-    ['fr-FR', 'fr', /30 décembre 2026/],
-    ['en-GB', 'en', /30 December 2026/],
-    ['en-US', 'en', /December 30, 2026/],
-    ['de-DE', 'de', /30\. Dezember 2026/],
-    ['es-ES', 'es', /30 de diciembre de 2026/],
-    ['it-IT', 'it', /30 dicembre 2026/],
+    ['fr-FR', 'fr', /31 décembre 2026/],
+    ['en-GB', 'en', /31 December 2026/],
+    ['en-US', 'en', /December 31, 2026/],
+    ['de-DE', 'de', /31\. Dezember 2026/],
+    ['es-ES', 'es', /31 de diciembre de 2026/],
+    ['it-IT', 'it', /31 dicembre 2026/],
   ]) {
     const { context, page } = await open(locale)
     const words = readCatalog(code)
     const line = await page.textContent('#version')
-    assert.equal(latest.date, '2026-12-30', 'update the dates of this test with a new release')
+    assert.equal(latest.date, '2026-12-31', 'update the dates of this test with a new release')
     assert(line.startsWith(words.ui.version + latest.version + ' · '), line)
     assert.match(line, date)
     await page.click('#version')

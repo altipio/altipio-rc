@@ -1116,6 +1116,13 @@
     "start": "Get started"
   },
   "news": {
+    "0.6.2": [
+      "Flèche and Sillage are faster at full throttle: the calculation gave them drag that does not exist. In level flight Flèche goes from 68 to 77 mph and Sillage from 56 to 58 mph.",
+      "At rest, the wheels hold the ground: a cross wind no longer turns a parked aircraft.",
+      "Roll and pitch are calculated again with the real spread of the masses and the air carried by the wing. The difference is slight, Percheron overshoots a little less in pitch.",
+      "On the slope, the demonstrations land on the flat top in more gusts.",
+      "No record has to be flown again. Records, settings, trims and workshop changes are kept."
+    ],
     "0.6.1": [
       "Gusts push less up and down near the ground, as measured in real wind. Every aircraft is shaken less in a breeze.",
       "Étincelle no longer loops by itself when the sticks are released. Its motor angle and its tailplane have moved. Beyond 80 % throttle a slow swing remains in its very steep climb.",

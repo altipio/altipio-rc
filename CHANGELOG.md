@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.2 · 2026-12-31
+
+- Flèche and Sillage lose a false drag at high speed. The lag of their lifting line was too short, as already corrected for the other aircraft. In level flight at full throttle Flèche reaches 34.5 m/s instead of 30.2, and Sillage 26.0 instead of 25.0.
+- Wheels and skids at rest hold the ground up to their grip. In a crosswind of 5 m/s a parked aircraft turned by 8 to 58 degrees in ten seconds. Aircraft on wheels now stay where they are.
+- Roll inertia is exact for tapered wings and includes the air carried by the wing. The delay of the roll changes by −8 to +8 ms, the roll rates do not.
+- Every section of the aircraft now resists its own pitching, and the downwash reaches the tail after the real distance. Pitch rates fall by up to 7 %, and Percheron overshoots less.
+- A free tumble no longer gains energy. Normal flight does not change.
+- The slope demonstrations land on the flat top in more gust patterns.
+- No record has to be flown again. Records, medals, radio settings, trims and workshop changes are kept. SOURCES.md gives the figures.
+
 ## 0.6.1 · 2026-12-30
 
 Replaces version 0.6.0, online for a few minutes on the same day.
