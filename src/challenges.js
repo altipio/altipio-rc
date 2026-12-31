@@ -35,7 +35,7 @@ export const offers = {
   sillage: { thermal: [40, 65, 95], precision: [20, 10, 4], pass: [60, 80, 95] },
   percheron: { short: [45, 34, 25], precision: [20, 10, 4], pass: [60, 80, 96] },
   raie: { pylons: [48, 38, 30], rolls: [5, 3, 2.1], pass: [80, 110, 132] },
-  fleche: { rolls: [5.5, 3.5, 2.5], pass: [70, 90, 108], precision: [20, 10, 4] },
+  fleche: { rolls: [5.5, 3.5, 2.5], pass: [80, 103, 124], precision: [20, 10, 4] },
   ritournelle: { rolls: [5.5, 3.5, 2.5], precision: [20, 10, 4], short: [68, 50, 37] },
   epervier: { pass: [65, 85, 102], precision: [20, 10, 4], pylons: [48, 38, 30] },
   tourbillon: { hover: [3, 10, 25], rolls: [5.5, 3.5, 2.5], precision: [20, 10, 4] },
@@ -67,8 +67,24 @@ const past = (category, kind, field) =>
 // Two aircraft received a smaller motor. Their fast pass starts a new record, the old one stays.
 const remotored = { percheron: ['pass'], epervier: ['pass'] }
 const changed = (category, kind) => !!remotored[category]?.includes(kind)
-const key = (category, kind, field) => past(category, kind, field) + (changed(category, kind) ? '.2' : '')
-export const record = (category, kind, field) => log()[key(category, kind, field)]
+// One aircraft became faster. Its limits rose by as much, and new results have their own place.
+// A result flown for the former limits stays the record until it is beaten, and keeps its stars.
+const raised = { fleche: { pass: [70, 90, 108] } }
+const formerLimits = (category, kind) => raised[category]?.[kind]
+const key = (category, kind, field) =>
+  past(category, kind, field) + (changed(category, kind) || formerLimits(category, kind) ? '.2' : '')
+const earlier = (category, kind, field) =>
+  formerLimits(category, kind) ? log()[past(category, kind, field)] : undefined
+export const record = (category, kind, field) => {
+  const now = log()[key(category, kind, field)],
+    then = earlier(category, kind, field)
+  if (now == null || then == null) return now ?? then
+  return kinds[kind].less ? Math.min(now, then) : max(now, then)
+}
+// The best of both: nothing won is ever lost.
+const won = (category, kind, field) =>
+  max(stars(kind, offers[category]?.[kind] ?? slopes[category][kind], log()[key(category, kind, field)]),
+    stars(kind, formerLimits(category, kind) ?? [], earlier(category, kind, field)))
 // The result of 0.4.1, no longer comparable: another motor, or the other way at Vinon.
 export const formerRecord = (category, kind, field) =>
   field?.course.records ? log()[field.id + '.' + category + '.' + kind]
@@ -81,7 +97,7 @@ export function available(category, away, field) {
 export const list = (category, away = false, field) =>
   available(category, away, field).map(([kind, limits]) => {
     const best = record(category, kind, field)
-    return { kind, limits, best, former: formerRecord(category, kind, field), stars: stars(kind, limits, best) }
+    return { kind, limits, best, former: formerRecord(category, kind, field), stars: won(category, kind, field) }
   })
 // Stars won and stars offered by one aircraft.
 export const total = (category, field) => {

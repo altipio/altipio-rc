@@ -33,6 +33,31 @@ function circle(s, x, y, R, dir) {
     away = hypot(s.y - y, s.x - x)
   return [atan2(s.y - y, s.x - x) + dir * (PI / 2 + atan((away - R) / (1.7 * over))), dir * atan(over ** 2 / (R * g))]
 }
+// The third star of this pass asks for the wind behind: a second half circuit, then the low line.
+function downwind(m, h) {
+  const usual = tour(m, h, 0, side),
+    hands = new Hands(m, h),
+    R = 28,
+    near = field ? -95 : -135,
+    end = 130
+  let leg = 0
+  return (s) => {
+    const c = usual(s),
+      height = -s.z - s.clearance
+    if (!leg && c.phase < 3) return c
+    leg ||= 1
+    if (leg === 1 && s.x < near) leg = 2
+    if (leg === 2 && s.x > near && side * s.y < 3 * R) leg = 3
+    if (leg === 3 && s.x > end) leg = 4
+    if (leg === 4 && s.x < end && side * s.y < 20) leg = 5
+    const [heading, feed] =
+      leg === 2 ? circle(s, near, side * 3 * R, R, side)
+      : leg === 4 ? circle(s, end, side * R, R, -side)
+      : [line(s, side * R * [0, 4, 0, 2, 0, 0][leg], leg === 3 ? 1 : -1), 0]
+    const climb = clamp(1.2 * ((leg < 5 ? 16 : s.x > -32 ? 2.2 : 25) - height), -5, 5)
+    return { ...hands.climb(s, steer(s, h, heading, feed, leg === 5 ? 0.5 : 1), climb), throttle: leg === 5 ? 1 : clamp(0.4 + 0.1 * (1.7 * h.Vs - s.speed), 0, 1) }
+  }
+}
 const pilots = {
   // Aim at the marks along a straight slope, then round out.
   precision(m, h) {
@@ -59,6 +84,7 @@ const pilots = {
     }
   },
   pass(m, h) {
+    if (m.category === 'fleche') return downwind(m, h)
     const usual = tour(m, h, 0, side),
       hands = new Hands(m, h)
     let leg = 0,

@@ -8,6 +8,7 @@
 - Every section of the aircraft now resists its own pitching, and the downwash reaches the tail after the real distance. Pitch rates fall by up to 7 %, and Percheron overshoots less.
 - A free tumble no longer gains energy. Normal flight does not change.
 - The slope demonstrations land on the flat top in more gust patterns.
+- The limits of the fast pass of Flèche rise as much as its speed, from 70, 90 and 108 to 80, 103 and 124 km/h. A record flown before stays the record until it is beaten, and its stars stay won.
 - No record has to be flown again. Records, medals, radio settings, trims and workshop changes are kept. SOURCES.md gives the figures.
 
 ## 0.6.1 · 2026-12-30

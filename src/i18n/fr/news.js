@@ -5,6 +5,7 @@ export const news = {
     "À l’arrêt, les roues tiennent le sol : un vent de travers ne fait plus pivoter un avion garé.",
     "Le roulis et le tangage sont recalculés avec la vraie répartition des masses et l’air que l’aile entraîne. La différence est légère, le Percheron dépasse un peu moins en tangage.",
     "À la pente, les démonstrations se posent sur le plateau dans davantage de rafales.",
+    "Le passage rapide de la Flèche demande maintenant 80, 103 et 124 km/h. Le record et les étoiles déjà gagnés restent acquis.",
     "Aucun record n’est à refaire. Records, réglages, trims et modifications d’atelier sont gardés."
   ],
   "0.6.1": [

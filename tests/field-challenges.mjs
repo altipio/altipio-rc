@@ -100,4 +100,37 @@ assert.equal(list('alouette', false, vinon).find((c) => c.kind === 'pass').forme
 const both = list('percheron').find((c) => c.kind === 'pass')
 assert.deepEqual([both.best, both.former, both.stars], [89, 107, 2])
 
+// One aircraft became faster and its limits rose. What was won before stays, without a new flight.
+const fast = (field) => list('fleche', false, field).find((c) => c.kind === 'pass')
+for (const [field, before] of [[undefined, 'fleche.pass'], [vinon, 'vinon.west.fleche.pass']]) {
+  const others = JSON.parse(storage.getItem('volrc.records'))
+  const fly = (value) => {
+    const flight = new Challenge('fleche', 'pass', field)
+    flight.end(value)
+    return flight
+  }
+  const seen = () => [fast(field).best, fast(field).stars, fast(field).former]
+  const none = fast(field).former
+  assert.deepEqual(seen(), [undefined, 0, none])
+  storage.setItem('volrc.records', JSON.stringify({ ...others, [before]: 109 }))
+  assert.deepEqual(seen(), [109, 3, none])
+  // A slower flight changes nothing. A faster one is the record, and the three stars stay.
+  assert.equal(fly(105).best, false)
+  assert.deepEqual(seen(), [109, 3, none])
+  const better = fly(115)
+  assert.deepEqual([better.best, better.before, better.stars], [true, 109, 2])
+  assert.deepEqual(seen(), [115, 3, none])
+  assert.equal(JSON.parse(storage.getItem('volrc.records'))[before], 109)
+  // Two stars of the former limits become three with a flight for the new ones.
+  storage.setItem('volrc.records', JSON.stringify({ ...others, [before]: 95 }))
+  assert.deepEqual(seen(), [95, 2, none])
+  fly(125)
+  assert.deepEqual(seen(), [125, 3, none])
+  // Without an earlier record, only the new limits count.
+  storage.setItem('volrc.records', JSON.stringify(others))
+  fly(109)
+  assert.deepEqual(seen(), [109, 2, none])
+  storage.setItem('volrc.records', JSON.stringify(others))
+}
+
 console.log('Challenge area, records, old and new backups OK')
